@@ -4,23 +4,37 @@
 
 ---
 
+## Highlights
+
+- **Brand Identity & Typography**: Custom static vector crest and optically balanced wordmark (`MonveLogo.jsx`), adaptive dark/light SVG favicon (`public/favicon.svg`), standalone SVG brand kit (`public/brand/`), and restrained pairing of `Cormorant Garamond` and `Plus Jakarta Sans`.
+- **Opening Curtain & Smooth Interactions**: GPU-composited `MONVE` zoom-out opening curtain (`IntroCurtain.jsx`) on every fresh load/refresh with `Skip`/`Escape` and `prefers-reduced-motion` support; on-demand RAF + direct DOM updates in the 3D Depth Runway (`DepthRunwayStage.jsx`); and stationary `ProductModal` frame with smooth inner image/detail cross-slides.
+- **Zero-Flash Dual Theme**: Synchronous pre-paint theme script in `index.html` prevents reload flashes, paired with a synchronized in-place Dark/Light color morph (`html.monve-theme-morph`) and spring-animated `Sun`/`Moon` toggle — keeping content 100% visible throughout the switch.
+- **Authentication & Role-Based Access**: `/login`, `/signup`, and `/forgot-password` routes supporting Email or 10-digit mobile number with Password or 6-digit OTP verification, resend countdown, password strength scoring, and strict `RequireAuth` gating across shopping, wishlist, checkout, orders, and bag actions. Admin navigation and operations are strictly hidden from guests and customers.
+- **Global Retail Navigation**: Logo links home (`/`), with clean department navigation (`Shop`, `Footwear`, `Apparel`, `Audio`, and `Orders` for signed-in accounts).
+- **CI/CD**: Automated GitHub Actions workflow (`.github/workflows/ci.yml`) running frontend tests, production build, and backend smoke tests on every push and pull request to `main`.
+
+---
+
 ## Project Structure
 
 ```text
 MONVE/
 ├── frontend/                  # Vite + React 19 storefront
-│   ├── index.html
+│   ├── index.html             # Pre-paint theme script & Google Fonts
 │   ├── package.json
 │   ├── package-lock.json
 │   ├── vite.config.js
+│   ├── public/
+│   │   ├── favicon.svg        # Adaptive dark/light SVG favicon
+│   │   └── brand/             # Standalone Loden SVG logo, mark & wordmark kit
 │   └── src/
 │       ├── assets/images/     # Studio photography
-│       ├── components/        # Reusable UI (Navbar, Footer, HeadlineMarquee, AnnouncementBar, NewsletterBlock, DepthRunwayStage, CartDrawer, ProductModal, ToastHost, ErrorBoundary, etc.)
+│       ├── components/        # Navbar, Footer, MonveLogo, IntroCurtain, HeadlineMarquee, AnnouncementBar, NewsletterBlock, DepthRunwayStage, CartDrawer, ProductModal, ToastHost, ErrorBoundary, etc.
 │       ├── data/              # Catalog data & merchandising metadata
-│       ├── pages/             # Route-split pages (ProductDetailPage, WishlistPage, CheckoutPage, OrdersPage, AccountPage, AdminPage, NotFoundPage)
-│       ├── utils/             # Cart, commerce, runway logic & unit tests
-│       ├── App.jsx
-│       ├── index.css          # Theme tokens (--monve-*), marquee & print styles
+│       ├── pages/             # Route-split pages (AuthPage, ProductDetailPage, WishlistPage, CheckoutPage, OrdersPage, AccountPage, AdminPage, NotFoundPage)
+│       ├── utils/             # Auth, cart, commerce, runway logic & unit tests (21 tests)
+│       ├── App.jsx            # Routing, RequireAuth, session & theme morph
+│       ├── index.css          # Loden theme tokens (--monve-*), intro, marquee & print styles
 │       └── main.jsx
 ├── backend/                   # Node.js API scaffold & database schema
 │   ├── .env.example
@@ -38,8 +52,8 @@ MONVE/
 │   │   ├── app.js             # HTTP server factory (CORS + router)
 │   │   └── server.js          # Entrypoint
 │   └── tests/
-│       └── health.test.js     # Built-in node:test API smoke tests
-├── .github/workflows/ci.yml
+│       └── health.test.js     # Built-in node:test API smoke tests (2 tests)
+├── .github/workflows/ci.yml   # GitHub Actions CI pipeline
 ├── .gitignore
 ├── package.json               # Root workspace scripts
 └── README.md
@@ -58,7 +72,7 @@ npm run dev
 # Start backend scaffold server (http://localhost:4000)
 npm run dev:backend
 
-# Run frontend + backend tests
+# Run frontend + backend tests (21 frontend + 2 backend)
 npm test
 
 # Build frontend production bundle (frontend/dist)
@@ -73,16 +87,32 @@ Or work inside either folder directly:
 
 ## Storefront Routes
 
-| Route | View |
-| --- | --- |
-| `/` | Display-only landing page + 3D Depth Runway + headline marquee |
-| `/shop`, `/shop/:category` | Open 4:5 catalog grid with filters, search & sorting |
-| `/product/:productId` | Product detail page (zoom, size guide, pincode ETA, reviews) |
-| `/wishlist` | Saved items & move-to-bag |
-| `/checkout` | 3-step checkout with saved addresses & promo codes |
-| `/orders`, `/orders/:orderId` | Order history, tracking timeline & printable invoice |
-| `/account` | Demo profile, role switcher & address book CRUD |
-| `/admin` | Admin ops console — live inventory & order status controls |
+| Route | Access | View |
+| --- | --- | --- |
+| `/` | Public | Opening zoom-out curtain + display-only landing page, 3D Depth Runway & marquee |
+| `/login`, `/signup`, `/forgot-password` | Public | Password & 6-digit OTP sign-in, account creation & password reset |
+| `/shop`, `/shop/:category` | Sign-in required | Open 4:5 catalog grid (`Footwear`, `Apparel`, `Audio`) with filters, search & sorting |
+| `/product/:productId` | Sign-in required | Product detail page (zoom, size guide, pincode ETA, reviews) |
+| `/wishlist` | Sign-in required | Saved items & move-to-bag |
+| `/checkout` | Sign-in required | 3-step checkout with saved addresses & promo codes |
+| `/orders`, `/orders/:orderId` | Sign-in required | Order history, tracking timeline & printable invoice |
+| `/account` | Public (prompt if signed out) | Signed-in session profile, sign-out & address book CRUD |
+| `/admin` | Admin role only | Operations console — live inventory & order status controls (hidden from guests & customers) |
+
+---
+
+## Demo Credentials & Promo Codes
+
+> Frontend demo auth stores hashed credentials and session state locally in browser storage (`localStorage` / `sessionStorage`) pending backend JWT cookie integration.
+
+- **Customer**: `aarav@monve.studio` / `Monve@123` *(or mobile `9820144102`, or OTP tab)*
+- **Admin**: `admin@monve.studio` / `Admin@123` *(or mobile `9811122004`)*
+
+**Promo Codes**:
+- `MONVE10` — 10% off orders `$200+`
+- `WELCOME50` — `$50` off orders `$400+`
+- `ARCHIVE15` — 15% off orders `$650+`
+- `FREESHIP` — Free shipping on any order
 
 ---
 
@@ -96,9 +126,3 @@ flowchart LR
   API --> PG["PostgreSQL (backend/db/schema.sql)"]
   API --> Pay["Stripe / Razorpay (Idempotent Webhooks)"]
 ```
-
-## Demo Promo Codes
-- `MONVE10` — 10% off orders `$200+`
-- `WELCOME50` — `$50` off orders `$400+`
-- `ARCHIVE15` — 15% off orders `$650+`
-- `FREESHIP` — Free shipping on any order
