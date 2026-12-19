@@ -17,7 +17,6 @@ import { LandingPage } from './components/LandingPage.jsx';
 import { Navbar } from './components/Navbar.jsx';
 import { NewsletterBlock } from './components/NewsletterBlock.jsx';
 import { ProductModal } from './components/ProductModal.jsx';
-import { FloatingScrollLoader } from './components/ScrollLoader.jsx';
 import { ShopPage } from './components/ShopPage.jsx';
 import { ToastHost } from './components/ToastHost.jsx';
 import { CATALOG_PRODUCTS } from './data/catalog.js';
@@ -205,6 +204,8 @@ function ShopRouteWrapper({
 
 function MonveAppShell() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isHomePage = pathname === '/';
 
   const [theme, setTheme] = useState(loadInitialTheme);
   const [users, setUsers] = useState(() => loadJson(STORAGE_KEYS.users, SEED_USERS));
@@ -1074,24 +1075,28 @@ function MonveAppShell() {
                   />
                 }
               />
+              <Route path="/home" element={<Navigate to="/" replace />} />
+              <Route path="/landing" element={<Navigate to="/" replace />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </main>
 
-        <NewsletterBlock />
+        {isHomePage && <NewsletterBlock />}
 
-        <Footer
-          onNavigate={(page, category = 'all') => {
-            if (page === 'landing') {
-              navigate('/');
-            } else if (page === 'shop') {
-              handleEnterShop(category);
-            } else {
-              navigate(`/${page}`);
-            }
-          }}
-        />
+        {isHomePage && (
+          <Footer
+            onNavigate={(page, category = 'all') => {
+              if (page === 'home' || page === 'landing') {
+                navigate('/');
+              } else if (page === 'shop') {
+                handleEnterShop(category);
+              } else {
+                navigate(`/${page}`);
+              }
+            }}
+          />
+        )}
 
         <ProductModal
           product={modalEntry?.product || null}
@@ -1132,7 +1137,6 @@ function MonveAppShell() {
           onPlaceOrder={handlePlaceOrder}
         />
 
-        <FloatingScrollLoader />
         <ToastHost toasts={toasts} onDismiss={dismissToast} />
       </div>
     </MotionConfig>

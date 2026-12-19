@@ -8,7 +8,7 @@ import {
   calculateDiscountedTotals,
   createOrderRecord,
 } from '../utils/commerce.js';
-import { RollingNumber } from './ActionMotion.jsx';
+import { EmptyBagMotion, OrderSuccessBadge, RollingNumber } from './ActionMotion.jsx';
 import { ResilientImage } from './ResilientImage.jsx';
 
 // TODO: confirm real free-shipping threshold; set to 0 to hide the progress line.
@@ -220,7 +220,16 @@ export function CartDrawer({
             {/* Header — sentence case, no icon */}
             <div className="px-6 py-5 border-b border-[var(--monve-border)] flex items-center justify-between gap-4 shrink-0">
               <h2 className="font-serif-display text-2xl font-medium text-[var(--monve-text)]">
-                {headingText}
+                {step === 'bag' ? (
+                  <span className="inline-flex items-center gap-1">
+                    <span>Bag</span>
+                    <span className="inline-flex items-center">
+                      (<RollingNumber value={totals.itemCount} />)
+                    </span>
+                  </span>
+                ) : (
+                  headingText
+                )}
               </h2>
               <button
                 ref={closeBtnRef}
@@ -275,12 +284,19 @@ export function CartDrawer({
             )}
 
             {/* Main Scrollable Content */}
-            <div className="flex-1 overflow-y-auto px-6 py-6">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-6">
+              <AnimatePresence mode="wait" initial={false}>
               {step === 'success' && confirmedOrder ? (
-                <div
+                <motion.div
+                  key="drawer-step-success"
                   data-testid="drawer-order-success"
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   className="h-full flex flex-col justify-center space-y-5 py-12"
                 >
+                  <OrderSuccessBadge />
                   <h3 className="font-serif-display text-3xl font-medium text-[var(--monve-text)] leading-tight">
                     Thank you, order placed.
                   </h3>
@@ -303,9 +319,17 @@ export function CartDrawer({
                       View order
                     </Link>
                   </div>
-                </div>
+                </motion.div>
               ) : items.length === 0 ? (
-                <div className="h-full flex flex-col justify-center space-y-5 py-12">
+                <motion.div
+                  key="drawer-step-empty"
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+                  transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                  className="h-full flex flex-col justify-center space-y-5 py-12"
+                >
+                  <EmptyBagMotion />
                   <h3 className="font-serif-display text-3xl font-medium text-[var(--monve-text)]">
                     Your bag is empty
                   </h3>
@@ -351,11 +375,31 @@ export function CartDrawer({
                       Gaming
                     </Link>
                   </div>
-                </div>
+                </motion.div>
               ) : step === 'bag' ? (
-                <ul className="divide-y divide-[var(--monve-border)]">
+                <motion.ul
+                  key="drawer-step-bag"
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -10 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="divide-y divide-[var(--monve-border)]"
+                >
+                  <AnimatePresence initial={false}>
                   {items.map((item) => (
-                    <li key={item.key} className="py-5 first:pt-0 flex gap-4">
+                    <motion.li
+                      key={item.key}
+                      layout={!prefersReducedMotion}
+                      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, x: -24, height: 0, paddingTop: 0, paddingBottom: 0, overflow: 'hidden' }
+                      }
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className="py-5 first:pt-0 flex gap-4"
+                    >
                       <Link
                         to={`/product/${item.productId}`}
                         onClick={handleClose}
@@ -382,9 +426,11 @@ export function CartDrawer({
                               {item.size ? `Size ${item.size}` : 'Standard edition'}
                             </p>
                           </div>
-                          <span className="font-sans text-sm font-normal tabular-nums text-[var(--monve-text)] shrink-0">
-                            {formatCurrency(item.price * item.quantity)}
-                          </span>
+                          <RollingNumber
+                            value={item.price * item.quantity}
+                            display={formatCurrency(item.price * item.quantity)}
+                            className="font-sans text-sm font-normal text-[var(--monve-text)] shrink-0"
+                          />
                         </div>
 
                         <div className="flex items-center justify-between gap-3">
@@ -435,14 +481,20 @@ export function CartDrawer({
                           </div>
                         </div>
                       </div>
-                    </li>
+                    </motion.li>
                   ))}
-                </ul>
+                  </AnimatePresence>
+                </motion.ul>
               ) : (
-                <form
+                <motion.form
+                  key="drawer-step-details"
                   id="drawer-details-form"
                   onSubmit={handleDetailsSubmit}
                   noValidate
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 12 }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className="space-y-4"
                 >
                   <div className="space-y-1.5">
@@ -528,8 +580,9 @@ export function CartDrawer({
                       </p>
                     )}
                   </div>
-                </form>
+                </motion.form>
               )}
+              </AnimatePresence>
             </div>
 
             {/* Sticky Bottom Area */}
@@ -617,7 +670,10 @@ export function CartDrawer({
                       data-testid="cart-total-amount"
                       className="font-sans font-normal tabular-nums text-[var(--monve-text)]"
                     >
-                      {formatCurrency(netSubtotal)}
+                      <RollingNumber
+                        value={netSubtotal}
+                        display={formatCurrency(netSubtotal)}
+                      />
                     </span>
                   </div>
                   {totals.discount > 0 && (

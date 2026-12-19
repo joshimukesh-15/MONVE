@@ -4,6 +4,7 @@ import { DepthRunwayStage } from './DepthRunwayStage.jsx';
 import { EditorialWipeShowcase } from './EditorialWipeShowcase.jsx';
 import { HeadlineMarquee } from './HeadlineMarquee.jsx';
 import { IntroCurtain } from './IntroCurtain.jsx';
+import { LandingFaqSection } from './LandingFaqSection.jsx';
 import { ResilientImage } from './ResilientImage.jsx';
 
 export function LandingPage({ onEnterShop, onInspectProduct }) {
@@ -170,6 +171,8 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
           </button>
         </div>
       </section>
+
+      <LandingFaqSection />
     </div>
   );
 }

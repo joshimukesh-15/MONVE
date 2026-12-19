@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import { MonveLogo } from './MonveLogo.jsx';
 import { RollingNumber } from './ActionMotion.jsx';
-import { ScrollProgressLine } from './ScrollLoader.jsx';
 
 export function Navbar({
   theme,
@@ -28,7 +27,9 @@ export function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [heartBumpKey, setHeartBumpKey] = useState(0);
+  const [bagBumpKey, setBagBumpKey] = useState(0);
   const prevWishlistCountRef = useRef(wishlistCount);
+  const prevCartCountRef = useRef(cartCount);
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -37,6 +38,13 @@ export function Navbar({
     }
     prevWishlistCountRef.current = wishlistCount;
   }, [wishlistCount]);
+
+  useEffect(() => {
+    if (cartCount > prevCartCountRef.current) {
+      setBagBumpKey((k) => k + 1);
+    }
+    prevCartCountRef.current = cartCount;
+  }, [cartCount]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -48,7 +56,7 @@ export function Navbar({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const isLanding = pathname === '/';
+  const isHome = pathname === '/';
   const isShopAll = pathname === '/shop';
   const isShoes = pathname === '/shop/shoes';
   const isClothes = pathname === '/shop/clothes';
@@ -93,8 +101,11 @@ export function Navbar({
 
         <nav
           aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-7 text-[13px] font-medium"
+          className="hidden lg:flex items-center gap-6 xl:gap-7 text-[13px] font-medium"
         >
+          <Link to="/" className={navLinkClass(isHome)}>
+            Home
+          </Link>
           <Link to="/shop" className={navLinkClass(isShopAll)}>
             Shop
           </Link>
@@ -229,7 +240,7 @@ export function Navbar({
               )}
             </Link>
 
-          {isLanding ? (
+          {isHome ? (
             <>
               {session && cartCount > 0 && (
                 <button
@@ -238,9 +249,22 @@ export function Navbar({
                   aria-label={`Open shopping bag, ${cartCount} items`}
                   className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 squircle-btn bg-[var(--monve-btn-sec-bg)] border border-[var(--monve-border)] text-[var(--monve-text)] text-xs font-medium hover:border-[var(--monve-border-strong)] transition-colors cursor-pointer"
                 >
-                  <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span data-testid="nav-bag-count" className="tabular-nums">
-                    ({cartCount})
+                  <motion.span
+                    key={`bag-icon-home-${bagBumpKey}`}
+                    initial={false}
+                    animate={
+                      bagBumpKey > 0
+                        ? { scale: [1, 1.24, 0.94, 1], rotate: [0, -8, 6, 0] }
+                        : { scale: 1 }
+                    }
+                    transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                    className="inline-flex items-center justify-center shrink-0"
+                    aria-hidden="true"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                  </motion.span>
+                  <span data-testid="nav-bag-count" className="tabular-nums inline-flex items-center">
+                    (<RollingNumber value={cartCount} />)
                   </span>
                 </button>
               )}
@@ -259,7 +283,20 @@ export function Navbar({
               aria-label={`Open shopping bag, ${cartCount} items`}
               className="inline-flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 py-2 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-[13px] font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
             >
-              <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <motion.span
+                key={`bag-icon-shop-${bagBumpKey}`}
+                initial={false}
+                animate={
+                  bagBumpKey > 0
+                    ? { scale: [1, 1.24, 0.94, 1], rotate: [0, -8, 6, 0] }
+                    : { scale: 1 }
+                }
+                transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                className="inline-flex items-center justify-center shrink-0"
+                aria-hidden="true"
+              >
+                <ShoppingBag className="w-4 h-4 shrink-0" />
+              </motion.span>
               <span className="hidden sm:inline">Bag</span>
               <span
                 data-testid="nav-bag-count"
@@ -290,6 +327,9 @@ export function Navbar({
       {mobileOpen && (
         <div className="lg:hidden border-t border-[var(--monve-border)] bg-[var(--monve-surface)] px-6 py-4 space-y-3">
           <nav className="flex flex-col gap-3 text-sm font-medium">
+            <Link to="/" onClick={closeMobile} className={navLinkClass(isHome)}>
+              Home
+            </Link>
             <Link to="/shop" onClick={closeMobile} className={navLinkClass(isShopAll)}>
               Shop
             </Link>
@@ -354,7 +394,6 @@ export function Navbar({
           </nav>
         </div>
       )}
-      <ScrollProgressLine />
     </header>
   );
 }

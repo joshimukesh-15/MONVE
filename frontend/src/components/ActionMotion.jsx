@@ -178,3 +178,143 @@ export function AddToBagLabel({ added, outOfStock, defaultContent }) {
     </span>
   );
 }
+
+/**
+ * Flipkart-inspired minimalist monochrome empty-bag line animation:
+ * gentle floating tote, dropping parcel outline, and breathing floor shadow.
+ */
+export function EmptyBagMotion() {
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <div
+      data-testid="empty-bag-animation"
+      aria-hidden="true"
+      className="relative w-24 h-24 flex items-center justify-center"
+    >
+      <svg viewBox="0 0 96 96" fill="none" className="w-24 h-24 overflow-visible">
+        {/* Ground contact shadow pulsing gently in sync with the tote float */}
+        <motion.ellipse
+          cx="48"
+          cy="84"
+          rx="24"
+          ry="3.2"
+          fill="currentColor"
+          className="text-[var(--monve-text)]"
+          initial={{ opacity: 0.16, scaleX: 1 }}
+          animate={
+            shouldReduceMotion
+              ? { opacity: 0.14, scaleX: 1 }
+              : { opacity: [0.18, 0.08, 0.18], scaleX: [1, 0.86, 1] }
+          }
+          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ transformOrigin: '48px 84px' }}
+        />
+
+        {/* Dropping parcel cube floating gently into the open tote */}
+        {!shouldReduceMotion && (
+          <motion.g
+            initial={{ y: -14, opacity: 0, rotate: -6 }}
+            animate={{
+              y: [-14, 2, 16, 16],
+              opacity: [0, 0.9, 0, 0],
+              rotate: [-6, 0, 4, 4],
+            }}
+            transition={{
+              duration: 2.8,
+              repeat: Infinity,
+              repeatDelay: 0.4,
+              times: [0, 0.35, 0.72, 1],
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            style={{ transformOrigin: '48px 26px' }}
+          >
+            <rect
+              x="41"
+              y="18"
+              width="14"
+              height="12"
+              rx="2.5"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              className="text-[var(--monve-accent)]"
+              fill="var(--monve-bg)"
+            />
+            <line
+              x1="48"
+              y1="18"
+              x2="48"
+              y2="30"
+              stroke="currentColor"
+              strokeWidth="1.1"
+              className="text-[var(--monve-accent)]"
+              strokeOpacity="0.6"
+            />
+          </motion.g>
+        )}
+
+        {/* Minimalist floating tote bag outline */}
+        <motion.g
+          initial={{ y: 0 }}
+          animate={shouldReduceMotion ? { y: 0 } : { y: [0, -4, 0] }}
+          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          {/* Back handle arc */}
+          <path
+            d="M36 39V32C36 25.4 41.4 20 48 20C54.6 20 60 25.4 60 32V39"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            className="text-[var(--monve-text-subtle)]"
+          />
+
+          {/* Tote body */}
+          <path
+            d="M27 39H69L72 74C72.2 76.4 70.3 78.5 67.9 78.5H28.1C25.7 78.5 23.8 76.4 24 74L27 39Z"
+            fill="var(--monve-surface)"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+            className="text-[var(--monve-text)]"
+          />
+
+          {/* Minimal interior fold line */}
+          <line
+            x1="28"
+            y1="45"
+            x2="68"
+            y2="45"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeOpacity="0.22"
+            strokeDasharray="3 3"
+            className="text-[var(--monve-text)]"
+          />
+
+          {/* Subtle stitched dots for handles */}
+          <circle cx="36" cy="45" r="1.4" fill="currentColor" className="text-[var(--monve-text)]" />
+          <circle cx="60" cy="45" r="1.4" fill="currentColor" className="text-[var(--monve-text)]" />
+        </motion.g>
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * Monochrome ring + drawn checkmark confirming order placement inside the bag drawer.
+ */
+export function OrderSuccessBadge() {
+  const shouldReduceMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={shouldReduceMotion ? { scale: 1 } : { scale: 0.78, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+      className="w-12 h-12 rounded-full border border-[var(--monve-accent)] flex items-center justify-center text-[var(--monve-accent)]"
+    >
+      <AnimatedCheckmark className="w-5 h-5" />
+    </motion.div>
+  );
+}
