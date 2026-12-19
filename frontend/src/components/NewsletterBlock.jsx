@@ -24,7 +24,7 @@ export function NewsletterBlock() {
       aria-label="Newsletter signup"
       className="no-print bg-[var(--monve-bg)] border-t border-[var(--monve-border)] py-20 md:py-24 transition-colors duration-200"
     >
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
         <div className="lg:col-span-6 space-y-3">
           <h2 className="font-serif-display text-3xl sm:text-4xl font-semibold text-[var(--monve-text)] leading-tight">
             Letters from the atelier

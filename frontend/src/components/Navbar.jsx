@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { MonveLogo } from './MonveLogo.jsx';
+import { ScrollProgressLine } from './ScrollLoader.jsx';
 
 export function Navbar({
   theme,
@@ -24,7 +25,18 @@ export function Navbar({
   onSignOut,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 48;
+      setIsScrolled((prev) => (prev !== next ? next : prev));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const isLanding = pathname === '/';
   const isShopAll = pathname === '/shop';
@@ -50,7 +62,11 @@ export function Navbar({
       className="sticky top-0 z-50 backdrop-blur-sm border-b border-[var(--monve-border)]"
       style={{ backgroundColor: 'var(--monve-nav-bg)' }}
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 h-[68px] sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
+      <div
+        className={`max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 flex items-center justify-between gap-2 sm:gap-4 transition-[height] duration-300 ease-out ${
+          isScrolled ? 'h-[60px]' : 'h-[68px] sm:h-[72px]'
+        }`}
+      >
         <Link
           to="/"
           onClick={closeMobile}
@@ -313,6 +329,7 @@ export function Navbar({
           </nav>
         </div>
       )}
+      <ScrollProgressLine />
     </header>
   );
 }

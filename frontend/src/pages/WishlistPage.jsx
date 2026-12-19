@@ -17,7 +17,7 @@ export default function WishlistPage({
 
   return (
     <div className="bg-[var(--monve-bg)] text-[var(--monve-text)] min-h-[70vh]">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-12 lg:py-16 space-y-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 py-12 lg:py-16 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--monve-border)]">
           <h1 className="font-serif-display text-4xl font-semibold">
             Wishlist ({savedProducts.length})

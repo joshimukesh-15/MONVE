@@ -6,9 +6,10 @@
 
 ## Highlights
 
-- **Brand Identity & Typography**: Custom static vector crest and optically balanced wordmark (`MonveLogo.jsx`), adaptive dark/light SVG favicon (`public/favicon.svg`), standalone SVG brand kit (`public/brand/`), and restrained pairing of `Cormorant Garamond` and `Plus Jakarta Sans`.
-- **Opening Curtain & Smooth Interactions**: GPU-composited `MONVE` zoom-out opening curtain (`IntroCurtain.jsx`) on every fresh load/refresh with `Skip`/`Escape` and `prefers-reduced-motion` support; on-demand RAF + direct DOM updates in the 3D Depth Runway (`DepthRunwayStage.jsx`); and stationary `ProductModal` frame with smooth inner image/detail cross-slides.
-- **Zero-Flash Dual Theme**: Synchronous pre-paint theme script in `index.html` prevents reload flashes, paired with a synchronized in-place Dark/Light color morph (`html.monve-theme-morph`) and spring-animated `Sun`/`Moon` toggle — keeping content 100% visible throughout the switch.
+- **Pure Monochrome Theme & Zero-Flash Switch**: True black/white dark mode (`#000000` / `#ffffff`) and alabaster light mode (`#f7f6f3` / `#0a0a0a`) driven strictly by `--monve-*` CSS tokens. A synchronous pre-paint theme script in `index.html` prevents reload flashes, paired with a synchronized in-place color morph (`html.monve-theme-morph`) and spring-animated `Sun`/`Moon` toggle.
+- **Brand Identity & Typography**: Custom static vector crest and optically balanced wordmark (`MonveLogo.jsx`), adaptive dark/light SVG favicon (`public/favicon.svg`), standalone monochrome SVG brand kit (`public/brand/`), and restrained pairing of `Cormorant Garamond` and `Plus Jakarta Sans`.
+- **Opening Curtain, Sticky Wipe & Scroll Loader**: GPU-composited `MONVE` zoom-out opening curtain (`IntroCurtain.jsx`) on every fresh load/refresh with `Skip`/`Escape` and `prefers-reduced-motion` support; sticky curtain-wipe division showcase (`EditorialWipeShowcase.jsx`) and exclusive homepage `HeadlineMarquee`; auto-hiding right-edge scroll pill plus `2px` navbar progress bar (`ScrollLoader.jsx`); on-demand RAF + direct DOM updates in the 3D Depth Runway (`DepthRunwayStage.jsx`); and GPU-clipped rounded media containers (`.squircle-media` + `.monve-hover-zoom`) with stationary `ProductModal` cross-slides.
+- **Compact Storefront, Compare & Post-Purchase Flows**: Compact 5-column `/shop` grid (`Compact` / `Large` density toggle persisted in `localStorage`), underline category tabs, accessible custom `Sort` listbox, URL-synced filters (`q`, `size`, `max`, `stock`, `sort`), side-by-side product comparison (`CompareDrawer.jsx`, up to 3 pieces), back-in-stock size alerts on out-of-stock PDP sizes, one-click order `Reorder`, and pincode delivery ETA estimates in both PDP and Checkout.
 - **Authentication & Role-Based Access**: `/login`, `/signup`, and `/forgot-password` routes supporting Email or 10-digit mobile number with Password or 6-digit OTP verification, resend countdown, password strength scoring, and strict `RequireAuth` gating across shopping, wishlist, checkout, orders, and bag actions. Admin navigation and operations are strictly hidden from guests and customers.
 - **Global Retail Navigation**: Logo links home (`/`), with clean department navigation (`Shop`, `Footwear`, `Apparel`, `Audio`, and `Orders` for signed-in accounts).
 - **CI/CD**: Automated GitHub Actions workflow (`.github/workflows/ci.yml`) running frontend tests, production build, and backend smoke tests on every push and pull request to `main`.
@@ -26,15 +27,15 @@ MONVE/
 │   ├── vite.config.js
 │   ├── public/
 │   │   ├── favicon.svg        # Adaptive dark/light SVG favicon
-│   │   └── brand/             # Standalone Loden SVG logo, mark & wordmark kit
+│   │   └── brand/             # Standalone Pure Monochrome SVG logo, mark & wordmark kit
 │   └── src/
 │       ├── assets/images/     # Studio photography
-│       ├── components/        # Navbar, Footer, MonveLogo, IntroCurtain, HeadlineMarquee, AnnouncementBar, NewsletterBlock, DepthRunwayStage, CartDrawer, ProductModal, ToastHost, ErrorBoundary, etc.
+│       ├── components/        # Navbar, Footer, MonveLogo, IntroCurtain, EditorialWipeShowcase, ScrollLoader, CompareDrawer, HeadlineMarquee, AnnouncementBar, NewsletterBlock, DepthRunwayStage, CartDrawer, ProductModal, ToastHost, ErrorBoundary, etc.
 │       ├── data/              # Catalog data & merchandising metadata
 │       ├── pages/             # Route-split pages (AuthPage, ProductDetailPage, WishlistPage, CheckoutPage, OrdersPage, AccountPage, AdminPage, NotFoundPage)
 │       ├── utils/             # Auth, cart, commerce, runway logic & unit tests (21 tests)
-│       ├── App.jsx            # Routing, RequireAuth, session & theme morph
-│       ├── index.css          # Loden theme tokens (--monve-*), intro, marquee & print styles
+│       ├── App.jsx            # Routing, RequireAuth, reorder handler, session & theme morph
+│       ├── index.css          # Pure Monochrome tokens (--monve-*), clip-safe radii, intro, marquee & print styles
 │       └── main.jsx
 ├── backend/                   # Node.js API scaffold & database schema
 │   ├── .env.example
@@ -89,13 +90,13 @@ Or work inside either folder directly:
 
 | Route | Access | View |
 | --- | --- | --- |
-| `/` | Public | Opening zoom-out curtain + display-only landing page, 3D Depth Runway & marquee |
+| `/` | Public | Opening zoom-out curtain + display-only landing page, sticky wipe showcase, 3D Depth Runway & marquee |
 | `/login`, `/signup`, `/forgot-password` | Public | Password & 6-digit OTP sign-in, account creation & password reset |
-| `/shop`, `/shop/:category` | Sign-in required | Open 4:5 catalog grid (`Footwear`, `Apparel`, `Audio`) with filters, search & sorting |
-| `/product/:productId` | Sign-in required | Product detail page (zoom, size guide, pincode ETA, reviews) |
+| `/shop`, `/shop/:category` | Sign-in required | Compact 5-column / Large 3-column catalog grid (`Footwear`, `Apparel`, `Audio`) with URL-synced filters, search, sort & side-by-side compare |
+| `/product/:productId` | Sign-in required | Product detail page (zoom, size guide, pincode ETA, back-in-stock size alerts, reviews) |
 | `/wishlist` | Sign-in required | Saved items & move-to-bag |
-| `/checkout` | Sign-in required | 3-step checkout with saved addresses & promo codes |
-| `/orders`, `/orders/:orderId` | Sign-in required | Order history, tracking timeline & printable invoice |
+| `/checkout` | Sign-in required | 3-step checkout with saved addresses, delivery ETA & promo codes |
+| `/orders`, `/orders/:orderId` | Sign-in required | Order history, tracking timeline, one-click reorder & printable invoice |
 | `/account` | Public (prompt if signed out) | Signed-in session profile, sign-out & address book CRUD |
 | `/admin` | Admin role only | Operations console — live inventory & order status controls (hidden from guests & customers) |
 

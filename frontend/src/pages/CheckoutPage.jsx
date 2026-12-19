@@ -17,6 +17,7 @@ import {
   applyCoupon,
   calculateDiscountedTotals,
   createOrderRecord,
+  estimateDeliveryByPincode,
 } from '../utils/commerce.js';
 import { ResilientImage } from '../components/ResilientImage.jsx';
 
@@ -78,6 +79,9 @@ export default function CheckoutPage({
   const totals = calculateDiscountedTotals(cartItems, appliedCouponCode);
   const selectedAddress =
     addresses.find((a) => a.id === selectedAddressId) || addresses[0] || null;
+  const selectedDeliveryEta = selectedAddress?.postalCode
+    ? estimateDeliveryByPincode(selectedAddress.postalCode)
+    : null;
 
   if (cartItems.length === 0) {
     return (
@@ -146,7 +150,7 @@ export default function CheckoutPage({
 
   return (
     <div className="bg-[var(--monve-bg)] text-[var(--monve-text)] min-h-[75vh]">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-10 lg:py-14 space-y-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 py-10 lg:py-14 space-y-10">
         {/* Header + 3-Step Indicator */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[var(--monve-border)]">
           <h1 className="font-serif-display text-4xl font-semibold">
@@ -316,6 +320,14 @@ export default function CheckoutPage({
                               {addr.phone}
                             </p>
                           )}
+                          {isSelected && selectedDeliveryEta?.valid && (
+                            <p
+                              data-testid="checkout-address-eta"
+                              className="pt-1 text-[var(--monve-text)] font-medium"
+                            >
+                              Estimated delivery {selectedDeliveryEta.etaLabel} ({selectedDeliveryEta.zone})
+                            </p>
+                          )}
                         </div>
                         {addresses.length > 1 && (
                           <button
@@ -421,6 +433,14 @@ export default function CheckoutPage({
                       {selectedAddress?.address}, {selectedAddress?.city}{' '}
                       {selectedAddress?.postalCode}
                     </p>
+                    {selectedDeliveryEta?.valid && (
+                      <p
+                        data-testid="checkout-review-eta"
+                        className="pt-1 text-[var(--monve-text)] font-medium"
+                      >
+                        Estimated delivery {selectedDeliveryEta.etaLabel}
+                      </p>
+                    )}
                   </div>
                   <div className="p-4 squircle-card bg-[var(--monve-bg)] border border-[var(--monve-border)] space-y-1">
                     <p className="text-xs text-[var(--monve-accent)]">
@@ -428,7 +448,11 @@ export default function CheckoutPage({
                     </p>
                     <p className="font-semibold">{paymentMethod}</p>
                     <p className="text-[var(--monve-text-muted)]">
-                      Client-side demo with idempotency lock
+                      {paymentMethod === 'Cash on Delivery' &&
+                      selectedDeliveryEta?.valid &&
+                      !selectedDeliveryEta.codEligible
+                        ? 'Prepaid express required for this postal code.'
+                        : 'Client-side demo with idempotency lock'}
                     </p>
                   </div>
                 </div>

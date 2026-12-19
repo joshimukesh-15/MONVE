@@ -466,7 +466,7 @@ export function DepthRunwayStage({
                     <ResilientImage
                       src={item.image}
                       alt={item.imageAlt}
-                      className="w-full h-full object-cover squircle-sm monve-cutout-blend transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                      className="w-full h-full object-cover squircle-sm monve-cutout-blend monve-hover-zoom"
                     />
                   </div>
 

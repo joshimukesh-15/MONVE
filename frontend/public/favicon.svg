@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="MONVE">
   <title>MONVE</title>
   <style>
-    .tile { fill: #3f4a2f; }
-    .glyph { fill: #f4f3ee; }
+    .tile { fill: #0a0a0a; }
+    .glyph { fill: #f7f6f3; }
     @media (prefers-color-scheme: dark) {
-      .tile { fill: #95a47b; }
+      .tile { fill: #ffffff; }
       .glyph { fill: #000000; }
     }
   </style>

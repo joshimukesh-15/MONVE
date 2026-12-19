@@ -16,6 +16,7 @@ export default function OrdersPage({
   onAdvanceOrderStatus,
   onCancelOrder,
   onRequestReturn,
+  onReorder,
 }) {
   const { orderId } = useParams();
   const [statusFilter, setStatusFilter] = useState('All');
@@ -39,7 +40,7 @@ export default function OrdersPage({
 
   return (
     <div className="bg-[var(--monve-bg)] text-[var(--monve-text)] min-h-[72vh]">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-12 lg:py-16 space-y-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 py-12 lg:py-16 space-y-10">
         <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--monve-border)]">
           <h1 className="font-serif-display text-4xl font-semibold">
             Orders and tracking
@@ -138,6 +139,18 @@ export default function OrdersPage({
                   </div>
 
                   <div className="no-print flex flex-wrap items-center gap-2">
+                    {onReorder && (
+                      <button
+                        type="button"
+                        data-testid="reorder-btn"
+                        onClick={() => onReorder(selectedOrder)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 squircle-btn bg-[var(--monve-bg)] border border-[var(--monve-border-strong)] text-xs font-semibold cursor-pointer hover:border-[var(--monve-accent)]"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Reorder</span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => window.print()}

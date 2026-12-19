@@ -17,6 +17,7 @@ import { LandingPage } from './components/LandingPage.jsx';
 import { Navbar } from './components/Navbar.jsx';
 import { NewsletterBlock } from './components/NewsletterBlock.jsx';
 import { ProductModal } from './components/ProductModal.jsx';
+import { FloatingScrollLoader } from './components/ScrollLoader.jsx';
 import { ShopPage } from './components/ShopPage.jsx';
 import { ToastHost } from './components/ToastHost.jsx';
 import { CATALOG_PRODUCTS } from './data/catalog.js';
@@ -30,6 +31,7 @@ import {
   applyInventoryOverrides,
   calculateDiscountedTotals,
   cancelOrderRecord,
+  getAvailableStock,
   pushRecentlyViewed,
   requestReturnRecord,
   SEED_ADDRESSES,
@@ -501,6 +503,56 @@ function MonveAppShell() {
     [showToast]
   );
 
+  const handleReorder = useCallback(
+    (order) => {
+      if (!order?.items?.length) return;
+      const itemsToAdd = [];
+      let addedCount = 0;
+      let skippedCount = 0;
+
+      order.items.forEach((item) => {
+        const product = liveProducts.find((p) => p.id === item.productId);
+        if (!product) {
+          skippedCount += 1;
+          return;
+        }
+        const size = item.size || '';
+        const available = getAvailableStock(product, size);
+        if (available <= 0) {
+          skippedCount += 1;
+          return;
+        }
+        const qtyToAdd = Math.min(item.quantity || 1, available);
+        itemsToAdd.push({ product, qty: qtyToAdd, size });
+        addedCount += qtyToAdd;
+      });
+
+      if (addedCount === 0) {
+        showToast('Those items are currently out of stock.', 'info');
+        return;
+      }
+
+      setCartItems((prev) =>
+        itemsToAdd.reduce(
+          (nextCart, entry) => addToCart(nextCart, entry.product, entry.qty, entry.size),
+          prev
+        )
+      );
+      setIsCartOpen(true);
+      if (skippedCount > 0) {
+        showToast(
+          `Added ${addedCount} ${addedCount === 1 ? 'item' : 'items'} from ${order.id}; ${skippedCount} unavailable.`,
+          'info'
+        );
+      } else {
+        showToast(
+          `Added ${addedCount} ${addedCount === 1 ? 'item' : 'items'} from ${order.id} to bag.`
+        );
+      }
+    },
+    [liveProducts, showToast]
+  );
+
   const handleUpdateStock = useCallback(
     (product, size, nextQty) => {
       setInventoryOverrides((prev) =>
@@ -671,6 +723,7 @@ function MonveAppShell() {
                       onAdvanceOrderStatus={handleAdvanceOrderStatus}
                       onCancelOrder={handleCancelOrder}
                       onRequestReturn={handleRequestReturn}
+                      onReorder={handleReorder}
                     />
                   </RequireAuth>
                 }
@@ -684,6 +737,7 @@ function MonveAppShell() {
                       onAdvanceOrderStatus={handleAdvanceOrderStatus}
                       onCancelOrder={handleCancelOrder}
                       onRequestReturn={handleRequestReturn}
+                      onReorder={handleReorder}
                     />
                   </RequireAuth>
                 }
@@ -813,6 +867,7 @@ function MonveAppShell() {
           onPlaceOrder={handlePlaceOrder}
         />
 
+        <FloatingScrollLoader />
         <ToastHost toasts={toasts} onDismiss={dismissToast} />
       </div>
     </MotionConfig>

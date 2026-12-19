@@ -28,6 +28,26 @@ import {
 import { RecentlyViewedStrip } from '../components/RecentlyViewedStrip.jsx';
 import { ResilientImage } from '../components/ResilientImage.jsx';
 
+const STOCK_ALERT_STORAGE_KEY = 'monve_stock_alerts_v1';
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function loadStockAlerts() {
+  try {
+    const raw = window.localStorage.getItem(STOCK_ALERT_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveStockAlerts(alerts) {
+  try {
+    window.localStorage.setItem(STOCK_ALERT_STORAGE_KEY, JSON.stringify(alerts));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export default function ProductDetailPage({
   products = CATALOG_PRODUCTS,
   wishlistIds,
@@ -59,6 +79,9 @@ export default function ProductDetailPage({
     fit: 'True to size',
   });
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [stockAlerts, setStockAlerts] = useState(loadStockAlerts);
+  const [alertEmail, setAlertEmail] = useState('');
+  const [alertError, setAlertError] = useState('');
 
   useEffect(() => {
     if (!product) return;
@@ -99,6 +122,30 @@ export default function ProductDetailPage({
   const activeStock = getAvailableStock(product, selectedSize);
   const stockBadge = getStockLabel(activeStock);
   const isOutOfStock = activeStock <= 0;
+  const stockAlertKey = `${product.id}:${selectedSize || 'default'}`;
+  const savedAlertEmail = stockAlerts[stockAlertKey] || '';
+
+  const handleStockAlertSubmit = (event) => {
+    event.preventDefault();
+    const cleaned = alertEmail.trim();
+    if (!EMAIL_PATTERN.test(cleaned)) {
+      setAlertError('Enter a valid email address.');
+      return;
+    }
+    setAlertError('');
+    // TODO: connect to backend restock notification queue
+    const nextAlerts = { ...stockAlerts, [stockAlertKey]: cleaned };
+    setStockAlerts(nextAlerts);
+    saveStockAlerts(nextAlerts);
+    setAlertEmail('');
+  };
+
+  const handleRemoveStockAlert = () => {
+    const nextAlerts = { ...stockAlerts };
+    delete nextAlerts[stockAlertKey];
+    setStockAlerts(nextAlerts);
+    saveStockAlerts(nextAlerts);
+  };
 
   const productCustomReviews = customReviewsByProduct[product.id] || [];
   const ratingStats = computeRatingBreakdown(product.reviews, productCustomReviews);
@@ -155,7 +202,7 @@ export default function ProductDetailPage({
 
   return (
     <div className="bg-[var(--monve-bg)] text-[var(--monve-text)]">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-8 lg:py-12 space-y-14">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 py-8 lg:py-12 space-y-14">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-[var(--monve-text-subtle)]">
           <Link to="/" className="hover:text-[var(--monve-text)]">Home</Link>
@@ -388,6 +435,72 @@ export default function ProductDetailPage({
               </button>
             </div>
 
+            {/* Quiet Back-in-Stock Alert (visible only when selected size is out of stock) */}
+            {isOutOfStock && (
+              <div
+                data-testid="restock-alert-block"
+                className="pt-4 border-t border-[var(--monve-border)] space-y-2.5"
+              >
+                {savedAlertEmail ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <p
+                      data-testid="restock-alert-confirmation"
+                      className="text-[var(--monve-text)]"
+                    >
+                      We&apos;ll email {savedAlertEmail} when{' '}
+                      {selectedSize ? `size ${selectedSize}` : 'this piece'} returns.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleRemoveStockAlert}
+                      className="text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] underline underline-offset-4 cursor-pointer"
+                    >
+                      Remove alert
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleStockAlertSubmit} className="space-y-2" noValidate>
+                    <label
+                      htmlFor="restock-email-input"
+                      className="block text-xs font-medium text-[var(--monve-text)]"
+                    >
+                      Notify when {selectedSize ? `size ${selectedSize}` : 'this piece'} is back in stock
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id="restock-email-input"
+                        data-testid="restock-email-input"
+                        type="email"
+                        value={alertEmail}
+                        onChange={(e) => {
+                          setAlertEmail(e.target.value);
+                          if (alertError) setAlertError('');
+                        }}
+                        placeholder="you@example.com"
+                        className="flex-1 px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)] placeholder:text-[var(--monve-text-subtle)] focus:outline-none focus:border-[var(--monve-accent)]"
+                      />
+                      <button
+                        type="submit"
+                        data-testid="restock-notify-btn"
+                        className="px-4 py-2 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer shrink-0"
+                      >
+                        Notify me
+                      </button>
+                    </div>
+                    {alertError && (
+                      <p
+                        role="alert"
+                        data-testid="restock-alert-error"
+                        className="text-xs text-[var(--monve-danger)]"
+                      >
+                        {alertError}
+                      </p>
+                    )}
+                  </form>
+                )}
+              </div>
+            )}
+
             {/* Pincode Delivery ETA Checker */}
             <div className="p-5 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-[var(--monve-text)]">
@@ -477,7 +590,7 @@ export default function ProductDetailPage({
                     <ResilientImage
                       src={item.image}
                       alt={item.imageAlt}
-                      className="w-full h-full object-cover monve-cutout-blend transition-transform duration-300 group-hover:scale-[1.02]"
+                      className="w-full h-full object-cover monve-cutout-blend monve-hover-zoom"
                     />
                   </div>
                   <div className="min-w-0 space-y-1">

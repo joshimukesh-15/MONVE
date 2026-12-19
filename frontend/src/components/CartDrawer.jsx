@@ -351,7 +351,7 @@ export function CartDrawer({
                       <Link
                         to={`/product/${item.productId}`}
                         onClick={handleClose}
-                        className="w-16 h-20 squircle-media bg-[var(--monve-media-bg)] overflow-hidden shrink-0 block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
+                        className="w-16 h-20 squircle-media bg-[var(--monve-media-bg)] overflow-hidden shrink-0 block focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--monve-accent)]"
                       >
                         <ResilientImage
                           src={item.image}

@@ -13,7 +13,7 @@ export function Footer({ onNavigate }) {
 
   return (
     <footer className="bg-[var(--monve-bg)] text-[var(--monve-text)] border-t border-[var(--monve-border)] transition-colors duration-200">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-16 md:py-24 space-y-16">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 py-16 md:py-24 space-y-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Brand Summary */}
           <div className="lg:col-span-5 space-y-4">
