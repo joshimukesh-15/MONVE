@@ -57,6 +57,7 @@ export default function ProductDetailPage({
   onAddToCart,
   onRecordView,
   onAddReview,
+  onCreateRestockAlert,
 }) {
   const { productId } = useParams();
   const product = useMemo(
@@ -133,7 +134,7 @@ export default function ProductDetailPage({
       return;
     }
     setAlertError('');
-    // TODO: connect to backend restock notification queue
+    onCreateRestockAlert?.(product.id, selectedSize || 'default', cleaned);
     const nextAlerts = { ...stockAlerts, [stockAlertKey]: cleaned };
     setStockAlerts(nextAlerts);
     saveStockAlerts(nextAlerts);

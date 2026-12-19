@@ -135,7 +135,7 @@ export default function CheckoutPage({
     setCouponFeedback(`Applied ${res.coupon.code} — ${res.coupon.description}`);
   };
 
-  const handleConfirmOrder = () => {
+  const handleConfirmOrder = async () => {
     if (!selectedAddress || submittingRef.current) return;
     submittingRef.current = true;
     const order = createOrderRecord({
@@ -144,8 +144,16 @@ export default function CheckoutPage({
       paymentMethod,
       totals,
     });
-    onPlaceOrder(order);
-    navigate(`/orders/${order.id}`);
+    try {
+      const placed = await onPlaceOrder(order);
+      if (placed?.id) {
+        navigate(`/orders/${placed.id}`);
+      } else {
+        submittingRef.current = false;
+      }
+    } catch {
+      submittingRef.current = false;
+    }
   };
 
   return (

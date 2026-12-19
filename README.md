@@ -1,6 +1,6 @@
 # MONVE — Multi-Category E-Commerce Platform
 
-**MONVE** is organized as a clean full-stack monorepo separating **`frontend/`** (`React 19`, `Vite 8`, `Tailwind CSS v4`, `React Router`, `Motion for React`, pure JavaScript) and **`backend/`** (zero-dependency Node ESM server scaffold + normalized PostgreSQL schema ready for Express, PostgreSQL, Redis, and payment webhooks).
+**MONVE** is organized as a full-stack monorepo separating **`frontend/`** (`React 19`, `Vite 8`, `Tailwind CSS v4`, `React Router`, `Motion for React`, pure JavaScript) and **`backend/`** (zero-dependency Node.js ESM REST API with `scrypt` auth, HTTP-only cookies, atomic mutex transactions, idempotency keys, signed HMAC webhooks, TTL caching, rate limiting, and normalized PostgreSQL + Redis setup).
 
 ---
 
@@ -12,7 +12,8 @@
 - **Compact Storefront, Compare & Post-Purchase Flows**: Compact 5-column `/shop` grid (`Compact` / `Large` density toggle persisted in `localStorage`), underline category tabs, accessible custom `Sort` listbox, URL-synced filters (`q`, `size`, `max`, `stock`, `sort`), side-by-side product comparison (`CompareDrawer.jsx`, up to 3 pieces), back-in-stock size alerts on out-of-stock PDP sizes, one-click order `Reorder`, and pincode delivery ETA estimates in both PDP and Checkout.
 - **Authentication & Role-Based Access**: `/login`, `/signup`, and `/forgot-password` routes supporting Email or 10-digit mobile number with Password or 6-digit OTP verification, resend countdown, password strength scoring, and strict `RequireAuth` gating across shopping, wishlist, checkout, orders, and bag actions. Admin navigation and operations are strictly hidden from guests and customers.
 - **Global Retail Navigation**: Logo links home (`/`), with clean department navigation (`Shop`, `Footwear`, `Apparel`, `Audio`, and `Orders` for signed-in accounts).
-- **CI/CD**: Automated GitHub Actions workflow (`.github/workflows/ci.yml`) running frontend tests, production build, and backend smoke tests on every push and pull request to `main`.
+- **Full-Stack REST API & Concurrency Safety**: Zero-dependency Node.js ESM backend (`backend/`) connected via Vite `/api` proxy and `frontend/src/utils/api.js` (with graceful offline demo fallback when only the frontend is served). Includes `scrypt` + salt password hashing, HS256 JWT in HTTP-only `SameSite=Lax` cookies, CSPRNG 6-digit OTP challenges, strict RBAC (`401`/`403`), sliding-window rate limiting (`429`), serialized atomic checkout transactions with rollback (tested against 10-way concurrent oversell races), `Idempotency-Key` replay protection, server-side integer-cent pricing recalculation, cancel restock, TTL catalog caching with invalidation on inventory updates, and HMAC-verified payment webhooks.
+- **CI/CD**: Automated GitHub Actions workflow (`.github/workflows/ci.yml`) running frontend tests (`21`), production build, and backend API tests (`10`) on every push and pull request to `main`.
 
 ---
 
@@ -33,27 +34,29 @@ MONVE/
 │       ├── components/        # Navbar, Footer, MonveLogo, IntroCurtain, EditorialWipeShowcase, ScrollLoader, CompareDrawer, HeadlineMarquee, AnnouncementBar, NewsletterBlock, DepthRunwayStage, CartDrawer, ProductModal, ToastHost, ErrorBoundary, etc.
 │       ├── data/              # Catalog data & merchandising metadata
 │       ├── pages/             # Route-split pages (AuthPage, ProductDetailPage, WishlistPage, CheckoutPage, OrdersPage, AccountPage, AdminPage, NotFoundPage)
-│       ├── utils/             # Auth, cart, commerce, runway logic & unit tests (21 tests)
-│       ├── App.jsx            # Routing, RequireAuth, reorder handler, session & theme morph
+│       ├── utils/             # Auth, API client, cart, commerce, runway logic & unit tests (21 tests)
+│       ├── App.jsx            # Routing, RequireAuth, API sync, reorder handler, session & theme morph
 │       ├── index.css          # Pure Monochrome tokens (--monve-*), clip-safe radii, intro, marquee & print styles
 │       └── main.jsx
-├── backend/                   # Node.js API scaffold & database schema
+├── backend/                   # Zero-dependency Node.js ESM REST API & PostgreSQL schema
 │   ├── .env.example
+│   ├── docker-compose.yml     # Local PostgreSQL 16 + Redis 7 services
 │   ├── package.json
 │   ├── db/
-│   │   ├── schema.sql         # Normalized PostgreSQL schema
+│   │   ├── schema.sql         # Normalized PostgreSQL schema (integer cents, checks & indexes)
+│   │   ├── seed.sql           # Idempotent SQL seed (13 products, coupons & sample inventory)
 │   │   └── migrations/
 │   ├── src/
 │   │   ├── config/env.js
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── routes/            # health.routes.js, index.js
-│   │   ├── services/
-│   │   ├── utils/
-│   │   ├── app.js             # HTTP server factory (CORS + router)
-│   │   └── server.js          # Entrypoint
-│   └── tests/
-│       └── health.test.js     # Built-in node:test API smoke tests (2 tests)
+│   │   ├── db/                # seedData.js, memoryStore.js (atomic tx mutex), postgresStore.js adapter stub
+│   │   ├── controllers/       # auth, catalog, commerce, account, admin, webhook controllers
+│   │   ├── middleware/        # HTTP-only cookie / Bearer JWT auth, RBAC & sliding-window rate limiter
+│   │   ├── routes/            # Declarative route table & health endpoint
+│   │   ├── services/          # Business logic (auth, catalog, checkout, account, admin)
+│   │   ├── utils/             # crypto (scrypt/JWT/HMAC), pricing, TTL cache, HTTP & AppError helpers
+│   │   ├── app.js             # Testable HTTP server factory (CORS + credentials + router)
+│   │   └── server.js          # Entrypoint with graceful SIGINT/SIGTERM shutdown
+│   └── tests/                 # node:test suites (10 tests: auth, RBAC, cache, concurrency, rollback, webhooks)
 ├── .github/workflows/ci.yml   # GitHub Actions CI pipeline
 ├── .gitignore
 ├── package.json               # Root workspace scripts
@@ -73,16 +76,17 @@ npm run dev
 # Start backend scaffold server (http://localhost:4000)
 npm run dev:backend
 
-# Run frontend + backend tests (21 frontend + 2 backend)
+# Run frontend + backend tests (21 frontend + 10 backend)
 npm test
 
 # Build frontend production bundle (frontend/dist)
 npm run build
+
+# Optional: start PostgreSQL 16 + Redis 7 via Docker Compose
+docker compose -f backend/docker-compose.yml up -d
 ```
 
-Or work inside either folder directly:
-- **Frontend**: `cd frontend && npm install && npm run dev`
-- **Backend**: `cd backend && cp .env.example .env && npm run dev`
+For full-stack local development, run `npm run dev:backend` (`:4000`) and `npm run dev` (`:3000`) in separate terminals. Vite proxies `/api/*` straight to `http://localhost:4000` so HTTP-only cookies work on the same origin. If only the frontend is running, the storefront falls back cleanly to local demo mode.
 
 ---
 
@@ -104,7 +108,7 @@ Or work inside either folder directly:
 
 ## Demo Credentials & Promo Codes
 
-> Frontend demo auth stores hashed credentials and session state locally in browser storage (`localStorage` / `sessionStorage`) pending backend JWT cookie integration.
+> When `npm run dev:backend` is running, authentication uses `scrypt` password hashes and HTTP-only `SameSite=Lax` JWT cookies. When the frontend runs standalone without the API, demo auth falls back locally in browser storage.
 
 - **Customer**: `aarav@monve.studio` / `Monve@123` *(or mobile `9820144102`, or OTP tab)*
 - **Admin**: `admin@monve.studio` / `Admin@123` *(or mobile `9811122004`)*

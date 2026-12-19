@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { MonveLogo } from '../components/MonveLogo.jsx';
+import { monveApi } from '../utils/api.js';
 import {
   authenticateWithPassword,
   evaluatePasswordStrength,
@@ -87,6 +88,7 @@ function OtpSixBoxInput({ digits, onChange, errorId }) {
 export default function AuthPage({
   mode = 'login',
   users,
+  apiOnline = false,
   onSignInSuccess,
   onRegisterUser,
   onUpdateUsers,
@@ -152,7 +154,7 @@ export default function AuthPage({
     mode === 'forgot' ? newPassword : signupForm.password
   );
 
-  const handlePasswordSignIn = (event) => {
+  const handlePasswordSignIn = async (event) => {
     event.preventDefault();
     setFormError('');
     const validation = validateSignInForm({ identifier, password });
@@ -161,6 +163,16 @@ export default function AuthPage({
       return;
     }
     setErrors({});
+    if (apiOnline) {
+      try {
+        const { user } = await monveApi.auth.login({ identifier, password });
+        onSignInSuccess(user, rememberMe);
+        navigate(redirectTarget, { replace: true });
+      } catch (err) {
+        setFormError(err.message || 'Unable to sign in.');
+      }
+      return;
+    }
     const result = authenticateWithPassword(users, identifier, password);
     if (!result.ok) {
       setFormError(result.error);
@@ -170,12 +182,30 @@ export default function AuthPage({
     navigate(redirectTarget, { replace: true });
   };
 
-  const handleSendOtp = (event) => {
+  const handleSendOtp = async (event) => {
     event?.preventDefault();
     setFormError('');
     const check = validateEmailOrPhone(identifier);
     if (!check.valid) {
       setErrors({ identifier: check.error });
+      return;
+    }
+    if (apiOnline) {
+      try {
+        const res = await monveApi.auth.requestOtp(identifier);
+        setErrors({});
+        setGeneratedOtp(res.devOtp || '');
+        setOtpDigits(EMPTY_OTP);
+        setOtpSent(true);
+        setResendSeconds(30);
+        if (res.devOtp) {
+          onNotify?.(`Demo code generated: ${res.devOtp}`, 'info');
+        } else {
+          onNotify?.('Verification code sent.', 'info');
+        }
+      } catch (err) {
+        setFormError(err.message || 'Could not send verification code.');
+      }
       return;
     }
     const existing = findUserByIdentifier(users, identifier);
@@ -192,12 +222,23 @@ export default function AuthPage({
     onNotify?.(`Demo code generated: ${code}`, 'info');
   };
 
-  const handleVerifyOtpLogin = (event) => {
+  const handleVerifyOtpLogin = async (event) => {
     event.preventDefault();
     setFormError('');
     const entered = otpDigits.join('');
     if (entered.length !== 6) {
       setErrors({ otp: 'Enter all 6 digits of the code.' });
+      return;
+    }
+    if (apiOnline) {
+      try {
+        const { user } = await monveApi.auth.verifyOtp(identifier, entered);
+        setErrors({});
+        onSignInSuccess(user, rememberMe);
+        navigate(redirectTarget, { replace: true });
+      } catch (err) {
+        setErrors({ otp: err.message || 'Incorrect verification code.' });
+      }
       return;
     }
     if (entered !== generatedOtp) {
@@ -214,9 +255,29 @@ export default function AuthPage({
     navigate(redirectTarget, { replace: true });
   };
 
-  const handleSignUp = (event) => {
+  const handleSignUp = async (event) => {
     event.preventDefault();
     setFormError('');
+    if (apiOnline) {
+      if (signupForm.password !== signupForm.confirmPassword) {
+        setErrors({ confirmPassword: 'Passwords do not match.' });
+        return;
+      }
+      try {
+        const { user } = await monveApi.auth.register({
+          fullName: signupForm.fullName,
+          email: signupForm.email,
+          phone: signupForm.phone,
+          password: signupForm.password,
+        });
+        setErrors({});
+        onRegisterUser(users, user);
+        navigate(redirectTarget, { replace: true });
+      } catch (err) {
+        setFormError(err.message || 'Unable to create account.');
+      }
+      return;
+    }
     const result = registerUser(users, signupForm);
     if (!result.ok) {
       setErrors(result.errors);
@@ -227,12 +288,14 @@ export default function AuthPage({
     navigate(redirectTarget, { replace: true });
   };
 
-  const handleResetPasswordSubmit = (event) => {
+  const handleResetPasswordSubmit = async (event) => {
     event.preventDefault();
     setFormError('');
     const entered = otpDigits.join('');
     const nextErrors = {};
-    if (entered.length !== 6 || entered !== generatedOtp) {
+    if (entered.length !== 6) {
+      nextErrors.otp = 'Enter all 6 digits of the code.';
+    } else if (!apiOnline && entered !== generatedOtp) {
       nextErrors.otp = 'Enter the matching 6-digit demo code.';
     }
     if (newPassword.length < 8) {
@@ -243,6 +306,20 @@ export default function AuthPage({
     }
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
+      return;
+    }
+    if (apiOnline) {
+      try {
+        await monveApi.auth.resetPassword({
+          identifier,
+          code: entered,
+          newPassword,
+        });
+        onNotify?.('Password updated. Sign in with your new password.');
+        navigate('/login', { replace: true });
+      } catch (err) {
+        setFormError(err.message || 'Unable to reset password.');
+      }
       return;
     }
     const res = resetUserPassword(users, identifier, newPassword);

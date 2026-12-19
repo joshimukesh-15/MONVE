@@ -45,6 +45,27 @@ import {
   SEED_USERS,
   toPublicSession,
 } from './utils/auth.js';
+import { ApiHttpError, generateIdempotencyKey, monveApi } from './utils/api.js';
+
+function mergeServerProducts(baseProducts, serverItems) {
+  if (!Array.isArray(serverItems) || serverItems.length === 0) return baseProducts;
+  const byId = new Map(serverItems.map((item) => [item.id, item]));
+  return baseProducts.map((localItem) => {
+    const remote = byId.get(localItem.id);
+    if (!remote) return localItem;
+    return {
+      ...localItem,
+      price: typeof remote.price === 'number' ? remote.price : localItem.price,
+      stock: typeof remote.stock === 'number' ? remote.stock : localItem.stock,
+      stockBySize: remote.stockBySize || localItem.stockBySize,
+      rating: typeof remote.rating === 'number' ? remote.rating : localItem.rating,
+      reviewCount:
+        typeof remote.reviewCount === 'number'
+          ? remote.reviewCount
+          : localItem.reviewCount,
+    };
+  });
+}
 
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage.jsx'));
 const WishlistPage = lazy(() => import('./pages/WishlistPage.jsx'));
@@ -213,7 +234,10 @@ function MonveAppShell() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [modalEntry, setModalEntry] = useState(null);
   const [toasts, setToasts] = useState([]);
+  const [apiStatus, setApiStatus] = useState('checking');
+  const [serverProducts, setServerProducts] = useState(null);
   const themeMorphTimerRef = useRef(null);
+  const apiOnline = apiStatus === 'online';
 
   const showToast = useCallback((message, tone = 'success') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -251,10 +275,73 @@ function MonveAppShell() {
   useEffect(() => saveJson(STORAGE_KEYS.orders, orders), [orders]);
   useEffect(() => saveJson(STORAGE_KEYS.reviews, customReviewsByProduct), [customReviewsByProduct]);
 
-  const liveProducts = useMemo(
-    () => applyInventoryOverrides(CATALOG_PRODUCTS, inventoryOverrides),
-    [inventoryOverrides]
-  );
+  const refreshProductsFromApi = useCallback(async () => {
+    try {
+      const data = await monveApi.catalog.listProducts();
+      if (Array.isArray(data.items)) {
+        setServerProducts(data.items);
+      }
+    } catch {
+      // Keep current catalog snapshot if background refresh fails
+    }
+  }, []);
+
+  const hydrateAccountFromApi = useCallback(async () => {
+    try {
+      const [wishlistRes, addressesRes, ordersRes] = await Promise.all([
+        monveApi.account.getWishlist(),
+        monveApi.account.listAddresses(),
+        monveApi.orders.list(),
+      ]);
+      if (Array.isArray(wishlistRes.items)) setWishlistIds(wishlistRes.items);
+      if (Array.isArray(addressesRes.addresses)) setAddresses(addressesRes.addresses);
+      if (Array.isArray(ordersRes.orders)) setOrders(ordersRes.orders);
+    } catch {
+      // Leave current local view intact if hydration fails
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function bootstrapApi() {
+      try {
+        await monveApi.health();
+        const catalogRes = await monveApi.catalog.listProducts();
+        if (cancelled) return;
+        setApiStatus('online');
+        if (Array.isArray(catalogRes.items)) {
+          setServerProducts(catalogRes.items);
+        }
+
+        // Only verify /api/auth/me when a local session exists to avoid 401 console noise for guests
+        if (loadSession()) {
+          try {
+            const { user } = await monveApi.auth.me();
+            if (cancelled) return;
+            setSession((prev) => toPublicSession(user, prev?.rememberMe ?? true));
+            await hydrateAccountFromApi();
+          } catch (err) {
+            if (err instanceof ApiHttpError && err.status === 401 && !cancelled) {
+              setSession(null);
+            }
+          }
+        }
+      } catch {
+        if (!cancelled) setApiStatus('offline');
+      }
+    }
+    bootstrapApi();
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrateAccountFromApi]);
+
+  const liveProducts = useMemo(() => {
+    if (apiOnline && serverProducts) {
+      return mergeServerProducts(CATALOG_PRODUCTS, serverProducts);
+    }
+    return applyInventoryOverrides(CATALOG_PRODUCTS, inventoryOverrides);
+  }, [apiOnline, serverProducts, inventoryOverrides]);
 
   const totals = calculateDiscountedTotals(cartItems, appliedCouponCode);
 
@@ -363,14 +450,31 @@ function MonveAppShell() {
   );
 
   const handleToggleWishlist = useCallback(
-    (productId) => {
+    async (productId) => {
       if (!session) {
         redirectToSignIn('/wishlist', 'Sign in to save items to your wishlist.');
         return;
       }
+      const product = liveProducts.find((p) => p.id === productId);
+      if (apiOnline) {
+        try {
+          const res = await monveApi.account.toggleWishlist(productId);
+          setWishlistIds(res.items);
+          if (product) {
+            showToast(
+              res.saved
+                ? `Saved ${product.name} to wishlist.`
+                : `Removed ${product.name} from wishlist.`,
+              'info'
+            );
+          }
+        } catch (err) {
+          showToast(err.message || 'Could not update wishlist.', 'error');
+        }
+        return;
+      }
       const exists = wishlistIds.includes(productId);
       setWishlistIds((prev) => toggleWishlistItem(prev, productId));
-      const product = liveProducts.find((p) => p.id === productId);
       if (product) {
         showToast(
           exists
@@ -380,7 +484,7 @@ function MonveAppShell() {
         );
       }
     },
-    [session, redirectToSignIn, wishlistIds, liveProducts, showToast]
+    [session, redirectToSignIn, apiOnline, wishlistIds, liveProducts, showToast]
   );
 
   const handleRecordView = useCallback((productId) => {
@@ -409,66 +513,171 @@ function MonveAppShell() {
   );
 
   const handleAddReview = useCallback(
-    (productId, review) => {
+    async (productId, review) => {
+      if (apiOnline && session) {
+        try {
+          const res = await monveApi.catalog.addReview(productId, review);
+          setCustomReviewsByProduct((prev) => ({
+            ...prev,
+            [productId]: [res.review, ...(prev[productId] || [])],
+          }));
+          showToast('Review submitted. Thank you for sharing.');
+          refreshProductsFromApi();
+        } catch (err) {
+          showToast(err.message || 'Unable to submit review.', 'error');
+        }
+        return;
+      }
       setCustomReviewsByProduct((prev) => ({
         ...prev,
         [productId]: [review, ...(prev[productId] || [])],
       }));
       showToast('Review submitted. Thank you for sharing.');
     },
-    [showToast]
+    [apiOnline, session, refreshProductsFromApi, showToast]
+  );
+
+  const handleCreateRestockAlert = useCallback(
+    async (productId, size, email) => {
+      if (!apiOnline) return;
+      try {
+        await monveApi.catalog.createRestockAlert(productId, { size, email });
+      } catch (err) {
+        showToast(err.message || 'Unable to save restock alert.', 'error');
+      }
+    },
+    [apiOnline, showToast]
   );
 
   const handleSaveAddress = useCallback(
-    (newAddr) => {
+    async (newAddr) => {
+      if (apiOnline && session) {
+        try {
+          const { address } = await monveApi.account.createAddress(newAddr);
+          setAddresses((prev) =>
+            address.isDefault
+              ? [address, ...prev.map((a) => ({ ...a, isDefault: false }))]
+              : [address, ...prev]
+          );
+          showToast(`Saved "${address.label}" address.`);
+        } catch (err) {
+          showToast(err.message || 'Unable to save address.', 'error');
+        }
+        return;
+      }
       setAddresses((prev) => [newAddr, ...prev]);
       showToast(`Saved "${newAddr.label}" address.`);
     },
-    [showToast]
+    [apiOnline, session, showToast]
   );
 
   const handleSetDefaultAddress = useCallback(
-    (addrId) => {
+    async (addrId) => {
+      if (apiOnline && session) {
+        try {
+          await monveApi.account.setDefaultAddress(addrId);
+        } catch (err) {
+          showToast(err.message || 'Unable to update default address.', 'error');
+          return;
+        }
+      }
       setAddresses((prev) =>
         prev.map((a) => ({ ...a, isDefault: a.id === addrId }))
       );
       showToast('Updated default shipping address.', 'info');
     },
-    [showToast]
+    [apiOnline, session, showToast]
   );
 
   const handleDeleteAddress = useCallback(
-    (addrId) => {
+    async (addrId) => {
+      if (apiOnline && session) {
+        try {
+          await monveApi.account.deleteAddress(addrId);
+        } catch (err) {
+          showToast(err.message || 'Unable to remove address.', 'error');
+          return;
+        }
+      }
       setAddresses((prev) => prev.filter((a) => a.id !== addrId));
       showToast('Address removed.', 'info');
     },
-    [showToast]
+    [apiOnline, session, showToast]
   );
 
   const handlePlaceOrder = useCallback(
-    (order) => {
+    async (order) => {
+      if (apiOnline && session) {
+        try {
+          const payload = {
+            items: order.items.map((item) => ({
+              productId: item.productId,
+              size: item.size || '',
+              quantity: item.quantity,
+            })),
+            address: order.address,
+            paymentMethod: order.paymentMethod,
+            couponCode: order.couponCode || '',
+          };
+          const { order: serverOrder } = await monveApi.orders.create(
+            payload,
+            generateIdempotencyKey('checkout')
+          );
+          setOrders((prev) => [serverOrder, ...prev.filter((o) => o.id !== serverOrder.id)]);
+          setCartItems([]);
+          setAppliedCouponCode('');
+          refreshProductsFromApi();
+          showToast(`Order ${serverOrder.id} placed successfully.`);
+          return serverOrder;
+        } catch (err) {
+          showToast(err.message || 'Could not place order.', 'error');
+          throw err;
+        }
+      }
       setOrders((prev) => [order, ...prev]);
       setCartItems([]);
       setAppliedCouponCode('');
       showToast(`Order ${order.id} placed successfully.`);
+      return order;
     },
-    [showToast]
+    [apiOnline, session, refreshProductsFromApi, showToast]
   );
 
   const handleAdvanceOrderStatus = useCallback(
-    (orderId) => {
+    async (orderId) => {
+      const target = orders.find((o) => o.id === orderId);
+      if (!target) return;
+      const next = advanceOrderStatus(target);
+      if (apiOnline && session?.role === 'admin' && next.status !== target.status) {
+        try {
+          const { order } = await monveApi.admin.updateOrderStatus(orderId, next.status);
+          setOrders((prev) => prev.map((o) => (o.id === orderId ? order : o)));
+          showToast(`Updated shipment status for ${orderId}.`);
+        } catch (err) {
+          showToast(err.message || 'Unable to advance order status.', 'error');
+        }
+        return;
+      }
       setOrders((prev) =>
-        prev.map((order) =>
-          order.id === orderId ? advanceOrderStatus(order) : order
-        )
+        prev.map((order) => (order.id === orderId ? next : order))
       );
       showToast(`Updated shipment status for ${orderId}.`);
     },
-    [showToast]
+    [orders, apiOnline, session, showToast]
   );
 
   const handleSetOrderStatus = useCallback(
-    (orderId, nextStatus) => {
+    async (orderId, nextStatus) => {
+      if (apiOnline && session?.role === 'admin') {
+        try {
+          const { order } = await monveApi.admin.updateOrderStatus(orderId, nextStatus);
+          setOrders((prev) => prev.map((o) => (o.id === orderId ? order : o)));
+          showToast(`Order ${orderId} set to ${nextStatus}.`);
+        } catch (err) {
+          showToast(err.message || 'Unable to update order status.', 'error');
+        }
+        return;
+      }
       setOrders((prev) =>
         prev.map((order) =>
           order.id === orderId ? setOrderStatus(order, nextStatus) : order
@@ -476,11 +685,22 @@ function MonveAppShell() {
       );
       showToast(`Order ${orderId} set to ${nextStatus}.`);
     },
-    [showToast]
+    [apiOnline, session, showToast]
   );
 
   const handleCancelOrder = useCallback(
-    (orderId, reason) => {
+    async (orderId, reason) => {
+      if (apiOnline && session) {
+        try {
+          const { order } = await monveApi.orders.cancel(orderId, reason);
+          setOrders((prev) => prev.map((o) => (o.id === orderId ? order : o)));
+          refreshProductsFromApi();
+          showToast(`Order ${orderId} cancelled.`, 'info');
+        } catch (err) {
+          showToast(err.message || 'Unable to cancel order.', 'error');
+        }
+        return;
+      }
       setOrders((prev) =>
         prev.map((order) =>
           order.id === orderId ? cancelOrderRecord(order, reason) : order
@@ -488,11 +708,21 @@ function MonveAppShell() {
       );
       showToast(`Order ${orderId} cancelled.`, 'info');
     },
-    [showToast]
+    [apiOnline, session, refreshProductsFromApi, showToast]
   );
 
   const handleRequestReturn = useCallback(
-    (orderId, reason) => {
+    async (orderId, reason) => {
+      if (apiOnline && session) {
+        try {
+          const { order } = await monveApi.orders.requestReturn(orderId, reason);
+          setOrders((prev) => prev.map((o) => (o.id === orderId ? order : o)));
+          showToast(`Return requested for ${orderId}.`, 'info');
+        } catch (err) {
+          showToast(err.message || 'Unable to request return.', 'error');
+        }
+        return;
+      }
       setOrders((prev) =>
         prev.map((order) =>
           order.id === orderId ? requestReturnRecord(order, reason) : order
@@ -500,7 +730,7 @@ function MonveAppShell() {
       );
       showToast(`Return requested for ${orderId}.`, 'info');
     },
-    [showToast]
+    [apiOnline, session, showToast]
   );
 
   const handleReorder = useCallback(
@@ -554,50 +784,80 @@ function MonveAppShell() {
   );
 
   const handleUpdateStock = useCallback(
-    (product, size, nextQty) => {
+    async (product, size, nextQty) => {
+      const safeQty = Math.max(0, Math.floor(Number(nextQty) || 0));
+      if (apiOnline && session?.role === 'admin') {
+        try {
+          const { product: updated } = await monveApi.admin.updateInventory(
+            product.id,
+            size || '',
+            safeQty
+          );
+          setServerProducts((prev) =>
+            prev
+              ? prev.map((item) => (item.id === updated.id ? updated : item))
+              : [updated]
+          );
+          showToast(
+            `Stock updated: ${product.name}${size ? ` (${size})` : ''} → ${safeQty}`
+          );
+        } catch (err) {
+          showToast(err.message || 'Unable to update stock.', 'error');
+        }
+        return;
+      }
       setInventoryOverrides((prev) =>
-        updateInventoryOverride(prev, product, size, nextQty)
+        updateInventoryOverride(prev, product, size, safeQty)
       );
       showToast(
-        `Stock updated: ${product.name}${size ? ` (${size})` : ''} → ${Math.max(
-          0,
-          nextQty
-        )}`
+        `Stock updated: ${product.name}${size ? ` (${size})` : ''} → ${safeQty}`
       );
     },
-    [showToast]
+    [apiOnline, session, showToast]
   );
 
   const handleResetStock = useCallback(() => {
     setInventoryOverrides({});
+    if (apiOnline) {
+      refreshProductsFromApi();
+    }
     showToast('Inventory reset to default catalog quantities.', 'info');
-  }, [showToast]);
+  }, [apiOnline, refreshProductsFromApi, showToast]);
 
   const handleSignInSuccess = useCallback(
     (user, rememberMe = true) => {
       const nextSession = toPublicSession(user, rememberMe);
       setSession(nextSession);
+      if (apiOnline) {
+        hydrateAccountFromApi();
+      }
       showToast(`Signed in as ${user.fullName}.`);
     },
-    [showToast]
+    [apiOnline, hydrateAccountFromApi, showToast]
   );
 
   const handleRegisterUser = useCallback(
     (nextUsers, newUser) => {
       setUsers(nextUsers);
       setSession(toPublicSession(newUser, true));
+      if (apiOnline) {
+        hydrateAccountFromApi();
+      }
       showToast(`Account created. Welcome, ${newUser.fullName}.`);
     },
-    [showToast]
+    [apiOnline, hydrateAccountFromApi, showToast]
   );
 
   const handleSignOut = useCallback(() => {
+    if (apiOnline) {
+      monveApi.auth.logout().catch(() => {});
+    }
     setSession(null);
     setIsCartOpen(false);
     setModalEntry(null);
     showToast('Signed out.', 'info');
     navigate('/');
-  }, [showToast, navigate]);
+  }, [apiOnline, showToast, navigate]);
 
   return (
     <MotionConfig
@@ -680,6 +940,7 @@ function MonveAppShell() {
                       onAddToCart={handleModalAdd}
                       onRecordView={handleRecordView}
                       onAddReview={handleAddReview}
+                      onCreateRestockAlert={handleCreateRestockAlert}
                     />
                   </RequireAuth>
                 }
@@ -748,6 +1009,7 @@ function MonveAppShell() {
                   <AuthPage
                     mode="login"
                     users={users}
+                    apiOnline={apiOnline}
                     onSignInSuccess={handleSignInSuccess}
                     onRegisterUser={handleRegisterUser}
                     onUpdateUsers={setUsers}
@@ -761,6 +1023,7 @@ function MonveAppShell() {
                   <AuthPage
                     mode="signup"
                     users={users}
+                    apiOnline={apiOnline}
                     onSignInSuccess={handleSignInSuccess}
                     onRegisterUser={handleRegisterUser}
                     onUpdateUsers={setUsers}
@@ -774,6 +1037,7 @@ function MonveAppShell() {
                   <AuthPage
                     mode="forgot"
                     users={users}
+                    apiOnline={apiOnline}
                     onSignInSuccess={handleSignInSuccess}
                     onRegisterUser={handleRegisterUser}
                     onUpdateUsers={setUsers}
@@ -803,6 +1067,7 @@ function MonveAppShell() {
                     products={liveProducts}
                     orders={orders}
                     session={session}
+                    apiOnline={apiOnline}
                     onUpdateStock={handleUpdateStock}
                     onResetStock={handleResetStock}
                     onSetOrderStatus={handleSetOrderStatus}

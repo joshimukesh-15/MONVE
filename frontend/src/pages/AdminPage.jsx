@@ -26,6 +26,7 @@ export default function AdminPage({
   products,
   orders,
   session,
+  apiOnline = false,
   onUpdateStock,
   onResetStock,
   onSetOrderStatus,
@@ -111,7 +112,9 @@ export default function AdminPage({
               Admin Ops Dashboard
             </h1>
             <p className="text-xs text-[var(--monve-text-muted)]">
-              Stock and order changes update live across Shop, product pages, and Orders (frontend demo persisted in localStorage).
+              {apiOnline
+                ? 'Connected to live MONVE API — inventory and order status updates persist server-side and invalidate catalog cache.'
+                : 'Stock and order changes update live across Shop, product pages, and Orders (local demo mode).'}
             </p>
           </div>
 
