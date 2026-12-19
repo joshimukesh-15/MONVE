@@ -97,7 +97,8 @@ export default function AccountPage({
             </h1>
             <p className="text-xs text-[var(--monve-text-muted)]">
               {session.email}
-              {session.phone ? `, ${session.phone}` : ''} — {session.role}
+              {session.phone ? `, ${session.phone}` : ''}
+              {session.role === 'admin' ? ' — Administrator' : ''}
             </p>
           </div>
 
@@ -112,7 +113,11 @@ export default function AccountPage({
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div
+          className={`grid grid-cols-1 gap-5 ${
+            session.role === 'admin' ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
+          }`}
+        >
           <Link
             to="/orders"
             className="p-5 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] hover:border-[var(--monve-accent)] transition-colors space-y-2"
@@ -131,14 +136,16 @@ export default function AccountPage({
             <p className="text-xs text-[var(--monve-text-muted)]">Saved in wishlist</p>
           </Link>
 
-          <Link
-            to="/admin"
-            className="p-5 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] hover:border-[var(--monve-accent)] transition-colors space-y-2"
-          >
-            <ShieldCheck className="w-4 h-4 text-[var(--monve-accent)]" aria-hidden="true" />
-            <p className="tabular-nums text-3xl font-semibold">Ops</p>
-            <p className="text-xs text-[var(--monve-text-muted)]">Open admin console</p>
-          </Link>
+          {session.role === 'admin' && (
+            <Link
+              to="/admin"
+              className="p-5 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] hover:border-[var(--monve-accent)] transition-colors space-y-2"
+            >
+              <ShieldCheck className="w-4 h-4 text-[var(--monve-accent)]" aria-hidden="true" />
+              <p className="tabular-nums text-3xl font-semibold">Ops</p>
+              <p className="text-xs text-[var(--monve-text-muted)]">Open admin console</p>
+            </Link>
+          )}
         </div>
 
         {/* Saved Addresses Manager */}

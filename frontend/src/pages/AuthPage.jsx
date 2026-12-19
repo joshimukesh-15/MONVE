@@ -446,10 +446,10 @@ export default function AuthPage({
                 Sign in
               </button>
 
-              {/* Demo Credentials Helper */}
+              {/* Demo Customer Helper */}
               <div className="pt-5 border-t border-[var(--monve-border)] space-y-2.5">
                 <p className="text-xs text-[var(--monve-text-subtle)]">
-                  Demo accounts (local browser session)
+                  Demo account (local browser session)
                 </p>
                 <div className="flex flex-wrap gap-4 text-xs">
                   <button
@@ -459,14 +459,6 @@ export default function AuthPage({
                     className="text-[var(--monve-text)] underline underline-offset-4 hover:text-[var(--monve-accent)] cursor-pointer"
                   >
                     Fill customer demo
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="fill-demo-admin"
-                    onClick={() => fillDemo('admin@monve.studio', 'Admin@123')}
-                    className="text-[var(--monve-text)] underline underline-offset-4 hover:text-[var(--monve-accent)] cursor-pointer"
-                  >
-                    Fill admin demo
                   </button>
                 </div>
               </div>

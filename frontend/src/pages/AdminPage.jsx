@@ -56,6 +56,7 @@ export default function AdminPage({
   );
 
   if (!isAdmin) {
+    const isSignedInCustomer = Boolean(session && session.role !== 'admin');
     return (
       <div className="bg-[var(--monve-bg)] text-[var(--monve-text)] min-h-[70vh] flex items-center justify-center px-6 py-24">
         <div
@@ -63,23 +64,28 @@ export default function AdminPage({
           className="max-w-md text-center space-y-5"
         >
           <p className="text-xs text-[var(--monve-accent)]">
-            Admin access required
+            Restricted page
           </p>
           <h1 className="font-serif-display text-4xl font-semibold">
-            Sign in with an admin account.
+            {isSignedInCustomer
+              ? 'You do not have access to this page.'
+              : 'Sign in required.'}
           </h1>
           <p className="text-sm text-[var(--monve-text-muted)] leading-relaxed">
-            Use the demo admin credentials on the sign-in page (admin@monve.studio)
-            to manage inventory and order statuses.
+            {isSignedInCustomer
+              ? 'This area is restricted to authorized store staff.'
+              : 'Sign in with an authorized account to continue.'}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Link
-              to="/login"
-              state={{ from: '/admin' }}
-              className="px-6 py-3 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors"
-            >
-              Sign in as admin
-            </Link>
+            {!isSignedInCustomer && (
+              <Link
+                to="/login"
+                state={{ from: '/admin' }}
+                className="px-6 py-3 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors"
+              >
+                Sign in
+              </Link>
+            )}
             <Link
               to="/shop"
               className="px-6 py-3 squircle-btn border border-[var(--monve-border)] text-sm font-medium hover:border-[var(--monve-accent)] transition-colors"

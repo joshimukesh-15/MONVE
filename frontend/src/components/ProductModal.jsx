@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -25,6 +25,8 @@ export function ProductModal({
   const [selectedSize, setSelectedSize] = useState('');
   const [isZoomed, setIsZoomed] = useState(false);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
+  const [direction, setDirection] = useState(1);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (product) {
@@ -43,6 +45,7 @@ export function ProductModal({
 
   const stepProduct = (delta) => {
     if (currentIdx < 0 || !onSwitchProduct) return;
+    setDirection(delta >= 0 ? 1 : -1);
     const len = CATALOG_PRODUCTS.length;
     const nextIdx = ((currentIdx + delta) % len + len) % len;
     onSwitchProduct(CATALOG_PRODUCTS[nextIdx]);
@@ -97,12 +100,12 @@ export function ProductModal({
           }}
         >
           <motion.div
-            key={product.id}
+            key="monve-modal-shell"
             data-testid="expanded-image-modal"
-            initial={{ opacity: 0, scale: 0.92, y: 24 }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 16 }}
-            transition={{ type: 'spring', stiffness: 280, damping: 28 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: 10 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="relative w-full max-w-5xl bg-[var(--monve-surface-elevated)] text-[var(--monve-text)] squircle-card border border-[var(--monve-border-strong)] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 max-h-[92vh] p-3"
           >
             <button
@@ -128,23 +131,32 @@ export function ProductModal({
                 isZoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'
               }`}
             >
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false} custom={direction}>
                 <motion.div
                   key={`${product.id}-view`}
-                  initial={{ opacity: 0, scale: 0.97 }}
+                  custom={direction}
+                  initial={
+                    shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, x: direction * 22 }
+                  }
                   animate={{
                     opacity: 1,
                     scale: isZoomed ? 1.48 : 1,
                     x: isZoomed ? panOffset.x : 0,
                     y: isZoomed ? panOffset.y : 0,
                   }}
-                  exit={{ opacity: 0, scale: 0.98 }}
+                  exit={
+                    shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, x: direction * -18 }
+                  }
                   transition={
                     isZoomed
                       ? { type: 'spring', stiffness: 240, damping: 28 }
-                      : { duration: 0.45, ease: [0, 0.71, 0.2, 1.01] }
+                      : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
                   }
-                  className="w-full h-full"
+                  className="absolute inset-0 w-full h-full"
                 >
                   <ResilientImage
                     src={product.image}
@@ -214,7 +226,23 @@ export function ProductModal({
 
             {/* Right Editorial & Storefront Details */}
             <div className="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6 overflow-y-auto">
-              <div className="space-y-5">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={`${product.id}-details`}
+                  initial={
+                    shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, x: direction * 8 }
+                  }
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={
+                    shouldReduceMotion
+                      ? { opacity: 0 }
+                      : { opacity: 0, x: direction * -6 }
+                  }
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  className="space-y-5"
+                >
                 <div className="space-y-1.5 pr-10">
                   <p className="text-xs text-[var(--monve-accent)]">
                     {product.subtitle}
@@ -285,7 +313,8 @@ export function ProductModal({
                     </div>
                   ))}
                 </dl>
-              </div>
+                </motion.div>
+              </AnimatePresence>
 
               {showcaseOnly ? (
                 <div className="pt-4 border-t border-[var(--monve-border)] flex items-center justify-between gap-3">

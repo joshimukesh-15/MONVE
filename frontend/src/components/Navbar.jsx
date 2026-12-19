@@ -85,9 +85,11 @@ export function Navbar({
           <Link to="/orders" className={navLinkClass(isOrders)}>
             Orders
           </Link>
-          <Link to="/admin" className={navLinkClass(isAdmin)}>
-            Admin
-          </Link>
+          {session?.role === 'admin' && (
+            <Link to="/admin" className={navLinkClass(isAdmin)}>
+              Admin
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
