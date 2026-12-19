@@ -1,4 +1,5 @@
 import { ArrowUp } from 'lucide-react';
+import { MonveLogo } from './MonveLogo.jsx';
 
 export function Footer({ onNavigate }) {
   const linkClass =
@@ -16,18 +17,7 @@ export function Footer({ onNavigate }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Brand Summary */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="inline-flex items-center gap-3">
-              {/* TODO: replace placeholder mark with <LiquidGlassLogo size={34} /> when LiquidGlassLogo.jsx is added */}
-              <span
-                aria-hidden="true"
-                className="w-[34px] h-[34px] squircle-sm border border-[var(--monve-border-strong)] bg-[var(--monve-surface)] flex items-center justify-center font-serif-display text-lg font-semibold text-[var(--monve-text)]"
-              >
-                M
-              </span>
-              <span className="font-display text-base font-semibold tracking-[0.22em] text-[var(--monve-text)]">
-                MONVE
-              </span>
-            </div>
+            <MonveLogo variant="lockup" height={34} />
 
             <p className="text-sm text-[var(--monve-text-muted)] leading-relaxed max-w-[36ch]">
               Shoes, clothing and headphones.

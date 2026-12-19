@@ -38,12 +38,18 @@ import {
   updateInventoryOverride,
 } from './utils/commerce.js';
 
+import {
+  SEED_USERS,
+  toPublicSession,
+} from './utils/auth.js';
+
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage.jsx'));
 const WishlistPage = lazy(() => import('./pages/WishlistPage.jsx'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage.jsx'));
 const OrdersPage = lazy(() => import('./pages/OrdersPage.jsx'));
 const AccountPage = lazy(() => import('./pages/AccountPage.jsx'));
 const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
+const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 const STORAGE_KEYS = {
@@ -56,8 +62,36 @@ const STORAGE_KEYS = {
   orders: 'monve_orders_v1',
   reviews: 'monve_reviews_v1',
   inventory: 'monve_inventory_overrides_v1',
-  role: 'monve_demo_role_v1',
+  users: 'monve_users_v1',
+  session: 'monve_session_v1',
 };
+
+function loadSession() {
+  try {
+    const rawLocal = window.localStorage.getItem(STORAGE_KEYS.session);
+    if (rawLocal) return JSON.parse(rawLocal);
+    const rawSession = window.sessionStorage.getItem(STORAGE_KEYS.session);
+    if (rawSession) return JSON.parse(rawSession);
+  } catch {
+    // Ignore storage access errors
+  }
+  return null;
+}
+
+function saveSession(session) {
+  try {
+    window.localStorage.removeItem(STORAGE_KEYS.session);
+    window.sessionStorage.removeItem(STORAGE_KEYS.session);
+    if (!session) return;
+    if (session.rememberMe) {
+      window.localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+    } else {
+      window.sessionStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function loadJson(key, fallback) {
   try {
@@ -134,7 +168,8 @@ function MonveAppShell() {
   const navigate = useNavigate();
 
   const [theme, setTheme] = useState(loadInitialTheme);
-  const [userRole, setUserRole] = useState(() => loadJson(STORAGE_KEYS.role, 'customer'));
+  const [users, setUsers] = useState(() => loadJson(STORAGE_KEYS.users, SEED_USERS));
+  const [session, setSession] = useState(loadSession);
   const [inventoryOverrides, setInventoryOverrides] = useState(() =>
     loadJson(STORAGE_KEYS.inventory, {})
   );
@@ -182,7 +217,8 @@ function MonveAppShell() {
     }
   }, [theme]);
 
-  useEffect(() => saveJson(STORAGE_KEYS.role, userRole), [userRole]);
+  useEffect(() => saveJson(STORAGE_KEYS.users, users), [users]);
+  useEffect(() => saveSession(session), [session]);
   useEffect(() => saveJson(STORAGE_KEYS.inventory, inventoryOverrides), [inventoryOverrides]);
   useEffect(() => saveJson(STORAGE_KEYS.cart, cartItems), [cartItems]);
   useEffect(() => saveJson(STORAGE_KEYS.wishlist, wishlistIds), [wishlistIds]);
@@ -392,13 +428,29 @@ function MonveAppShell() {
     showToast('Inventory reset to default catalog quantities.', 'info');
   }, [showToast]);
 
-  const handleSwitchRole = useCallback(
-    (nextRole) => {
-      setUserRole(nextRole);
-      showToast(`Switched demo session to ${nextRole.toUpperCase()} view.`, 'info');
+  const handleSignInSuccess = useCallback(
+    (user, rememberMe = true) => {
+      const nextSession = toPublicSession(user, rememberMe);
+      setSession(nextSession);
+      showToast(`Signed in as ${user.fullName}.`);
     },
     [showToast]
   );
+
+  const handleRegisterUser = useCallback(
+    (nextUsers, newUser) => {
+      setUsers(nextUsers);
+      setSession(toPublicSession(newUser, true));
+      showToast(`Account created. Welcome, ${newUser.fullName}.`);
+    },
+    [showToast]
+  );
+
+  const handleSignOut = useCallback(() => {
+    setSession(null);
+    showToast('Signed out.', 'info');
+    navigate('/');
+  }, [showToast, navigate]);
 
   return (
     <MotionConfig
@@ -415,7 +467,9 @@ function MonveAppShell() {
           onToggleTheme={toggleTheme}
           cartCount={totals.itemCount}
           wishlistCount={wishlistIds.length}
+          session={session}
           onOpenCart={() => setIsCartOpen(true)}
+          onSignOut={handleSignOut}
         />
 
         <main className="flex-1">
@@ -526,11 +580,50 @@ function MonveAppShell() {
                 }
               />
               <Route
+                path="/login"
+                element={
+                  <AuthPage
+                    mode="login"
+                    users={users}
+                    onSignInSuccess={handleSignInSuccess}
+                    onRegisterUser={handleRegisterUser}
+                    onUpdateUsers={setUsers}
+                    onNotify={showToast}
+                  />
+                }
+              />
+              <Route
+                path="/signup"
+                element={
+                  <AuthPage
+                    mode="signup"
+                    users={users}
+                    onSignInSuccess={handleSignInSuccess}
+                    onRegisterUser={handleRegisterUser}
+                    onUpdateUsers={setUsers}
+                    onNotify={showToast}
+                  />
+                }
+              />
+              <Route
+                path="/forgot-password"
+                element={
+                  <AuthPage
+                    mode="forgot"
+                    users={users}
+                    onSignInSuccess={handleSignInSuccess}
+                    onRegisterUser={handleRegisterUser}
+                    onUpdateUsers={setUsers}
+                    onNotify={showToast}
+                  />
+                }
+              />
+              <Route
                 path="/account"
                 element={
                   <AccountPage
-                    userRole={userRole}
-                    onSwitchRole={handleSwitchRole}
+                    session={session}
+                    onSignOut={handleSignOut}
                     addresses={addresses}
                     ordersCount={orders.length}
                     wishlistCount={wishlistIds.length}
@@ -546,8 +639,7 @@ function MonveAppShell() {
                   <AdminPage
                     products={liveProducts}
                     orders={orders}
-                    userRole={userRole}
-                    onSwitchRole={handleSwitchRole}
+                    session={session}
                     onUpdateStock={handleUpdateStock}
                     onResetStock={handleResetStock}
                     onSetOrderStatus={handleSetOrderStatus}

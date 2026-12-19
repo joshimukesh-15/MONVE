@@ -25,14 +25,15 @@ const ORDER_STATUS_OPTIONS = [
 export default function AdminPage({
   products,
   orders,
-  userRole,
-  onSwitchRole,
+  session,
   onUpdateStock,
   onResetStock,
   onSetOrderStatus,
 }) {
   const [activeTab, setActiveTab] = useState('inventory');
   const [categoryFilter, setCategoryFilter] = useState('all');
+
+  const isAdmin = session?.role === 'admin';
 
   const metrics = useMemo(
     () => computeAdminMetrics(products, orders),
@@ -54,6 +55,43 @@ export default function AdminPage({
     metrics.revenueByCategory.audio
   );
 
+  if (!isAdmin) {
+    return (
+      <div className="bg-[var(--monve-bg)] text-[var(--monve-text)] min-h-[70vh] flex items-center justify-center px-6 py-24">
+        <div
+          data-testid="admin-auth-gate"
+          className="max-w-md text-center space-y-5"
+        >
+          <p className="text-xs text-[var(--monve-accent)]">
+            Admin access required
+          </p>
+          <h1 className="font-serif-display text-4xl font-semibold">
+            Sign in with an admin account.
+          </h1>
+          <p className="text-sm text-[var(--monve-text-muted)] leading-relaxed">
+            Use the demo admin credentials on the sign-in page (admin@monve.studio)
+            to manage inventory and order statuses.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              to="/login"
+              state={{ from: '/admin' }}
+              className="px-6 py-3 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors"
+            >
+              Sign in as admin
+            </Link>
+            <Link
+              to="/shop"
+              className="px-6 py-3 squircle-btn border border-[var(--monve-border)] text-sm font-medium hover:border-[var(--monve-accent)] transition-colors"
+            >
+              Back to shop
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-[var(--monve-bg)] text-[var(--monve-text)] min-h-[75vh]">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-12 lg:py-16 space-y-10">
@@ -61,7 +99,7 @@ export default function AdminPage({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[var(--monve-border)]">
           <div className="space-y-2">
             <p className="text-xs text-[var(--monve-accent)]">
-              Operations console — demo role: {userRole}
+              Operations console — signed in as {session.fullName}
             </p>
             <h1 className="font-serif-display text-4xl font-semibold">
               Admin Ops Dashboard
@@ -72,15 +110,6 @@ export default function AdminPage({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {userRole !== 'admin' && (
-              <button
-                type="button"
-                onClick={() => onSwitchRole('admin')}
-                className="px-4 py-2 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold cursor-pointer"
-              >
-                Enable Admin View
-              </button>
-            )}
             <Link
               to="/shop"
               className="px-4 py-2 squircle-btn bg-[var(--monve-btn-sec-bg)] border border-[var(--monve-border-strong)] text-xs font-semibold hover:border-[var(--monve-accent)] transition-colors"

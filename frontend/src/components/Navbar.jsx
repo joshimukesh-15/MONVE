@@ -11,13 +11,16 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { MonveLogo } from './MonveLogo.jsx';
 
 export function Navbar({
   theme,
   onToggleTheme,
   cartCount,
   wishlistCount,
+  session,
   onOpenCart,
+  onSignOut,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { pathname } = useLocation();
@@ -50,15 +53,14 @@ export function Navbar({
         <Link
           to="/"
           onClick={closeMobile}
-          className="inline-flex items-center gap-2 sm:gap-3 font-display text-[15px] sm:text-[17px] font-bold tracking-[0.18em] sm:tracking-[0.24em] text-[var(--monve-text)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"
+          aria-label="MONVE home"
+          className="inline-flex items-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"
         >
-          <span
-            aria-hidden="true"
-            className="w-6 h-6 squircle-sm border border-[var(--monve-accent)] flex items-center justify-center"
-          >
-            <span className="w-2 h-2 rounded-full bg-[var(--monve-accent)]" />
-          </span>
-          <span>MONVE</span>
+          <MonveLogo
+            variant="lockup"
+            height={26}
+            className="h-[22px] sm:h-[26px] w-auto"
+          />
         </Link>
 
         <nav
@@ -110,18 +112,26 @@ export function Navbar({
             </span>
           </button>
 
-          {/* Account Link */}
+          {/* Account / Sign in Link */}
           <Link
-            to="/account"
+            to={session ? '/account' : '/login'}
             data-testid="nav-account-link"
-            aria-label="Open account and saved addresses"
-            className={`hidden sm:inline-flex items-center justify-center w-9 h-9 squircle-btn border transition-colors shrink-0 ${
-              isAccount
+            aria-label={
+              session
+                ? `Open account for ${session.fullName}`
+                : 'Sign in to MONVE'
+            }
+            title={session ? `Account (${session.fullName})` : 'Sign in'}
+            className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 h-9 squircle-btn border text-xs font-medium transition-colors shrink-0 whitespace-nowrap ${
+              isAccount || pathname === '/login' || pathname === '/signup'
                 ? 'bg-[var(--monve-surface)] border-[var(--monve-accent)] text-[var(--monve-text)]'
                 : 'bg-[var(--monve-btn-sec-bg)] border-[var(--monve-border)] text-[var(--monve-text)] hover:border-[var(--monve-border-strong)]'
             }`}
           >
             <User className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden xl:inline">
+              {session ? session.fullName.split(' ')[0] : 'Sign in'}
+            </span>
           </Link>
 
           {/* Wishlist Link */}
@@ -231,14 +241,40 @@ export function Navbar({
               <Package className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Orders &amp; Tracking</span>
             </Link>
-            <Link to="/account" onClick={closeMobile} className={`${navLinkClass(isAccount)} inline-flex items-center gap-2`}>
-              <User className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Account &amp; Addresses</span>
-            </Link>
-            <Link to="/admin" onClick={closeMobile} className={`${navLinkClass(isAdmin)} inline-flex items-center gap-2`}>
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Admin Ops</span>
-            </Link>
+            {session ? (
+              <>
+                <Link to="/account" onClick={closeMobile} className={`${navLinkClass(isAccount)} inline-flex items-center gap-2`}>
+                  <User className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Account ({session.fullName.split(' ')[0]})</span>
+                </Link>
+                {session.role === 'admin' && (
+                  <Link to="/admin" onClick={closeMobile} className={`${navLinkClass(isAdmin)} inline-flex items-center gap-2`}>
+                    <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Admin Ops</span>
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSignOut?.();
+                    closeMobile();
+                  }}
+                  className="text-left text-sm text-[var(--monve-text-muted)] hover:text-[var(--monve-danger)] cursor-pointer"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" onClick={closeMobile} className={`${navLinkClass(pathname === '/login')} inline-flex items-center gap-2`}>
+                  <User className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Sign in</span>
+                </Link>
+                <Link to="/signup" onClick={closeMobile} className="text-sm text-[var(--monve-text-muted)] hover:text-[var(--monve-text)]">
+                  Create account
+                </Link>
+              </>
+            )}
           </nav>
         </div>
       )}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="MONVE">
+  <title>MONVE</title>
+  <style>
+    .tile { fill: #3f4a2f; }
+    .glyph { fill: #f4f3ee; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #95a47b; }
+      .glyph { fill: #000000; }
+    }
+  </style>
+  <path class="tile" d="M50 2 C81 2, 98 19, 98 50 C98 81, 81 98, 50 98 C19 98, 2 81, 2 50 C2 19, 19 2, 50 2 Z" />
+  <path class="glyph" d="M22 73L22 27L29.71 27L50 59.41L70.29 27L78 27L78 73L69.8 73L69.8 42.11L51.4 71.5L48.6 71.5L30.2 42.11L30.2 73Z" />
+</svg>

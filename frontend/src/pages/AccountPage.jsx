@@ -23,8 +23,8 @@ const EMPTY_FORM = {
 };
 
 export default function AccountPage({
-  userRole,
-  onSwitchRole,
+  session,
+  onSignOut,
   addresses,
   ordersCount,
   wishlistCount,
@@ -34,6 +34,37 @@ export default function AccountPage({
 }) {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
+
+  if (!session) {
+    return (
+      <div className="bg-[var(--monve-bg)] text-[var(--monve-text)] min-h-[70vh] flex items-center justify-center px-6 py-24">
+        <div className="max-w-md text-center space-y-5">
+          <h1 className="font-serif-display text-4xl font-semibold">
+            Sign in to view your account
+          </h1>
+          <p className="text-sm text-[var(--monve-text-muted)]">
+            Track orders, manage saved addresses and sync your wishlist.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              to="/login"
+              state={{ from: '/account' }}
+              className="px-6 py-3 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors"
+            >
+              Sign in
+            </Link>
+            <Link
+              to="/signup"
+              state={{ from: '/account' }}
+              className="px-6 py-3 squircle-btn border border-[var(--monve-border)] text-sm font-medium hover:border-[var(--monve-accent)] transition-colors"
+            >
+              Create account
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -56,42 +87,28 @@ export default function AccountPage({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[var(--monve-border)]">
           <div className="space-y-2">
             <p className="text-xs text-[var(--monve-accent)]">
-              Account and preferences (demo session)
+              Account and preferences
             </p>
-            <h1 className="font-serif-display text-4xl font-semibold">
-              Aarav Mehta
+            <h1
+              data-testid="account-user-name"
+              className="font-serif-display text-4xl font-semibold"
+            >
+              {session.fullName}
             </h1>
             <p className="text-xs text-[var(--monve-text-muted)]">
-              aarav.mehta@monve.studio — Role: {userRole}
+              {session.email}
+              {session.phone ? `, ${session.phone}` : ''} — {session.role}
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 p-1 squircle-btn bg-[var(--monve-surface)] border border-[var(--monve-border)]">
-            <button
-              type="button"
-              data-testid="role-customer-btn"
-              onClick={() => onSwitchRole('customer')}
-              className={`px-3.5 py-1.5 text-xs font-semibold squircle-sm cursor-pointer transition-colors ${
-                userRole === 'customer'
-                  ? 'bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)]'
-                  : 'text-[var(--monve-text-muted)]'
-              }`}
-            >
-              Customer View
-            </button>
-            <button
-              type="button"
-              data-testid="role-admin-btn"
-              onClick={() => onSwitchRole('admin')}
-              className={`px-3.5 py-1.5 text-xs font-semibold squircle-sm cursor-pointer transition-colors ${
-                userRole === 'admin'
-                  ? 'bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)]'
-                  : 'text-[var(--monve-text-muted)]'
-              }`}
-            >
-              Admin View
-            </button>
-          </div>
+          <button
+            type="button"
+            data-testid="sign-out-btn"
+            onClick={onSignOut}
+            className="px-5 py-2.5 squircle-btn border border-[var(--monve-border-strong)] text-xs font-semibold text-[var(--monve-text)] hover:border-[var(--monve-danger)] hover:text-[var(--monve-danger)] transition-colors cursor-pointer self-start md:self-auto"
+          >
+            Sign out
+          </button>
         </div>
 
         {/* Summary Cards */}
