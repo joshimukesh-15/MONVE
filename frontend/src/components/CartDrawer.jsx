@@ -326,14 +326,14 @@ export function CartDrawer({
                       onClick={handleClose}
                       className="hover:text-[var(--monve-text)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"
                     >
-                      Shoes
+                      Footwear
                     </Link>
                     <Link
                       to="/shop/clothes"
                       onClick={handleClose}
                       className="hover:text-[var(--monve-text)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"
                     >
-                      Clothes
+                      Apparel
                     </Link>
                     <Link
                       to="/shop/audio"
@@ -534,7 +534,7 @@ export function CartDrawer({
                         </p>
                         <div className="h-[2px] w-full bg-[var(--monve-border)] overflow-hidden">
                           <div
-                            className="h-full bg-[var(--monve-accent)] transition-all duration-300"
+                            className="h-full bg-[var(--monve-accent)] transition-[width] duration-300"
                             style={{ width: `${freeShippingProgress}%` }}
                           />
                         </div>

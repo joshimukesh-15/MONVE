@@ -89,7 +89,7 @@ export default function ProductDetailPage({
           to="/shop"
           className="inline-flex items-center px-6 py-3 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold"
         >
-          Back to Main Shop
+          Back to shop
         </Link>
       </div>
     );
@@ -553,7 +553,7 @@ export default function ProductDetailPage({
                     <span className="w-7 text-[var(--monve-text-muted)]">{star}★</span>
                     <div className="flex-1 h-2 bg-[var(--monve-media-bg)] rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-[var(--monve-accent)] transition-all duration-300"
+                        className="h-full bg-[var(--monve-accent)] transition-[width] duration-300"
                         style={{ width: `${ratingStats.percentages[star]}%` }}
                       />
                     </div>

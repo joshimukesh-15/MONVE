@@ -18,7 +18,7 @@ export default function NotFoundPage() {
             to="/shop"
             className="inline-flex items-center px-6 py-3 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
           >
-            Browse main shop
+            Browse collection
           </Link>
           <Link
             to="/"

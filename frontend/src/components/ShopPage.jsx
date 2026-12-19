@@ -20,9 +20,9 @@ import { RecentlyViewedStrip } from './RecentlyViewedStrip.jsx';
 import { ResilientImage } from './ResilientImage.jsx';
 
 const CATEGORY_TABS = [
-  { id: 'all', label: 'All Products', path: '/shop' },
-  { id: 'shoes', label: 'Shoes', path: '/shop/shoes' },
-  { id: 'clothes', label: 'Clothes', path: '/shop/clothes' },
+  { id: 'all', label: 'All', path: '/shop' },
+  { id: 'shoes', label: 'Footwear', path: '/shop/shoes' },
+  { id: 'clothes', label: 'Apparel', path: '/shop/clothes' },
   { id: 'audio', label: 'Audio', path: '/shop/audio' },
 ];
 
@@ -217,19 +217,17 @@ export function ShopPage({
   return (
     <div>
       {/* Compact Storefront Header */}
-      <section className="bg-[var(--monve-surface)] text-[var(--monve-text)] py-14 lg:py-20 transition-colors duration-200">
+      <section className="bg-[var(--monve-bg)] text-[var(--monve-text)] pt-14 pb-10 lg:pt-20 lg:pb-12">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <h1
-              className="font-serif-display font-semibold tracking-tight text-[var(--monve-text)] leading-[1.04]"
-              style={{
-                fontSize: 'clamp(2.3rem, 4vw, 3.6rem)',
-                textWrap: 'balance',
-              }}
-            >
-              Shop the complete MONVE catalog.
-            </h1>
-          </div>
+          <h1
+            className="font-serif-display font-semibold tracking-[-0.02em] text-[var(--monve-text)] leading-[1.02]"
+            style={{
+              fontSize: 'clamp(2.5rem, 4.4vw, 3.9rem)',
+              textWrap: 'balance',
+            }}
+          >
+            Shop
+          </h1>
 
           <p className="text-sm text-[var(--monve-text-muted)] max-w-[44ch] leading-relaxed">
             Use promo code <span className="font-semibold text-[var(--monve-text)]">MONVE10</span> or{' '}
@@ -565,7 +563,7 @@ export function ShopPage({
                 No products matched your current filters.
               </p>
               <p className="text-sm text-[var(--monve-text-muted)]">
-                Reset filters to browse all shoes, clothes, and audio items.
+                Reset filters to browse all footwear, apparel, and audio items.
               </p>
               <button
                 type="button"

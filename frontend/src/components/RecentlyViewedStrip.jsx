@@ -9,14 +9,9 @@ export function RecentlyViewedStrip({ products, showPrice = true }) {
     <section className="py-16 border-t border-[var(--monve-border)]">
       <div className="space-y-8">
         <div className="flex items-end justify-between gap-4">
-          <div className="space-y-1">
-            <p className="text-xs text-[var(--monve-accent)]">
-              Recently viewed
-            </p>
-            <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-[var(--monve-text)]">
-              From your history
-            </h2>
-          </div>
+          <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-[var(--monve-text)]">
+            Recently viewed
+          </h2>
           <Link
             to="/shop"
             className="text-xs text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"

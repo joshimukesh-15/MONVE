@@ -81,7 +81,42 @@ html {
 body {
   background-color: var(--monve-bg);
   color: var(--monve-text);
-  transition: background-color 220ms ease, color 220ms ease;
+}
+
+/* Synchronized in-place color morph — content stays 100% visible every frame */
+html.monve-theme-morph,
+html.monve-theme-morph body,
+html.monve-theme-morph header,
+html.monve-theme-morph footer,
+html.monve-theme-morph main,
+html.monve-theme-morph section,
+html.monve-theme-morph article,
+html.monve-theme-morph aside,
+html.monve-theme-morph nav,
+html.monve-theme-morph div,
+html.monve-theme-morph h1,
+html.monve-theme-morph h2,
+html.monve-theme-morph h3,
+html.monve-theme-morph h4,
+html.monve-theme-morph p,
+html.monve-theme-morph a,
+html.monve-theme-morph button,
+html.monve-theme-morph input,
+html.monve-theme-morph select,
+html.monve-theme-morph textarea,
+html.monve-theme-morph span,
+html.monve-theme-morph svg,
+html.monve-theme-morph path {
+  transition-property: background-color, color, border-color, fill, stroke !important;
+  transition-duration: 420ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.monve-theme-morph,
+  html.monve-theme-morph * {
+    transition-duration: 0ms !important;
+  }
 }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -162,19 +197,17 @@ body {
 @keyframes monveCharReveal {
   0% {
     opacity: 0;
-    filter: blur(7px);
-    transform: translate3d(0, 7px, 0);
+    transform: translate3d(0, 6px, 0);
   }
   100% {
     opacity: 1;
-    filter: blur(0px);
     transform: translate3d(0, 0, 0);
   }
 }
 
 .monve-char-reveal {
   display: inline-block;
-  animation: monveCharReveal 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: monveCharReveal 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -188,6 +221,7 @@ body {
 /* Headline Marquee — seamless two-track infinite horizontal loop */
 .monve-marquee-viewport {
   overflow: hidden;
+  contain: layout style paint;
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
@@ -213,6 +247,7 @@ body {
   display: flex;
   align-items: center;
   flex-shrink: 0;
+  will-change: transform;
   animation: monveMarqueeScroll 64s linear infinite;
 }
 
@@ -249,6 +284,68 @@ body {
   }
 
   .monve-marquee-track-duplicate {
+    display: none;
+  }
+}
+
+/* Opening Landing Curtain — GPU-only zoom-out reveal (plays once per session) */
+.monve-intro-curtain {
+  opacity: 1;
+  transition: opacity 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.monve-intro-curtain--exit {
+  opacity: 0;
+}
+
+.monve-intro-brand {
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: monveIntroZoomOut 1000ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.monve-intro-brand--exit {
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transform: scale(0.95) translate3d(0, 0, 0);
+  opacity: 0;
+  transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.monve-intro-line {
+  transform-origin: center center;
+  animation: monveIntroLineDraw 760ms 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes monveIntroZoomOut {
+  0% {
+    opacity: 0.14;
+    transform: scale(3.15) translate3d(0, 0, 0);
+  }
+  26% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes monveIntroLineDraw {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monve-intro-curtain {
     display: none;
   }
 }

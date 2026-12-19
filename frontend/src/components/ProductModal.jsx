@@ -91,7 +91,7 @@ export function ProductModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.28, ease: [0, 0.71, 0.2, 1.01] }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 backdrop-blur-xs"
           style={{ backgroundColor: 'var(--monve-overlay)' }}
           onClick={(e) => {
             if (e.target === e.currentTarget) {
@@ -326,7 +326,7 @@ export function ProductModal({
                     onClick={() => onEnterShop?.(product.category)}
                     className="inline-flex items-center py-3 px-5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
                   >
-                    View in main shop
+                    View in shop
                   </button>
                 </div>
               ) : (

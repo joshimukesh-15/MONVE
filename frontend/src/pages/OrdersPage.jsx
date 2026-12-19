@@ -41,14 +41,9 @@ export default function OrdersPage({
     <div className="bg-[var(--monve-bg)] text-[var(--monve-text)] min-h-[72vh]">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-12 lg:py-16 space-y-10">
         <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--monve-border)]">
-          <div className="space-y-2">
-            <p className="text-xs text-[var(--monve-accent)]">
-              Order lifecycle
-            </p>
-            <h1 className="font-serif-display text-4xl font-semibold">
-              Orders &amp; Tracking
-            </h1>
-          </div>
+          <h1 className="font-serif-display text-4xl font-semibold">
+            Orders and tracking
+          </h1>
 
           <div className="flex flex-wrap gap-1.5 p-1 bg-[var(--monve-surface)] border border-[var(--monve-border)] squircle-btn">
             {['All', 'Placed', 'Packed', 'Shipped', 'Delivered', 'Cancelled'].map(

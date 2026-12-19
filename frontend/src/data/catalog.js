@@ -17,8 +17,8 @@ export const ASSETS = {
 };
 
 export const HOUSE_DIVISIONS = [
-  { metric: 'Shoes', caption: 'Italian calfskin and stitched soles' },
-  { metric: 'Clothes', caption: 'Tailored wool and Japanese cotton-nylon' },
+  { metric: 'Footwear', caption: 'Italian calfskin and stitched soles' },
+  { metric: 'Apparel', caption: 'Tailored wool and Japanese cotton-nylon' },
   { metric: 'Audio', caption: 'Titanium planar magnetic headphones' },
   { metric: 'Studios', caption: 'Tokyo, Copenhagen, San Francisco' },
 ];

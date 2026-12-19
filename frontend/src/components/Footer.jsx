@@ -40,7 +40,7 @@ export function Footer({ onNavigate }) {
                     onClick={() => handleNav('shop', 'all')}
                     className={linkClass}
                   >
-                    Main shop
+                    Shop all
                   </button>
                 </li>
                 <li>
@@ -49,7 +49,7 @@ export function Footer({ onNavigate }) {
                     onClick={() => handleNav('shop', 'shoes')}
                     className={linkClass}
                   >
-                    Shoes
+                    Footwear
                   </button>
                 </li>
                 <li>
@@ -58,7 +58,7 @@ export function Footer({ onNavigate }) {
                     onClick={() => handleNav('shop', 'clothes')}
                     className={linkClass}
                   >
-                    Clothes
+                    Apparel
                   </button>
                 </li>
                 <li>

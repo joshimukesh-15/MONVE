@@ -19,14 +19,9 @@ export default function WishlistPage({
     <div className="bg-[var(--monve-bg)] text-[var(--monve-text)] min-h-[70vh]">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-12 lg:py-16 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--monve-border)]">
-          <div className="space-y-2">
-            <p className="text-xs text-[var(--monve-accent)]">
-              Saved items
-            </p>
-            <h1 className="font-serif-display text-4xl font-semibold">
-              Wishlist ({savedProducts.length})
-            </h1>
-          </div>
+          <h1 className="font-serif-display text-4xl font-semibold">
+            Wishlist ({savedProducts.length})
+          </h1>
           <Link
             to="/shop"
             className="text-xs tabular-nums text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] underline underline-offset-4"
@@ -49,7 +44,7 @@ export default function WishlistPage({
               to="/shop"
               className="inline-flex items-center px-6 py-3 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold"
             >
-              Explore Main Shop
+              Shop collection
             </Link>
           </div>
         ) : (

@@ -111,7 +111,7 @@ export default function AdminPage({
               Admin Ops Dashboard
             </h1>
             <p className="text-xs text-[var(--monve-text-muted)]">
-              Stock and order changes update live across Main Shop, PDP badges, and Order Tracking (frontend demo persisted in localStorage).
+              Stock and order changes update live across Shop, product pages, and Orders (frontend demo persisted in localStorage).
             </p>
           </div>
 
@@ -186,7 +186,7 @@ export default function AdminPage({
           <div className="space-y-4">
             {[
               { id: 'shoes', label: 'Shoes', value: metrics.revenueByCategory.shoes },
-              { id: 'clothes', label: 'Clothes', value: metrics.revenueByCategory.clothes },
+              { id: 'clothes', label: 'Apparel', value: metrics.revenueByCategory.clothes },
               { id: 'audio', label: 'Audio', value: metrics.revenueByCategory.audio },
             ].map((row) => {
               const widthPct = Math.round((row.value / maxCategoryRevenue) * 100);
@@ -202,7 +202,7 @@ export default function AdminPage({
                   </div>
                   <div className="h-3 w-full bg-[var(--monve-media-bg)] rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[var(--monve-accent)] rounded-full transition-all duration-500"
+                      className="h-full bg-[var(--monve-accent)] rounded-full transition-[width] duration-500"
                       style={{ width: `${row.value > 0 ? Math.max(4, widthPct) : 0}%` }}
                     />
                   </div>

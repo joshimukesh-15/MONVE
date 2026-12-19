@@ -2,6 +2,7 @@ import { Maximize2 } from 'lucide-react';
 import { CATALOG_PRODUCTS, HOUSE_DIVISIONS } from '../data/catalog.js';
 import { DepthRunwayStage } from './DepthRunwayStage.jsx';
 import { HeadlineMarquee } from './HeadlineMarquee.jsx';
+import { IntroCurtain } from './IntroCurtain.jsx';
 import { ResilientImage } from './ResilientImage.jsx';
 
 export function LandingPage({ onEnterShop, onInspectProduct }) {
@@ -9,23 +10,18 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
   const clothProducts = CATALOG_PRODUCTS.filter((p) => p.category === 'clothes');
   const audioProducts = CATALOG_PRODUCTS.filter((p) => p.category === 'audio');
 
-  const renderShowcaseRow = (eyebrow, title, categoryKey, products) => (
+  const renderShowcaseRow = (title, categoryKey, products) => (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--monve-border)]">
-        <div className="space-y-2">
-          <p className="text-xs text-[var(--monve-accent)]">
-            {eyebrow}
-          </p>
-          <h3 className="font-serif-display text-3xl sm:text-4xl font-semibold text-[var(--monve-text)]">
-            {title}
-          </h3>
-        </div>
+        <h3 className="font-serif-display text-3xl sm:text-4xl font-semibold text-[var(--monve-text)]">
+          {title}
+        </h3>
         <button
           type="button"
           onClick={() => onEnterShop(categoryKey)}
           className="inline-flex items-center px-4 py-2 squircle-btn bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs font-medium text-[var(--monve-text)] hover:border-[var(--monve-accent)] transition-colors cursor-pointer self-start sm:self-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
         >
-          View in main shop
+          View in shop
         </button>
       </div>
 
@@ -73,15 +69,16 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
 
   return (
     <div>
+      <IntroCurtain />
       {/* Hero */}
-      <section className="bg-[var(--monve-bg)] text-[var(--monve-text)] pt-20 pb-24 lg:pt-28 lg:pb-28 transition-colors duration-200">
-        <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex flex-col items-center gap-14">
+      <section className="bg-[var(--monve-bg)] text-[var(--monve-text)] pt-20 pb-24 lg:pt-28 lg:pb-28">
+        <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex flex-col items-center gap-16">
           {/* Centered to align on one vertical axis with the full-width runway stage below */}
           <div className="flex flex-col items-center text-center gap-6 max-w-3xl">
             <h1
-              className="font-serif-display font-semibold tracking-[-0.02em] leading-[1.02] text-[var(--monve-text)]"
+              className="font-serif-display font-semibold tracking-[-0.025em] leading-[1.01] text-[var(--monve-text)] max-w-[18ch]"
               style={{
-                fontSize: 'clamp(2.85rem, 5.4vw, 4.75rem)',
+                fontSize: 'clamp(2.9rem, 5.8vw, 5.15rem)',
                 textWrap: 'balance',
               }}
             >
@@ -145,30 +142,25 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
       <section className="bg-[var(--monve-bg)] text-[var(--monve-text)] py-24 lg:py-28 border-b border-[var(--monve-border)] transition-colors duration-200">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 space-y-24">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
-              <p className="text-xs text-[var(--monve-accent)]">
-                Current releases
-              </p>
-              <h2
-                className="font-serif-display font-semibold tracking-tight text-[var(--monve-text)] leading-[1.06]"
-                style={{
-                  fontSize: 'clamp(2.25rem, 3.6vw, 3.25rem)',
-                  textWrap: 'balance',
-                }}
-              >
-                Made across footwear, clothing, and sound.
-              </h2>
-            </div>
+            <h2
+              className="font-serif-display font-semibold tracking-tight text-[var(--monve-text)] leading-[1.06] max-w-2xl"
+              style={{
+                fontSize: 'clamp(2.25rem, 3.6vw, 3.25rem)',
+                textWrap: 'balance',
+              }}
+            >
+              Made across footwear, clothing, and sound.
+            </h2>
 
             <p className="text-[15px] text-[var(--monve-text-muted)] leading-relaxed max-w-[42ch]">
-              Preview current releases below. Open the main shop to pick a size,
+              Preview current releases below. Open the shop to pick a size,
               read specifications, and place an order.
             </p>
           </div>
 
-          {renderShowcaseRow('Footwear', 'Shoes', 'shoes', shoeProducts)}
-          {renderShowcaseRow('Clothing', 'Clothes', 'clothes', clothProducts)}
-          {renderShowcaseRow('Sound', 'Audio instruments', 'audio', audioProducts)}
+          {renderShowcaseRow('Footwear', 'shoes', shoeProducts)}
+          {renderShowcaseRow('Apparel', 'clothes', clothProducts)}
+          {renderShowcaseRow('Audio', 'audio', audioProducts)}
         </div>
       </section>
 
@@ -187,7 +179,7 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
             onClick={() => onEnterShop('all')}
             className="inline-flex items-center px-7 py-3.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
           >
-            Go to main shop
+            Shop the collection
           </button>
         </div>
       </section>

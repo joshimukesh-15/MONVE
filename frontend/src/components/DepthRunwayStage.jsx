@@ -20,9 +20,9 @@ import { ResilientImage } from './ResilientImage.jsx';
 const RAIL_CARD_HEIGHT = 272;
 
 const CATEGORY_DISPLAY_LABELS = {
-  clothes: 'Clothes',
-  audio: 'Headphones',
-  shoes: 'Shoes',
+  clothes: 'Apparel',
+  audio: 'Audio',
+  shoes: 'Footwear',
 };
 
 function getPoeticCaption(product) {
@@ -67,19 +67,22 @@ export function DepthRunwayStage({
     [activeCategory]
   );
 
-  // Continuous 60fps spring-interpolated runway position
-  const [displayPos, setDisplayPos] = useState(0);
+  // State only changes on discrete interactions (never per animation frame)
   const [activeIndex, setActiveIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [hoveredDepth, setHoveredDepth] = useState(false);
   const [justAddedId, setJustAddedId] = useState(null);
-  const [pointerTilt, setPointerTilt] = useState({ x: 0, y: 0 });
-  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0, visible: false });
-  const [isCompactViewport, setIsCompactViewport] = useState(false);
 
   const stageRef = useRef(null);
+  const railTrackRef = useRef(null);
+  const cardRefs = useRef(new Map());
+  const reticleRef = useRef(null);
+
   const targetPosRef = useRef(0);
   const currentPosRef = useRef(0);
+  const tiltTargetRef = useRef({ x: 0, y: 0 });
+  const tiltCurrentRef = useRef({ x: 0, y: 0 });
+  const compactRef = useRef(false);
   const rafRef = useRef(null);
   const dragStateRef = useRef({
     active: false,
@@ -88,57 +91,149 @@ export function DepthRunwayStage({
     moved: false,
   });
 
+  // Apply transforms directly to DOM nodes — zero React re-renders per frame
+  const applyFrame = useCallback(() => {
+    const pos = currentPosRef.current;
+    const tilt = tiltCurrentRef.current;
+    const compact = compactRef.current;
+
+    if (railTrackRef.current && productCount > 0) {
+      const wrappedRailFloat = wrapIndex(pos, productCount);
+      const railTranslateY = (productCount + wrappedRailFloat) * RAIL_CARD_HEIGHT;
+      railTrackRef.current.style.transform = `translate3d(0, -${railTranslateY.toFixed(1)}px, 0)`;
+    }
+
+    for (let i = 0; i < slots.length; i += 1) {
+      const { slotKey, slotIndex } = slots[i];
+      const el = cardRefs.current.get(slotKey);
+      if (!el) continue;
+
+      const depth = getCircularDepth(slotIndex, pos, slotCount);
+      const tx = computeDepthTransform(depth, compact);
+
+      if (!tx.visible) {
+        if (el.style.visibility !== 'hidden') {
+          el.style.visibility = 'hidden';
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+        }
+        continue;
+      }
+
+      const isFocal = Math.abs(depth) < 0.28;
+      const tiltRotateX = isFocal ? tilt.x : 0;
+      const tiltRotateY = isFocal ? tilt.y + tx.rotateY : tx.rotateY;
+
+      el.style.visibility = 'visible';
+      el.style.pointerEvents = 'auto';
+      el.style.zIndex = String(tx.zIndex);
+      el.style.opacity = tx.opacity.toFixed(3);
+      el.style.transform = `translate3d(${tx.xPx.toFixed(1)}px, ${tx.yPx.toFixed(
+        1
+      )}px, 0) scale(${tx.scale.toFixed(4)}) rotateX(${tiltRotateX.toFixed(
+        2
+      )}deg) rotateY(${tiltRotateY.toFixed(2)}deg)`;
+
+      // Quantize blur into coarse cached steps on desktop; skip blur on compact viewports
+      const quantizedBlur = compact
+        ? 0
+        : tx.blurPx >= 1
+        ? Math.min(6, Math.round(tx.blurPx / 2) * 2)
+        : 0;
+      const blurVal = quantizedBlur > 0 ? `blur(${quantizedBlur}px)` : 'none';
+      if (el.dataset.blur !== blurVal) {
+        el.dataset.blur = blurVal;
+        el.style.filter = blurVal;
+      }
+
+      const nextShadow = isFocal
+        ? 'var(--monve-stage-shadow)'
+        : 'var(--monve-stage-shadow-depth)';
+      if (el.dataset.focal !== (isFocal ? '1' : '0')) {
+        el.dataset.focal = isFocal ? '1' : '0';
+        el.style.boxShadow = nextShadow;
+      }
+    }
+  }, [slots, slotCount, productCount]);
+
+  // On-demand RAF spring loop — stops completely when settled (0% idle CPU)
+  const scheduleTick = useCallback(() => {
+    if (rafRef.current !== null) return;
+    const tick = () => {
+      const posDiff = targetPosRef.current - currentPosRef.current;
+      const tiltDiffX = tiltTargetRef.current.x - tiltCurrentRef.current.x;
+      const tiltDiffY = tiltTargetRef.current.y - tiltCurrentRef.current.y;
+
+      const posMoving = Math.abs(posDiff) > 0.0008;
+      const tiltMoving = Math.abs(tiltDiffX) > 0.02 || Math.abs(tiltDiffY) > 0.02;
+
+      if (posMoving) {
+        currentPosRef.current += posDiff * 0.16;
+      } else if (currentPosRef.current !== targetPosRef.current) {
+        currentPosRef.current = targetPosRef.current;
+      }
+
+      if (tiltMoving) {
+        tiltCurrentRef.current.x += tiltDiffX * 0.18;
+        tiltCurrentRef.current.y += tiltDiffY * 0.18;
+      } else {
+        tiltCurrentRef.current.x = tiltTargetRef.current.x;
+        tiltCurrentRef.current.y = tiltTargetRef.current.y;
+      }
+
+      applyFrame();
+
+      if (productCount > 0) {
+        const snapped = wrapIndex(Math.round(currentPosRef.current), productCount);
+        setActiveIndex((prev) => (prev !== snapped ? snapped : prev));
+      }
+
+      if (posMoving || tiltMoving) {
+        rafRef.current = window.requestAnimationFrame(tick);
+      } else {
+        rafRef.current = null;
+      }
+    };
+    rafRef.current = window.requestAnimationFrame(tick);
+  }, [applyFrame, productCount]);
+
   // Reset position cleanly when switching division tabs
   useEffect(() => {
     targetPosRef.current = 0;
     currentPosRef.current = 0;
-    setDisplayPos(0);
+    tiltTargetRef.current = { x: 0, y: 0 };
+    tiltCurrentRef.current = { x: 0, y: 0 };
     setActiveIndex(0);
-  }, [activeCategory]);
+    applyFrame();
+  }, [activeCategory, applyFrame]);
 
   useEffect(() => {
     const updateViewport = () => {
-      setIsCompactViewport(window.innerWidth < 768);
+      compactRef.current = window.innerWidth < 768;
+      applyFrame();
     };
     updateViewport();
     window.addEventListener('resize', updateViewport);
     return () => window.removeEventListener('resize', updateViewport);
-  }, []);
+  }, [applyFrame]);
 
-  // Smooth spring animation loop
   useEffect(() => {
-    let mounted = true;
-    const tick = () => {
-      if (!mounted) return;
-      const diff = targetPosRef.current - currentPosRef.current;
-      if (Math.abs(diff) > 0.0008) {
-        currentPosRef.current += diff * 0.14;
-        setDisplayPos(currentPosRef.current);
-        if (productCount > 0) {
-          const snapped = wrapIndex(Math.round(currentPosRef.current), productCount);
-          setActiveIndex((prev) => (prev !== snapped ? snapped : prev));
-        }
-      } else if (currentPosRef.current !== targetPosRef.current) {
-        currentPosRef.current = targetPosRef.current;
-        setDisplayPos(currentPosRef.current);
-        if (productCount > 0) {
-          const snapped = wrapIndex(Math.round(currentPosRef.current), productCount);
-          setActiveIndex((prev) => (prev !== snapped ? snapped : prev));
-        }
-      }
-      rafRef.current = window.requestAnimationFrame(tick);
-    };
-
-    rafRef.current = window.requestAnimationFrame(tick);
+    applyFrame();
     return () => {
-      mounted = false;
-      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
     };
-  }, [productCount]);
+  }, [applyFrame]);
 
-  const stepBy = useCallback((delta) => {
-    targetPosRef.current = Math.round(targetPosRef.current) + delta;
-  }, []);
+  const stepBy = useCallback(
+    (delta) => {
+      targetPosRef.current = Math.round(targetPosRef.current) + delta;
+      scheduleTick();
+    },
+    [scheduleTick]
+  );
 
   const jumpToSlot = useCallback(
     (slotIndex) => {
@@ -147,8 +242,9 @@ export function DepthRunwayStage({
       let delta = slotIndex - currentWrapped;
       if (delta < 0) delta += slotCount;
       targetPosRef.current += delta;
+      scheduleTick();
     },
-    [slotCount]
+    [slotCount, scheduleTick]
   );
 
   const jumpToProductIndex = useCallback(
@@ -162,11 +258,12 @@ export function DepthRunwayStage({
       const shortestDelta =
         Math.abs(backwardDelta) < Math.abs(forwardDelta) ? backwardDelta : forwardDelta;
       targetPosRef.current = currentRounded + shortestDelta;
+      scheduleTick();
     },
-    [productCount]
+    [productCount, scheduleTick]
   );
 
-  // Pointer drag scrubbing + subtle 3D parallax
+  // Pointer drag scrubbing + subtle 3D parallax (direct DOM updates, zero render churn)
   const handlePointerDown = (event) => {
     if (event.button !== 0 && event.pointerType === 'mouse') return;
     if (event.target.closest('button, a, input')) return;
@@ -187,11 +284,19 @@ export function DepthRunwayStage({
       const localY = event.clientY - rect.top;
       const normX = (localX / rect.width - 0.5) * 2;
       const normY = (localY / rect.height - 0.5) * 2;
-      setCursorPos({ x: localX, y: localY, visible: event.pointerType === 'mouse' });
-      setPointerTilt({
-        x: Math.max(-5, Math.min(5, -normY * 4)),
-        y: Math.max(-6, Math.min(6, normX * 5)),
-      });
+
+      if (reticleRef.current && event.pointerType === 'mouse') {
+        reticleRef.current.style.transform = `translate3d(${localX.toFixed(1)}px, ${localY.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        reticleRef.current.style.opacity = '';
+      }
+
+      if (!compactRef.current) {
+        tiltTargetRef.current = {
+          x: Math.max(-4.5, Math.min(4.5, -normY * 3.5)),
+          y: Math.max(-5.5, Math.min(5.5, normX * 4.5)),
+        };
+        scheduleTick();
+      }
     }
 
     if (!dragStateRef.current.active) return;
@@ -199,8 +304,9 @@ export function DepthRunwayStage({
     if (Math.abs(dx) > 6) {
       dragStateRef.current.moved = true;
     }
-    const sensitivity = isCompactViewport ? 180 : 250;
+    const sensitivity = compactRef.current ? 180 : 250;
     targetPosRef.current = dragStateRef.current.startTarget - dx / sensitivity;
+    scheduleTick();
   };
 
   const handlePointerUp = () => {
@@ -208,16 +314,21 @@ export function DepthRunwayStage({
     dragStateRef.current.active = false;
     setIsDragging(false);
     targetPosRef.current = Math.round(targetPosRef.current);
+    scheduleTick();
   };
 
   const handlePointerLeave = () => {
-    setCursorPos((prev) => ({ ...prev, visible: false }));
-    setPointerTilt({ x: 0, y: 0 });
+    if (reticleRef.current) {
+      reticleRef.current.style.opacity = '0';
+    }
+    tiltTargetRef.current = { x: 0, y: 0 };
+    scheduleTick();
     setHoveredDepth(false);
     if (dragStateRef.current.active) {
       dragStateRef.current.active = false;
       setIsDragging(false);
       targetPosRef.current = Math.round(targetPosRef.current);
+      scheduleTick();
     }
   };
 
@@ -233,10 +344,11 @@ export function DepthRunwayStage({
       if (Math.abs(delta) < 2) return;
       event.preventDefault();
       targetPosRef.current += delta / 260;
+      scheduleTick();
     };
     el.addEventListener('wheel', onNativeWheel, { passive: false });
     return () => el.removeEventListener('wheel', onNativeWheel);
-  }, []);
+  }, [scheduleTick]);
 
   const handleKeyDown = (event) => {
     if (event.key === 'ArrowRight') {
@@ -266,13 +378,8 @@ export function DepthRunwayStage({
     return [...filteredProducts, ...filteredProducts, ...filteredProducts];
   }, [filteredProducts, productCount]);
 
-  // Keep synchronized rail anchored cleanly to displayPos middle loop
-  const wrappedRailFloat =
-    productCount > 0 ? wrapIndex(displayPos, productCount) : 0;
-  const railTranslateY =
-    productCount > 0
-      ? (productCount + wrappedRailFloat) * RAIL_CARD_HEIGHT
-      : 0;
+  // Initial rail position (updated directly via railTrackRef in applyFrame)
+  const initialRailTranslateY = productCount * RAIL_CARD_HEIGHT;
 
   return (
     <div
@@ -304,8 +411,9 @@ export function DepthRunwayStage({
           style={{ height: `${RAIL_CARD_HEIGHT * 2}px` }}
         >
           <div
+            ref={railTrackRef}
             style={{
-              transform: `translate3d(0, -${railTranslateY}px, 0)`,
+              transform: `translate3d(0, -${initialRailTranslateY}px, 0)`,
               willChange: 'transform',
             }}
           >
@@ -379,7 +487,7 @@ export function DepthRunwayStage({
                         type="button"
                         onClick={(e) => handleQuickAddItem(e, item)}
                         aria-label={`Quick add ${item.name} to bag`}
-                        className={`w-8 h-8 shrink-0 squircle-sm border flex items-center justify-center transition-all duration-300 cursor-pointer ${
+                        className={`w-8 h-8 shrink-0 squircle-sm border flex items-center justify-center transition-transform duration-200 cursor-pointer ${
                           isAdded
                             ? 'bg-[var(--monve-text)] text-[var(--monve-bg)] border-transparent'
                             : 'bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] border-transparent hover:rotate-90'
@@ -451,7 +559,7 @@ export function DepthRunwayStage({
           <div
             role="tablist"
             aria-label="Runway division filter"
-            className="inline-flex flex-wrap items-center gap-1 p-1 squircle-btn bg-[var(--monve-surface)]/85 backdrop-blur-md border border-[var(--monve-border)] self-start"
+            className="inline-flex flex-wrap items-center gap-1 p-1 squircle-btn bg-[var(--monve-surface)]/92 border border-[var(--monve-border)] self-start"
           >
             {RUNWAY_DIVISIONS.map((div) => {
               const count =
@@ -479,15 +587,12 @@ export function DepthRunwayStage({
             })}
           </div>
 
-          {/* Right-Aligned Season / Study Telemetry */}
-          <div className="text-left sm:text-right max-w-[260px] space-y-1.5 self-start sm:self-end pointer-events-none">
-            <p className="text-xs text-[var(--monve-accent)]">
-              {divisionMeta.eyebrow}
-            </p>
+          {/* Right-Aligned Division Heading */}
+          <div className="text-left sm:text-right max-w-[240px] space-y-1 self-start sm:self-end pointer-events-none">
             <h2 className="font-display text-sm sm:text-base font-medium text-[var(--monve-text)]">
               {divisionMeta.title}
             </h2>
-            <p className="hidden md:block text-xs leading-[1.6] text-[var(--monve-text-muted)]">
+            <p className="hidden md:block text-xs leading-[1.55] text-[var(--monve-text-muted)]">
               {divisionMeta.note}
             </p>
           </div>
@@ -503,29 +608,41 @@ export function DepthRunwayStage({
         >
           <div className="relative w-full h-[320px] sm:h-[360px] lg:h-[395px] flex items-center">
             {slots.map(({ slotKey, product, slotIndex }) => {
-              const depth = getCircularDepth(slotIndex, displayPos, slotCount);
-              const tx = computeDepthTransform(depth, isCompactViewport);
-              if (!tx.visible) return null;
-
-              const isFocal = Math.abs(depth) < 0.28;
-              const isBackground = depth >= 0.28;
-
-              const tiltRotateX = isFocal ? pointerTilt.x : 0;
-              const tiltRotateY = isFocal ? pointerTilt.y + tx.rotateY : tx.rotateY;
+              const depthAtSnap = getCircularDepth(slotIndex, activeIndex, slotCount);
+              const isFocalSnap =
+                product.id === activeProduct?.id && Math.abs(depthAtSnap) < 0.5;
+              const isBackgroundSnap = depthAtSnap >= 0.28;
 
               return (
                 <article
                   key={slotKey}
+                  ref={(node) => {
+                    if (node) {
+                      cardRefs.current.set(slotKey, node);
+                    } else {
+                      cardRefs.current.delete(slotKey);
+                    }
+                  }}
                   data-testid={
-                    isFocal ? `runway-focal-${product.id}` : undefined
+                    isFocalSnap ? `runway-focal-${product.id}` : undefined
                   }
                   onPointerEnter={() => {
-                    if (isBackground) setHoveredDepth(true);
+                    const liveDepth = getCircularDepth(
+                      slotIndex,
+                      currentPosRef.current,
+                      slotCount
+                    );
+                    if (liveDepth >= 0.28) setHoveredDepth(true);
                   }}
                   onPointerLeave={() => setHoveredDepth(false)}
                   onClick={() => {
                     if (dragStateRef.current.moved) return;
-                    if (isBackground) {
+                    const liveDepth = getCircularDepth(
+                      slotIndex,
+                      currentPosRef.current,
+                      slotCount
+                    );
+                    if (liveDepth >= 0.28) {
                       jumpToSlot(slotIndex);
                     } else if (onSelectProduct) {
                       onSelectProduct(product);
@@ -534,22 +651,14 @@ export function DepthRunwayStage({
                     }
                   }}
                   style={{
-                    zIndex: tx.zIndex,
-                    opacity: tx.opacity,
-                    filter: tx.blurPx > 0.05 ? `blur(${tx.blurPx.toFixed(2)}px)` : 'none',
-                    transform: `translate3d(${tx.xPx.toFixed(1)}px, ${tx.yPx.toFixed(
-                      1
-                    )}px, 0) scale(${tx.scale.toFixed(4)}) rotateX(${tiltRotateX.toFixed(
-                      2
-                    )}deg) rotateY(${tiltRotateY.toFixed(2)}deg)`,
+                    visibility: 'hidden',
+                    opacity: 0,
                     transformOrigin: 'left center',
-                    willChange: 'transform, filter, opacity',
-                    boxShadow: isFocal
-                      ? 'var(--monve-stage-shadow)'
-                      : 'var(--monve-stage-shadow-depth)',
+                    willChange: 'transform, opacity',
+                    boxShadow: 'var(--monve-stage-shadow-depth)',
                   }}
-                  className={`absolute left-2 sm:left-6 lg:left-8 w-[225px] sm:w-[260px] lg:w-[285px] aspect-[3/4] squircle-card bg-[var(--monve-stage-card-bg)] border border-[var(--monve-border)] p-3 flex flex-col justify-between transition-shadow duration-300 ${
-                    isBackground
+                  className={`absolute left-2 sm:left-6 lg:left-8 w-[225px] sm:w-[260px] lg:w-[285px] aspect-[3/4] squircle-card bg-[var(--monve-stage-card-bg)] border border-[var(--monve-border)] p-3 flex flex-col justify-between transition-colors duration-200 ${
+                    isBackgroundSnap
                       ? 'cursor-pointer hover:border-[var(--monve-border-strong)]'
                       : onSelectProduct
                       ? 'cursor-pointer'
@@ -702,7 +811,7 @@ export function DepthRunwayStage({
                       onClick={() => onEnterShop?.(activeCategory)}
                       className="inline-flex items-center text-xs text-[var(--monve-text)] border-b border-[var(--monve-border-strong)] pb-0.5 hover:border-[var(--monve-accent)] hover:text-[var(--monve-accent)] transition-colors cursor-pointer"
                     >
-                      Explore in main shop
+                      Shop now
                     </button>
                   </div>
                 )}
@@ -722,7 +831,7 @@ export function DepthRunwayStage({
                         aria-selected={isCurrent}
                         aria-label={`Focus ${p.name}`}
                         onClick={() => jumpToProductIndex(idx)}
-                        className={`h-[2px] transition-all duration-300 cursor-pointer ${
+                        className={`h-[2px] transition-[width,background-color] duration-250 cursor-pointer ${
                           isCurrent
                             ? 'w-6 bg-[var(--monve-text)]'
                             : 'w-3 bg-[var(--monve-text-subtle)]/55 hover:bg-[var(--monve-text-muted)]'
@@ -736,28 +845,25 @@ export function DepthRunwayStage({
           )}
         </div>
 
-        {/* Morphing Floating Stage Cursor Reticle (Desktop Mouse Only, Pointer-Transparent) */}
-        {cursorPos.visible && (
-          <div
-            aria-hidden="true"
-            style={{
-              transform: `translate3d(${cursorPos.x}px, ${cursorPos.y}px, 0) translate(-50%, -50%)`,
-            }}
-            className={`hidden lg:flex pointer-events-none fixed lg:absolute top-0 left-0 z-40 items-center justify-center border border-[var(--monve-text)]/45 text-[var(--monve-text)] transition-[width,height,border-radius,opacity] duration-200 ${
-              isDragging
-                ? 'w-14 h-7 rounded-full opacity-90'
-                : hoveredDepth
-                ? 'w-7 h-7 rounded-full opacity-90 border-[var(--monve-accent)]'
-                : 'w-9 h-9 rounded-full opacity-55'
-            }`}
-          >
-            {!hoveredDepth && (
-              <span className="text-[9px] tabular-nums leading-none">
-                {isDragging ? '‹ ›' : '‹›'}
-              </span>
-            )}
-          </div>
-        )}
+        {/* Morphing Floating Stage Cursor Reticle (Desktop Mouse Only, Direct DOM) */}
+        <div
+          ref={reticleRef}
+          aria-hidden="true"
+          style={{ opacity: 0, willChange: 'transform, opacity' }}
+          className={`hidden lg:flex pointer-events-none absolute top-0 left-0 z-40 items-center justify-center border border-[var(--monve-text)]/45 text-[var(--monve-text)] transition-[width,height,border-radius,opacity] duration-150 ${
+            isDragging
+              ? 'w-14 h-7 rounded-full'
+              : hoveredDepth
+              ? 'w-7 h-7 rounded-full border-[var(--monve-accent)]'
+              : 'w-9 h-9 rounded-full'
+          }`}
+        >
+          {!hoveredDepth && (
+            <span className="text-[9px] tabular-nums leading-none">
+              {isDragging ? '‹ ›' : '‹›'}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

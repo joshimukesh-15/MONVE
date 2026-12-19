@@ -82,9 +82,6 @@ export default function CheckoutPage({
   if (cartItems.length === 0) {
     return (
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-24 text-center space-y-4">
-        <p className="text-xs text-[var(--monve-accent)]">
-          Checkout
-        </p>
         <h1 className="font-serif-display text-4xl font-semibold">
           Your bag is empty.
         </h1>
@@ -95,7 +92,7 @@ export default function CheckoutPage({
           to="/shop"
           className="inline-flex items-center px-6 py-3 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold"
         >
-          Browse Main Shop
+          Browse collection
         </Link>
       </div>
     );
@@ -152,14 +149,9 @@ export default function CheckoutPage({
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-10 lg:py-14 space-y-10">
         {/* Header + 3-Step Indicator */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[var(--monve-border)]">
-          <div className="space-y-1.5">
-            <p className="text-xs text-[var(--monve-accent)]">
-              Express checkout
-            </p>
-            <h1 className="font-serif-display text-4xl font-semibold">
-              Secure Order Flow
-            </h1>
-          </div>
+          <h1 className="font-serif-display text-4xl font-semibold">
+            Checkout
+          </h1>
 
           <ol className="flex items-center gap-3 text-xs tabular-nums">
             {[

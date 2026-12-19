@@ -85,10 +85,7 @@ export default function AccountPage({
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-12 lg:py-16 space-y-10">
         {/* Profile Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[var(--monve-border)]">
-          <div className="space-y-2">
-            <p className="text-xs text-[var(--monve-accent)]">
-              Account and preferences
-            </p>
+          <div className="space-y-1.5">
             <h1
               data-testid="account-user-name"
               className="font-serif-display text-4xl font-semibold"

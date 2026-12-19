@@ -4,31 +4,27 @@
 export const RUNWAY_DIVISIONS = [
   {
     id: 'all',
-    label: 'All objects',
-    eyebrow: 'MONVE studio',
-    title: 'Archive series 2027',
-    note: 'Italian calfskin shoes, tailored outerwear, and titanium planar headphones on a continuous stage.',
+    label: 'All',
+    title: 'Archive 2027',
+    note: 'Thirteen pieces across all three lines.',
   },
   {
     id: 'clothes',
-    label: 'Clothes',
-    eyebrow: 'Clothing',
+    label: 'Apparel',
     title: 'Tailored apparel',
-    note: 'Double-faced virgin wool, water-repellent Japanese nylon, and dense 7-gauge merino.',
+    note: 'Virgin wool, Japanese nylon, and 7-gauge merino.',
   },
   {
     id: 'audio',
-    label: 'Headphones',
-    eyebrow: 'Sound',
+    label: 'Audio',
     title: 'Planar acoustics',
-    note: 'Titanium enclosures, open copper grilles, and discrete Class-A desktop amplification.',
+    note: 'Titanium frames and open copper grilles.',
   },
   {
     id: 'shoes',
-    label: 'Shoes',
-    eyebrow: 'Footwear',
+    label: 'Footwear',
     title: 'Italian footwear',
-    note: 'Full-grain Italian box calf, water-repellent suede, and storm-welted soles.',
+    note: 'Box calf, water-repellent suede, storm-welted soles.',
   },
 ];
 

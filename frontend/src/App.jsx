@@ -1,6 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BrowserRouter,
+  Navigate,
   Route,
   Routes,
   useLocation,
@@ -118,7 +119,8 @@ function loadInitialTheme() {
   } catch {
     // Ignore storage errors
   }
-  return 'dark';
+  const attr = document.documentElement.dataset.theme;
+  return attr === 'light' || attr === 'dark' ? attr : 'dark';
 }
 
 function ScrollToTop() {
@@ -137,6 +139,20 @@ function RouteFallback() {
       </p>
     </div>
   );
+}
+
+function RequireAuth({ session, children }) {
+  const location = useLocation();
+  if (!session) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: `${location.pathname}${location.search}` }}
+      />
+    );
+  }
+  return children;
 }
 
 function ShopRouteWrapper({
@@ -195,6 +211,7 @@ function MonveAppShell() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [modalEntry, setModalEntry] = useState(null);
   const [toasts, setToasts] = useState([]);
+  const themeMorphTimerRef = useRef(null);
 
   const showToast = useCallback((message, tone = 'success') => {
     const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -209,7 +226,11 @@ function MonveAppShell() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    // Clear one-shot inline FOUC guard once CSS variables take over
+    root.style.backgroundColor = '';
+    root.style.colorScheme = '';
     try {
       window.localStorage.setItem(STORAGE_KEYS.theme, theme);
     } catch {
@@ -243,36 +264,108 @@ function MonveAppShell() {
     [recentlyViewedIds, liveProducts]
   );
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
+  const toggleTheme = useCallback(() => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    const prefersReducedMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    )?.matches;
+
+    if (prefersReducedMotion) {
+      setTheme(nextTheme);
+      return;
+    }
+
+    const root = document.documentElement;
+    root.classList.add('monve-theme-morph');
+    // Force style recalc so the transition class is active before data-theme flips
+    void root.offsetWidth;
+    root.dataset.theme = nextTheme;
+    setTheme(nextTheme);
+
+    if (themeMorphTimerRef.current) {
+      window.clearTimeout(themeMorphTimerRef.current);
+    }
+    themeMorphTimerRef.current = window.setTimeout(() => {
+      root.classList.remove('monve-theme-morph');
+      themeMorphTimerRef.current = null;
+    }, 480);
+  }, [theme]);
+
+  useEffect(() => {
+    return () => {
+      if (themeMorphTimerRef.current) {
+        window.clearTimeout(themeMorphTimerRef.current);
+      }
+      document.documentElement.classList.remove('monve-theme-morph');
+    };
+  }, []);
+
+  const redirectToSignIn = useCallback(
+    (fromPath, message = 'Sign in to continue shopping.') => {
+      showToast(message, 'info');
+      navigate('/login', { state: { from: fromPath } });
+    },
+    [navigate, showToast]
+  );
 
   const handleEnterShop = useCallback(
     (category = 'all') => {
-      navigate(category === 'all' ? '/shop' : `/shop/${category}`);
+      const targetPath = category === 'all' ? '/shop' : `/shop/${category}`;
+      if (!session) {
+        redirectToSignIn(targetPath, 'Sign in to open the shop.');
+        return;
+      }
+      navigate(targetPath);
     },
-    [navigate]
+    [session, navigate, redirectToSignIn]
   );
+
+  const handleOpenCart = useCallback(() => {
+    if (!session) {
+      redirectToSignIn('/shop', 'Sign in to view your bag.');
+      return;
+    }
+    setIsCartOpen(true);
+  }, [session, redirectToSignIn]);
 
   const handleAddToCart = useCallback(
     (product, quantity = 1, size = '') => {
+      if (!session) {
+        redirectToSignIn(
+          `/product/${product.id}`,
+          'Sign in to add items to your bag.'
+        );
+        return;
+      }
       setCartItems((prev) => addToCart(prev, product, quantity, size));
       showToast(`Added ${product.name}${size ? ` (Size ${size})` : ''} to bag.`);
     },
-    [showToast]
+    [session, redirectToSignIn, showToast]
   );
 
   const handleModalAdd = useCallback(
     (product, quantity = 1, size = '') => {
+      if (!session) {
+        setModalEntry(null);
+        redirectToSignIn(
+          `/product/${product.id}`,
+          'Sign in to add items to your bag.'
+        );
+        return;
+      }
       setCartItems((prev) => addToCart(prev, product, quantity, size));
       setIsCartOpen(true);
       showToast(`Added ${product.name}${size ? ` (Size ${size})` : ''} to bag.`);
     },
-    [showToast]
+    [session, redirectToSignIn, showToast]
   );
 
   const handleToggleWishlist = useCallback(
     (productId) => {
+      if (!session) {
+        redirectToSignIn('/wishlist', 'Sign in to save items to your wishlist.');
+        return;
+      }
       const exists = wishlistIds.includes(productId);
       setWishlistIds((prev) => toggleWishlistItem(prev, productId));
       const product = liveProducts.find((p) => p.id === productId);
@@ -285,7 +378,7 @@ function MonveAppShell() {
         );
       }
     },
-    [wishlistIds, liveProducts, showToast]
+    [session, redirectToSignIn, wishlistIds, liveProducts, showToast]
   );
 
   const handleRecordView = useCallback((productId) => {
@@ -448,6 +541,8 @@ function MonveAppShell() {
 
   const handleSignOut = useCallback(() => {
     setSession(null);
+    setIsCartOpen(false);
+    setModalEntry(null);
     showToast('Signed out.', 'info');
     navigate('/');
   }, [showToast, navigate]);
@@ -457,7 +552,7 @@ function MonveAppShell() {
       reducedMotion="user"
       transition={{ duration: 0.55, ease: [0, 0.71, 0.2, 1.01] }}
     >
-      <div className="min-h-screen flex flex-col bg-[var(--monve-bg)] text-[var(--monve-text)] transition-colors duration-200">
+      <div className="min-h-screen flex flex-col bg-[var(--monve-bg)] text-[var(--monve-text)]">
         <ScrollToTop />
 
         <AnnouncementBar />
@@ -468,7 +563,7 @@ function MonveAppShell() {
           cartCount={totals.itemCount}
           wishlistCount={wishlistIds.length}
           session={session}
-          onOpenCart={() => setIsCartOpen(true)}
+          onOpenCart={handleOpenCart}
           onSignOut={handleSignOut}
         />
 
@@ -489,94 +584,108 @@ function MonveAppShell() {
               <Route
                 path="/shop"
                 element={
-                  <ShopRouteWrapper
-                    products={liveProducts}
-                    wishlistIds={wishlistIds}
-                    recentlyViewedProducts={recentlyViewedProducts}
-                    onToggleWishlist={handleToggleWishlist}
-                    onSelectProduct={(product) =>
-                      setModalEntry({ product, showcaseOnly: false })
-                    }
-                    onQuickAdd={handleAddToCart}
-                  />
+                  <RequireAuth session={session}>
+                    <ShopRouteWrapper
+                      products={liveProducts}
+                      wishlistIds={wishlistIds}
+                      recentlyViewedProducts={recentlyViewedProducts}
+                      onToggleWishlist={handleToggleWishlist}
+                      onSelectProduct={(product) =>
+                        setModalEntry({ product, showcaseOnly: false })
+                      }
+                      onQuickAdd={handleAddToCart}
+                    />
+                  </RequireAuth>
                 }
               />
               <Route
                 path="/shop/:category"
                 element={
-                  <ShopRouteWrapper
-                    products={liveProducts}
-                    wishlistIds={wishlistIds}
-                    recentlyViewedProducts={recentlyViewedProducts}
-                    onToggleWishlist={handleToggleWishlist}
-                    onSelectProduct={(product) =>
-                      setModalEntry({ product, showcaseOnly: false })
-                    }
-                    onQuickAdd={handleAddToCart}
-                  />
+                  <RequireAuth session={session}>
+                    <ShopRouteWrapper
+                      products={liveProducts}
+                      wishlistIds={wishlistIds}
+                      recentlyViewedProducts={recentlyViewedProducts}
+                      onToggleWishlist={handleToggleWishlist}
+                      onSelectProduct={(product) =>
+                        setModalEntry({ product, showcaseOnly: false })
+                      }
+                      onQuickAdd={handleAddToCart}
+                    />
+                  </RequireAuth>
                 }
               />
               <Route
                 path="/product/:productId"
                 element={
-                  <ProductDetailPage
-                    products={liveProducts}
-                    wishlistIds={wishlistIds}
-                    recentlyViewedProducts={recentlyViewedProducts}
-                    customReviewsByProduct={customReviewsByProduct}
-                    onToggleWishlist={handleToggleWishlist}
-                    onAddToCart={handleModalAdd}
-                    onRecordView={handleRecordView}
-                    onAddReview={handleAddReview}
-                  />
+                  <RequireAuth session={session}>
+                    <ProductDetailPage
+                      products={liveProducts}
+                      wishlistIds={wishlistIds}
+                      recentlyViewedProducts={recentlyViewedProducts}
+                      customReviewsByProduct={customReviewsByProduct}
+                      onToggleWishlist={handleToggleWishlist}
+                      onAddToCart={handleModalAdd}
+                      onRecordView={handleRecordView}
+                      onAddReview={handleAddReview}
+                    />
+                  </RequireAuth>
                 }
               />
               <Route
                 path="/wishlist"
                 element={
-                  <WishlistPage
-                    products={liveProducts}
-                    wishlistIds={wishlistIds}
-                    onToggleWishlist={handleToggleWishlist}
-                    onMoveToBag={handleMoveWishlistToBag}
-                  />
+                  <RequireAuth session={session}>
+                    <WishlistPage
+                      products={liveProducts}
+                      wishlistIds={wishlistIds}
+                      onToggleWishlist={handleToggleWishlist}
+                      onMoveToBag={handleMoveWishlistToBag}
+                    />
+                  </RequireAuth>
                 }
               />
               <Route
                 path="/checkout"
                 element={
-                  <CheckoutPage
-                    cartItems={cartItems}
-                    addresses={addresses}
-                    appliedCouponCode={appliedCouponCode}
-                    onApplyCoupon={setAppliedCouponCode}
-                    onClearCoupon={() => setAppliedCouponCode('')}
-                    onSaveAddress={handleSaveAddress}
-                    onDeleteAddress={handleDeleteAddress}
-                    onPlaceOrder={handlePlaceOrder}
-                  />
+                  <RequireAuth session={session}>
+                    <CheckoutPage
+                      cartItems={cartItems}
+                      addresses={addresses}
+                      appliedCouponCode={appliedCouponCode}
+                      onApplyCoupon={setAppliedCouponCode}
+                      onClearCoupon={() => setAppliedCouponCode('')}
+                      onSaveAddress={handleSaveAddress}
+                      onDeleteAddress={handleDeleteAddress}
+                      onPlaceOrder={handlePlaceOrder}
+                    />
+                  </RequireAuth>
                 }
               />
               <Route
                 path="/orders"
                 element={
-                  <OrdersPage
-                    orders={orders}
-                    onAdvanceOrderStatus={handleAdvanceOrderStatus}
-                    onCancelOrder={handleCancelOrder}
-                    onRequestReturn={handleRequestReturn}
-                  />
+                  <RequireAuth session={session}>
+                    <OrdersPage
+                      orders={orders}
+                      onAdvanceOrderStatus={handleAdvanceOrderStatus}
+                      onCancelOrder={handleCancelOrder}
+                      onRequestReturn={handleRequestReturn}
+                    />
+                  </RequireAuth>
                 }
               />
               <Route
                 path="/orders/:orderId"
                 element={
-                  <OrdersPage
-                    orders={orders}
-                    onAdvanceOrderStatus={handleAdvanceOrderStatus}
-                    onCancelOrder={handleCancelOrder}
-                    onRequestReturn={handleRequestReturn}
-                  />
+                  <RequireAuth session={session}>
+                    <OrdersPage
+                      orders={orders}
+                      onAdvanceOrderStatus={handleAdvanceOrderStatus}
+                      onCancelOrder={handleCancelOrder}
+                      onRequestReturn={handleRequestReturn}
+                    />
+                  </RequireAuth>
                 }
               />
               <Route
@@ -682,7 +791,7 @@ function MonveAppShell() {
         />
 
         <CartDrawer
-          isOpen={isCartOpen}
+          isOpen={Boolean(session) && isCartOpen}
           items={cartItems}
           appliedCouponCode={appliedCouponCode}
           onApplyCoupon={(code) => {

@@ -18,9 +18,6 @@ export class ErrorBoundary extends Component {
       return (
         <div className="min-h-screen bg-[var(--monve-bg)] text-[var(--monve-text)] flex items-center justify-center p-6">
           <div className="max-w-md w-full p-8 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border-strong)] text-center space-y-5">
-            <p className="text-xs text-[var(--monve-accent)]">
-              Recovery mode
-            </p>
             <h1 className="font-serif-display text-3xl font-semibold">
               Something went wrong.
             </h1>
