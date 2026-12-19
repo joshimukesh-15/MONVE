@@ -155,7 +155,7 @@ export function ProductModal({
               </AnimatePresence>
 
               {product.tag && (
-                <div className="pointer-events-none absolute top-4 left-4 px-3.5 py-1 squircle-sm bg-[#000000]/85 text-[#FFFFFF] text-[11px] font-mono-tabular">
+                <div className="pointer-events-none absolute top-4 left-4 px-3.5 py-1 squircle-sm bg-[var(--monve-scrim)] text-[var(--monve-scrim-text)] text-xs">
                   {product.tag}
                 </div>
               )}
@@ -170,7 +170,7 @@ export function ProductModal({
                     type="button"
                     onClick={() => stepProduct(-1)}
                     aria-label="Previous piece"
-                    className="w-9 h-9 squircle-sm bg-[#000000]/80 text-[#FFFFFF] border border-white/15 flex items-center justify-center hover:border-[var(--monve-accent)] transition-colors cursor-pointer"
+                    className="w-9 h-9 squircle-sm bg-[var(--monve-scrim)] text-[var(--monve-scrim-text)] border border-[var(--monve-scrim-border)] flex items-center justify-center hover:border-[var(--monve-accent)] transition-colors cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -178,11 +178,11 @@ export function ProductModal({
                     type="button"
                     onClick={() => stepProduct(1)}
                     aria-label="Next piece"
-                    className="w-9 h-9 squircle-sm bg-[#000000]/80 text-[#FFFFFF] border border-white/15 flex items-center justify-center hover:border-[var(--monve-accent)] transition-colors cursor-pointer"
+                    className="w-9 h-9 squircle-sm bg-[var(--monve-scrim)] text-[var(--monve-scrim-text)] border border-[var(--monve-scrim-border)] flex items-center justify-center hover:border-[var(--monve-accent)] transition-colors cursor-pointer"
                   >
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
-                  <span className="px-2.5 py-1 squircle-sm bg-[#000000]/75 text-[#FFFFFF]/90 text-[10px] font-mono-tabular tracking-[0.12em]">
+                  <span className="px-2.5 py-1 squircle-sm bg-[var(--monve-scrim)] text-[var(--monve-scrim-text)] text-xs tabular-nums">
                     {String(currentIdx + 1).padStart(2, '0')} /{' '}
                     {String(CATALOG_PRODUCTS.length).padStart(2, '0')}
                   </span>
@@ -195,7 +195,7 @@ export function ProductModal({
                     setIsZoomed((z) => !z);
                     if (isZoomed) setPanOffset({ x: 0, y: 0 });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 squircle-sm bg-[#000000]/80 text-[#FFFFFF] border border-white/15 text-[11px] font-mono-tabular hover:border-[var(--monve-accent)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 squircle-sm bg-[var(--monve-scrim)] text-[var(--monve-scrim-text)] border border-[var(--monve-scrim-border)] text-xs hover:border-[var(--monve-accent)] transition-colors cursor-pointer"
                 >
                   {isZoomed ? (
                     <>
@@ -245,7 +245,7 @@ export function ProductModal({
                       <span className="font-medium text-[var(--monve-text-subtle)]">
                         Select Size
                       </span>
-                      <span className="font-mono-tabular font-semibold text-[var(--monve-accent)]">
+                      <span className="tabular-nums font-semibold text-[var(--monve-accent)]">
                         {selectedSize}
                       </span>
                     </div>
@@ -259,7 +259,7 @@ export function ProductModal({
                             whileTap={{ scale: 0.94 }}
                             onClick={() => setSelectedSize(size)}
                             aria-pressed={isSelected}
-                            className={`min-w-[48px] px-3.5 py-2 squircle-sm text-xs font-mono-tabular font-medium border transition-colors cursor-pointer ${
+                            className={`min-w-[48px] px-3.5 py-2 squircle-sm text-xs tabular-nums font-medium border transition-colors cursor-pointer ${
                               isSelected
                                 ? 'bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] border-[var(--monve-btn-bg)]'
                                 : 'bg-[var(--monve-surface)] text-[var(--monve-text)] border-[var(--monve-border)] hover:border-[var(--monve-border-strong)]'
@@ -289,7 +289,7 @@ export function ProductModal({
 
               {showcaseOnly ? (
                 <div className="pt-4 border-t border-[var(--monve-border)] flex items-center justify-between gap-3">
-                  <span className="text-xs font-mono-tabular text-[var(--monve-text-muted)]">
+                  <span className="text-xs tabular-nums text-[var(--monve-text-muted)]">
                     Atelier Archive Preview
                   </span>
                   <button
@@ -311,7 +311,7 @@ export function ProductModal({
                     >
                       <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
-                    <span className="px-3 text-sm font-mono-tabular font-medium">
+                    <span className="px-3 text-sm tabular-nums font-medium">
                       {quantity}
                     </span>
                     <button

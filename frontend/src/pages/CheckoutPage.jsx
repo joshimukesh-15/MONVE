@@ -161,7 +161,7 @@ export default function CheckoutPage({
             </h1>
           </div>
 
-          <ol className="flex items-center gap-3 text-xs font-mono-tabular">
+          <ol className="flex items-center gap-3 text-xs tabular-nums">
             {[
               { id: 1, label: 'Address' },
               { id: 2, label: 'Payment' },
@@ -277,7 +277,7 @@ export default function CheckoutPage({
                         placeholder="Postal / Pincode"
                         value={newAddress.postalCode}
                         onChange={(e) => setNewAddress((a) => ({ ...a, postalCode: e.target.value }))}
-                        className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs font-mono-tabular text-[var(--monve-text)]"
+                        className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs tabular-nums text-[var(--monve-text)]"
                       />
                     </div>
                     {addressError && (
@@ -307,7 +307,7 @@ export default function CheckoutPage({
                       >
                         <div className="space-y-1 text-xs">
                           <div className="flex items-center gap-2">
-                            <span className="px-2 py-0.5 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] font-mono-tabular text-[10px] uppercase text-[var(--monve-accent)]">
+                            <span className="px-2 py-0.5 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-accent)]">
                               {addr.label}
                             </span>
                             <span className="font-semibold text-[var(--monve-text)]">
@@ -320,7 +320,7 @@ export default function CheckoutPage({
                             {addr.state ? `, ${addr.state}` : ''} — {addr.postalCode}
                           </p>
                           {addr.phone && (
-                            <p className="font-mono-tabular text-[var(--monve-text-subtle)]">
+                            <p className="tabular-nums text-[var(--monve-text-subtle)]">
                               {addr.phone}
                             </p>
                           )}
@@ -421,8 +421,8 @@ export default function CheckoutPage({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div className="p-4 squircle-card bg-[var(--monve-bg)] border border-[var(--monve-border)] space-y-1">
-                    <p className="text-[10px] font-mono-tabular uppercase text-[var(--monve-accent)]">
-                      Shipping To
+                    <p className="text-xs text-[var(--monve-accent)]">
+                      Shipping to
                     </p>
                     <p className="font-semibold">{selectedAddress?.fullName}</p>
                     <p className="text-[var(--monve-text-muted)]">
@@ -431,8 +431,8 @@ export default function CheckoutPage({
                     </p>
                   </div>
                   <div className="p-4 squircle-card bg-[var(--monve-bg)] border border-[var(--monve-border)] space-y-1">
-                    <p className="text-[10px] font-mono-tabular uppercase text-[var(--monve-accent)]">
-                      Payment Method
+                    <p className="text-xs text-[var(--monve-accent)]">
+                      Payment method
                     </p>
                     <p className="font-semibold">{paymentMethod}</p>
                     <p className="text-[var(--monve-text-muted)]">
@@ -480,11 +480,11 @@ export default function CheckoutPage({
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold truncate">{item.name}</p>
-                    <p className="text-[11px] font-mono-tabular text-[var(--monve-text-subtle)]">
+                    <p className="text-[11px] tabular-nums text-[var(--monve-text-subtle)]">
                       {item.size ? `Size ${item.size}, ` : ''}Qty {item.quantity}
                     </p>
                   </div>
-                  <span className="text-xs font-mono-tabular font-semibold">
+                  <span className="text-xs tabular-nums font-semibold">
                     {formatCurrency(item.price * item.quantity)}
                   </span>
                 </li>
@@ -493,7 +493,7 @@ export default function CheckoutPage({
 
             {/* Promo Code Form */}
             <form onSubmit={handleApplyCouponSubmit} className="space-y-2 pt-3 border-t border-[var(--monve-border)]">
-              <div className="flex items-center gap-1.5 text-[11px] font-mono-tabular text-[var(--monve-text-subtle)]">
+              <div className="flex items-center gap-1.5 text-[11px] tabular-nums text-[var(--monve-text-subtle)]">
                 <Tag className="w-3.5 h-3.5 text-[var(--monve-accent)]" aria-hidden="true" />
                 <span>Promo Code (MONVE10, WELCOME50, ARCHIVE15)</span>
               </div>
@@ -503,7 +503,7 @@ export default function CheckoutPage({
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
                   placeholder="Enter code"
-                  className="flex-1 px-3 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs font-mono-tabular uppercase text-[var(--monve-text)]"
+                  className="flex-1 px-3 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
                 />
                 {appliedCouponCode ? (
                   <button
@@ -534,23 +534,23 @@ export default function CheckoutPage({
             <div className="space-y-2 pt-3 border-t border-[var(--monve-border)] text-sm">
               <div className="flex justify-between text-[var(--monve-text-muted)]">
                 <span>Subtotal</span>
-                <span className="font-mono-tabular">{formatCurrency(totals.subtotal)}</span>
+                <span className="tabular-nums">{formatCurrency(totals.subtotal)}</span>
               </div>
               {totals.discount > 0 && (
                 <div className="flex justify-between text-[var(--monve-accent)]">
                   <span>Discount ({totals.appliedCoupon?.code})</span>
-                  <span className="font-mono-tabular">−{formatCurrency(totals.discount)}</span>
+                  <span className="tabular-nums">−{formatCurrency(totals.discount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-[var(--monve-text-muted)]">
                 <span>Insured Courier</span>
-                <span className="font-mono-tabular">
+                <span className="tabular-nums">
                   {totals.shippingFee === 0 ? 'Free' : formatCurrency(totals.shippingFee)}
                 </span>
               </div>
               <div className="flex justify-between text-base font-semibold pt-2 border-t border-[var(--monve-border)]">
                 <span>Total</span>
-                <span className="font-mono-tabular">{formatCurrency(totals.total)}</span>
+                <span className="tabular-nums">{formatCurrency(totals.total)}</span>
               </div>
             </div>
 

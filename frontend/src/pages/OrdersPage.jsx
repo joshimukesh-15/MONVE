@@ -104,16 +104,16 @@ export default function OrdersPage({
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono-tabular text-sm font-semibold">
+                        <span className="tabular-nums text-sm font-semibold">
                           {order.id}
                         </span>
-                        <span className="px-2.5 py-0.5 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-[10px] font-mono-tabular uppercase text-[var(--monve-accent)]">
+                        <span className="px-2.5 py-0.5 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-accent)]">
                           {order.status}
                         </span>
                       </div>
                       <div className="flex items-center justify-between mt-2 text-xs text-[var(--monve-text-muted)]">
                         <span>{fmtDate(order.createdAt)}, {order.items.length} items</span>
-                        <span className="font-mono-tabular font-semibold text-[var(--monve-text)]">
+                        <span className="tabular-nums font-semibold text-[var(--monve-text)]">
                           {formatCurrency(order.total)}
                         </span>
                       </div>
@@ -170,7 +170,7 @@ export default function OrdersPage({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold">Shipment Status</span>
-                    <span className="font-mono-tabular font-semibold text-[var(--monve-accent)]">
+                    <span className="tabular-nums font-semibold text-[var(--monve-accent)]">
                       {selectedOrder.status}
                     </span>
                   </div>
@@ -235,7 +235,7 @@ export default function OrdersPage({
                           {item.size ? `Size ${item.size}, ` : ''}Qty {item.quantity}
                         </p>
                       </div>
-                      <span className="font-mono-tabular text-sm font-semibold">
+                      <span className="tabular-nums text-sm font-semibold">
                         {formatCurrency(item.price * item.quantity)}
                       </span>
                     </li>
@@ -264,23 +264,23 @@ export default function OrdersPage({
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-[var(--monve-text-muted)]">
                       <span>Subtotal</span>
-                      <span className="font-mono-tabular">{formatCurrency(selectedOrder.subtotal)}</span>
+                      <span className="tabular-nums">{formatCurrency(selectedOrder.subtotal)}</span>
                     </div>
                     {selectedOrder.discount > 0 && (
                       <div className="flex justify-between text-[var(--monve-accent)]">
                         <span>Discount ({selectedOrder.couponCode})</span>
-                        <span className="font-mono-tabular">−{formatCurrency(selectedOrder.discount)}</span>
+                        <span className="tabular-nums">−{formatCurrency(selectedOrder.discount)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-[var(--monve-text-muted)]">
                       <span>Shipping</span>
-                      <span className="font-mono-tabular">
+                      <span className="tabular-nums">
                         {selectedOrder.shippingFee === 0 ? 'Free' : formatCurrency(selectedOrder.shippingFee)}
                       </span>
                     </div>
                     <div className="flex justify-between text-base font-semibold pt-2 border-t border-[var(--monve-border)]">
                       <span>Total Paid</span>
-                      <span className="font-mono-tabular">{formatCurrency(selectedOrder.total)}</span>
+                      <span className="tabular-nums">{formatCurrency(selectedOrder.total)}</span>
                     </div>
                   </div>
                 </div>

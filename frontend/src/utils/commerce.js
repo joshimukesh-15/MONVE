@@ -101,7 +101,7 @@ export const SEED_ORDERS = [
         key: 'monve-articulated-cargo::L',
         productId: 'monve-articulated-cargo',
         name: 'Monve Articulated Cargo',
-        subtitle: 'Japanese Cotton-Nylon · Pleated Bellow Pocket Pant',
+        subtitle: 'Japanese cotton-nylon, pleated bellow pocket pant',
         size: 'L',
         price: 360,
         quantity: 1,

@@ -101,7 +101,7 @@ export default function AccountPage({
             className="p-5 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] hover:border-[var(--monve-accent)] transition-colors space-y-2"
           >
             <Package className="w-4 h-4 text-[var(--monve-accent)]" aria-hidden="true" />
-            <p className="font-mono-tabular text-3xl font-semibold">{ordersCount}</p>
+            <p className="tabular-nums text-3xl font-semibold">{ordersCount}</p>
             <p className="text-xs text-[var(--monve-text-muted)]">Orders and tracking</p>
           </Link>
 
@@ -110,7 +110,7 @@ export default function AccountPage({
             className="p-5 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] hover:border-[var(--monve-accent)] transition-colors space-y-2"
           >
             <Heart className="w-4 h-4 text-[var(--monve-accent)]" aria-hidden="true" />
-            <p className="font-mono-tabular text-3xl font-semibold">{wishlistCount}</p>
+            <p className="tabular-nums text-3xl font-semibold">{wishlistCount}</p>
             <p className="text-xs text-[var(--monve-text-muted)]">Saved in wishlist</p>
           </Link>
 
@@ -119,7 +119,7 @@ export default function AccountPage({
             className="p-5 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] hover:border-[var(--monve-accent)] transition-colors space-y-2"
           >
             <ShieldCheck className="w-4 h-4 text-[var(--monve-accent)]" aria-hidden="true" />
-            <p className="font-mono-tabular text-3xl font-semibold">Ops</p>
+            <p className="tabular-nums text-3xl font-semibold">Ops</p>
             <p className="text-xs text-[var(--monve-text-muted)]">Open admin console</p>
           </Link>
         </div>
@@ -208,7 +208,7 @@ export default function AccountPage({
                   placeholder="Postal / Pincode"
                   value={form.postalCode}
                   onChange={(e) => setForm((f) => ({ ...f, postalCode: e.target.value }))}
-                  className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs font-mono-tabular text-[var(--monve-text)]"
+                  className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs tabular-nums text-[var(--monve-text)]"
                 />
               </div>
               <button
@@ -232,11 +232,11 @@ export default function AccountPage({
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-[10px] font-mono-tabular uppercase text-[var(--monve-accent)]">
+                    <span className="px-2 py-0.5 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-accent)]">
                       {addr.label}
                     </span>
                     {addr.isDefault && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono-tabular text-[var(--monve-accent)]">
+                      <span className="inline-flex items-center gap-1 text-[10px] tabular-nums text-[var(--monve-accent)]">
                         <Check className="w-3 h-3" aria-hidden="true" />
                         Default
                       </span>
@@ -271,7 +271,7 @@ export default function AccountPage({
                   {addr.state ? `, ${addr.state}` : ''} — {addr.postalCode}
                 </p>
                 {addr.phone && (
-                  <p className="text-[11px] font-mono-tabular text-[var(--monve-text-subtle)]">
+                  <p className="text-[11px] tabular-nums text-[var(--monve-text-subtle)]">
                     {addr.phone}
                   </p>
                 )}

@@ -66,7 +66,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-atelier-derby',
     name: 'Monve Atelier Derby',
-    subtitle: 'Warm Taupe Suede · Matte Calfskin Trim',
+    subtitle: 'Warm taupe suede, matte calfskin trim',
     category: 'shoes',
     price: 380,
     sizes: ['40', '41', '42', '43', '44'],
@@ -85,7 +85,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-court-sneaker',
     name: 'Monve Court Sneaker',
-    subtitle: 'Alabaster Chalk Suede · Minimalist Low-Top Cupsole',
+    subtitle: 'Alabaster chalk suede, low-top cupsole',
     category: 'shoes',
     price: 310,
     sizes: ['40', '41', '42', '43', '44'],
@@ -104,7 +104,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-apex-sport',
     name: 'Monve Apex Sport',
-    subtitle: 'Carbon-Plate Knit · Performance Running Shoe',
+    subtitle: 'Carbon-plate knit, running shoe',
     category: 'shoes',
     price: 365,
     sizes: ['40', '41', '42', '43', '44'],
@@ -124,7 +124,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-trench-overcoat',
     name: 'Monve Trench Overcoat',
-    subtitle: 'Heavyweight Charcoal Wool · Tailored Drape',
+    subtitle: 'Heavyweight charcoal wool, tailored drape',
     category: 'clothes',
     price: 680,
     sizes: ['S', 'M', 'L', 'XL'],
@@ -143,7 +143,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-technical-jacket',
     name: 'Monve Technical Jacket',
-    subtitle: 'Matte Japanese Cotton-Nylon · Concealed Zip',
+    subtitle: 'Matte Japanese cotton-nylon, concealed zip',
     category: 'clothes',
     price: 420,
     sizes: ['S', 'M', 'L', 'XL'],
@@ -162,7 +162,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-merino-knit',
     name: 'Monve Merino Mock-Neck',
-    subtitle: 'Alabaster Bone · Extra-Fine Heavyweight Knit',
+    subtitle: 'Alabaster bone, extra-fine heavyweight knit',
     category: 'clothes',
     price: 240,
     sizes: ['S', 'M', 'L', 'XL'],
@@ -181,7 +181,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-articulated-cargo',
     name: 'Monve Articulated Cargo',
-    subtitle: 'Japanese Cotton-Nylon · Pleated Bellow Pocket Pant',
+    subtitle: 'Japanese cotton-nylon, pleated bellow pocket pant',
     category: 'clothes',
     price: 360,
     sizes: ['S', 'M', 'L', 'XL'],
@@ -200,7 +200,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-heavyweight-hoodie',
     name: 'Monve Heavyweight Hoodie',
-    subtitle: '520 gsm French Terry · Concealed Matte Zip Layer',
+    subtitle: '520 gsm French terry, concealed matte zip layer',
     category: 'clothes',
     price: 295,
     sizes: ['S', 'M', 'L', 'XL'],
@@ -220,7 +220,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-one',
     name: 'Monve One',
-    subtitle: 'Planar Magnetic · Wireless + Lossless USB-C',
+    subtitle: 'Planar magnetic, wireless and lossless USB-C',
     category: 'audio',
     price: 580,
     image: ASSETS.studioMonveOne,
@@ -238,7 +238,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-open',
     name: 'Monve Reference Open',
-    subtitle: 'Open-Back Studio · Copper Planar Grille',
+    subtitle: 'Open-back studio, copper planar grille',
     category: 'audio',
     price: 740,
     image: ASSETS.studioMonveOpen,
@@ -256,7 +256,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-dac-1',
     name: 'Monve DAC-1',
-    subtitle: 'Class-A Desktop Amplifier · Knurled Brass Dial',
+    subtitle: 'Class-A desktop amplifier, knurled brass dial',
     category: 'audio',
     price: 420,
     image: ASSETS.studioAtelierDac,

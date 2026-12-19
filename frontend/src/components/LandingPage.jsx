@@ -49,7 +49,7 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
                 loading="lazy"
                 className="w-full h-full object-cover monve-cutout-blend"
               />
-              <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 squircle-sm bg-[#000000]/80 text-[#FFFFFF] text-xs">
+              <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 squircle-sm bg-[var(--monve-scrim)] text-[var(--monve-scrim-text)] text-xs">
                 <Maximize2 className="w-3 h-3" aria-hidden="true" />
                 <span>Image view</span>
               </span>

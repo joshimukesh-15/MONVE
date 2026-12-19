@@ -27,7 +27,7 @@ const CATEGORY_DISPLAY_LABELS = {
 
 function getPoeticCaption(product) {
   if (!product) return '';
-  const firstSegment = product.subtitle?.split('·')[0]?.trim() || product.tag;
+  const firstSegment = product.subtitle?.split(',')[0]?.trim() || product.tag;
   return firstSegment;
 }
 
@@ -358,7 +358,7 @@ export function DepthRunwayStage({
                     <ResilientImage
                       src={item.image}
                       alt={item.imageAlt}
-                      className="w-full h-full object-cover squircle-sm monve-cutout-blend transition-transform duration-500 ease-out group-hover:scale-[1.045]"
+                      className="w-full h-full object-cover squircle-sm monve-cutout-blend transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                     />
                   </div>
 
@@ -587,7 +587,7 @@ export function DepthRunwayStage({
                       </p>
                     </div>
                     {mode === 'shop' && (
-                      <span className="text-xs font-mono-tabular font-medium text-[var(--monve-text)] shrink-0">
+                      <span className="text-xs tabular-nums font-medium text-[var(--monve-text)] shrink-0">
                         {formatCurrency(product.price)}
                       </span>
                     )}
@@ -651,7 +651,7 @@ export function DepthRunwayStage({
                 className="font-display text-2xl sm:text-3xl font-light tracking-[0.06em] text-[var(--monve-text)] flex items-baseline"
               >
                 <span>Look&nbsp;</span>
-                <span className="monve-odometer-window font-mono-tabular">
+                <span className="monve-odometer-window tabular-nums">
                   <span
                     className="monve-odometer-reel"
                     style={{
@@ -752,7 +752,7 @@ export function DepthRunwayStage({
             }`}
           >
             {!hoveredDepth && (
-              <span className="text-[9px] font-mono-tabular tracking-widest leading-none">
+              <span className="text-[9px] tabular-nums leading-none">
                 {isDragging ? '‹ ›' : '‹›'}
               </span>
             )}

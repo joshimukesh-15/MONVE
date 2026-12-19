@@ -203,7 +203,7 @@ export default function ProductDetailPage({
               </motion.div>
 
               {product.tag && (
-                <span className="pointer-events-none absolute top-4 left-4 px-3.5 py-1 squircle-sm bg-[#000000]/85 text-[#FFFFFF] text-[11px] font-mono-tabular">
+                <span className="pointer-events-none absolute top-4 left-4 px-3.5 py-1 squircle-sm bg-[var(--monve-scrim)] text-[var(--monve-scrim-text)] text-xs">
                   {product.tag}
                 </span>
               )}
@@ -216,7 +216,7 @@ export default function ProductDetailPage({
                   setIsZoomed((z) => !z);
                   if (isZoomed) setPanOffset({ x: 0, y: 0 });
                 }}
-                className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 squircle-sm bg-[#000000]/80 text-[#FFFFFF] border border-white/15 text-xs font-mono-tabular cursor-pointer"
+                className="absolute bottom-4 right-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 squircle-sm bg-[var(--monve-scrim)] text-[var(--monve-scrim-text)] border border-[var(--monve-scrim-border)] text-xs cursor-pointer"
               >
                 {isZoomed ? (
                   <>
@@ -257,7 +257,7 @@ export default function ProductDetailPage({
                 </span>
                 <a
                   href="#reviews-section"
-                  className="inline-flex items-center gap-1.5 text-xs font-mono-tabular text-[var(--monve-text)] hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs tabular-nums text-[var(--monve-text)] hover:underline"
                 >
                   <Star className="w-3.5 h-3.5 fill-[var(--monve-accent)] text-[var(--monve-accent)]" aria-hidden="true" />
                   <span>{ratingStats.average.toFixed(1)}</span>
@@ -275,12 +275,12 @@ export default function ProductDetailPage({
               </p>
 
               <div className="flex items-baseline gap-4 pt-2">
-                <span className="font-mono-tabular text-3xl font-semibold text-[var(--monve-text)]">
+                <span className="tabular-nums text-3xl font-semibold text-[var(--monve-text)]">
                   {formatCurrency(product.price)}
                 </span>
                 <span
                   data-testid="pdp-stock-badge"
-                  className={`text-xs font-mono-tabular font-semibold ${
+                  className={`text-xs tabular-nums font-semibold ${
                     stockBadge.tone === 'out'
                       ? 'text-[var(--monve-danger)]'
                       : stockBadge.tone === 'low'
@@ -303,7 +303,7 @@ export default function ProductDetailPage({
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-[var(--monve-text)]">
                     Select Size{' '}
-                    <span className="font-mono-tabular font-normal text-[var(--monve-accent)] ml-1">
+                    <span className="tabular-nums font-normal text-[var(--monve-accent)] ml-1">
                       {selectedSize}
                     </span>
                   </span>
@@ -311,7 +311,7 @@ export default function ProductDetailPage({
                     type="button"
                     data-testid="size-guide-btn"
                     onClick={() => setSizeGuideOpen(true)}
-                    className="inline-flex items-center gap-1.5 text-xs font-mono-tabular text-[var(--monve-text-muted)] hover:text-[var(--monve-accent)] underline underline-offset-4 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs tabular-nums text-[var(--monve-text-muted)] hover:text-[var(--monve-accent)] underline underline-offset-4 cursor-pointer"
                   >
                     <Ruler className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Size Guide</span>
@@ -339,8 +339,8 @@ export default function ProductDetailPage({
                             : 'bg-[var(--monve-surface)] text-[var(--monve-text)] border-[var(--monve-border)] hover:border-[var(--monve-accent)]'
                         }`}
                       >
-                        <div className="text-xs font-mono-tabular font-semibold">{size}</div>
-                        <div className="text-[9px] font-mono-tabular opacity-80 mt-0.5">
+                        <div className="text-xs tabular-nums font-semibold">{size}</div>
+                        <div className="text-[9px] tabular-nums opacity-80 mt-0.5">
                           {soldOut ? 'Out' : qty <= 2 ? `${qty} left` : 'Ready'}
                         </div>
                       </button>
@@ -401,7 +401,7 @@ export default function ProductDetailPage({
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value)}
                   placeholder="Enter pincode (e.g. 400050)"
-                  className="flex-1 px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs font-mono-tabular text-[var(--monve-text)] focus:outline-none focus:border-[var(--monve-accent)]"
+                  className="flex-1 px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs tabular-nums text-[var(--monve-text)] focus:outline-none focus:border-[var(--monve-accent)]"
                 />
                 <button
                   type="submit"
@@ -445,7 +445,7 @@ export default function ProductDetailPage({
                   <dt className="text-[11px] text-[var(--monve-text-subtle)]">
                     {spec.label}
                   </dt>
-                  <dd className="text-xs font-mono-tabular font-medium text-[var(--monve-text)]">
+                  <dd className="text-xs tabular-nums font-medium text-[var(--monve-text)]">
                     {spec.value}
                   </dd>
                 </div>
@@ -477,7 +477,7 @@ export default function ProductDetailPage({
                     <ResilientImage
                       src={item.image}
                       alt={item.imageAlt}
-                      className="w-full h-full object-cover monve-cutout-blend transition-transform duration-300 group-hover:scale-[1.05]"
+                      className="w-full h-full object-cover monve-cutout-blend transition-transform duration-300 group-hover:scale-[1.02]"
                     />
                   </div>
                   <div className="min-w-0 space-y-1">
@@ -487,7 +487,7 @@ export default function ProductDetailPage({
                     <p className="text-sm font-display font-semibold text-[var(--monve-text)] truncate">
                       {item.name}
                     </p>
-                    <p className="text-xs font-mono-tabular text-[var(--monve-text-muted)]">
+                    <p className="text-xs tabular-nums text-[var(--monve-text-muted)]">
                       {formatCurrency(item.price)}
                     </p>
                   </div>
@@ -524,7 +524,7 @@ export default function ProductDetailPage({
             {/* Rating Breakdown Bars */}
             <div className="lg:col-span-4 p-6 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] space-y-5 h-fit">
               <div className="flex items-baseline gap-3">
-                <span className="font-mono-tabular text-5xl font-semibold text-[var(--monve-text)]">
+                <span className="tabular-nums text-5xl font-semibold text-[var(--monve-text)]">
                   {ratingStats.average.toFixed(1)}
                 </span>
                 <div className="space-y-0.5">
@@ -549,7 +549,7 @@ export default function ProductDetailPage({
 
               <div className="space-y-2.5">
                 {[5, 4, 3, 2, 1].map((star) => (
-                  <div key={star} className="flex items-center gap-3 text-xs font-mono-tabular">
+                  <div key={star} className="flex items-center gap-3 text-xs tabular-nums">
                     <span className="w-7 text-[var(--monve-text-muted)]">{star}★</span>
                     <div className="flex-1 h-2 bg-[var(--monve-media-bg)] rounded-full overflow-hidden">
                       <div
@@ -645,13 +645,13 @@ export default function ProductDetailPage({
                         {rev.author}
                       </span>
                       {rev.verified && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono-tabular text-[var(--monve-accent)]">
+                        <span className="inline-flex items-center gap-1 text-[10px] tabular-nums text-[var(--monve-accent)]">
                           <Check className="w-3 h-3" aria-hidden="true" />
                           Verified Purchase
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] font-mono-tabular text-[var(--monve-text-subtle)]">
+                    <span className="text-[11px] tabular-nums text-[var(--monve-text-subtle)]">
                       {rev.date}
                     </span>
                   </div>
@@ -671,7 +671,7 @@ export default function ProductDetailPage({
                       ))}
                     </div>
                     {rev.fit && (
-                      <span className="text-[11px] font-mono-tabular text-[var(--monve-text-muted)]">
+                      <span className="text-[11px] tabular-nums text-[var(--monve-text-muted)]">
                         Fit: {rev.fit}
                       </span>
                     )}
@@ -732,7 +732,7 @@ export default function ProductDetailPage({
 
               <div className="overflow-x-auto">
                 {product.category === 'shoes' ? (
-                  <table className="w-full text-xs font-mono-tabular text-left">
+                  <table className="w-full text-xs tabular-nums text-left">
                     <thead>
                       <tr className="border-b border-[var(--monve-border)] text-[var(--monve-text-subtle)]">
                         <th className="py-2">EU</th>
@@ -753,7 +753,7 @@ export default function ProductDetailPage({
                     </tbody>
                   </table>
                 ) : (
-                  <table className="w-full text-xs font-mono-tabular text-left">
+                  <table className="w-full text-xs tabular-nums text-left">
                     <thead>
                       <tr className="border-b border-[var(--monve-border)] text-[var(--monve-text-subtle)]">
                         <th className="py-2">Size</th>

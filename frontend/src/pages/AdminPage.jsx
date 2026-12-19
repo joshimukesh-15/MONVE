@@ -128,10 +128,10 @@ export default function AdminPage({
                   <span>{kpi.label}</span>
                   <Icon className="w-4 h-4 text-[var(--monve-accent)]" aria-hidden="true" />
                 </div>
-                <div className="font-mono-tabular text-3xl font-semibold text-[var(--monve-text)]">
+                <div className="tabular-nums text-3xl font-semibold text-[var(--monve-text)]">
                   {kpi.value}
                 </div>
-                <p className="text-[11px] font-mono-tabular text-[var(--monve-text-muted)]">
+                <p className="text-[11px] tabular-nums text-[var(--monve-text-muted)]">
                   {kpi.note}
                 </p>
               </div>
@@ -214,7 +214,7 @@ export default function AdminPage({
                     key={cat}
                     type="button"
                     onClick={() => setCategoryFilter(cat)}
-                    className={`px-3 py-1.5 text-[11px] uppercase font-mono-tabular squircle-sm border cursor-pointer ${
+                    className={`px-3 py-1.5 text-xs capitalize squircle-sm border cursor-pointer ${
                       categoryFilter === cat
                         ? 'bg-[var(--monve-surface)] border-[var(--monve-accent)] text-[var(--monve-text)]'
                         : 'border-[var(--monve-border)] text-[var(--monve-text-muted)]'
@@ -226,7 +226,7 @@ export default function AdminPage({
                 <button
                   type="button"
                   onClick={onResetStock}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 squircle-sm border border-[var(--monve-border)] text-[11px] font-mono-tabular text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 squircle-sm border border-[var(--monve-border)] text-[11px] tabular-nums text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" aria-hidden="true" />
                   <span>Reset</span>
@@ -256,14 +256,14 @@ export default function AdminPage({
                         >
                           {product.name}
                         </Link>
-                        <span className="text-[11px] font-mono-tabular text-[var(--monve-text-subtle)]">
+                        <span className="text-[11px] tabular-nums text-[var(--monve-text-subtle)]">
                           {product.id}
                         </span>
                       </td>
-                      <td className="px-4 py-4 uppercase font-mono-tabular text-[11px] text-[var(--monve-accent)]">
+                      <td className="px-4 py-4 capitalize text-xs text-[var(--monve-accent)]">
                         {product.category}
                       </td>
-                      <td className="px-4 py-4 font-mono-tabular font-semibold">
+                      <td className="px-4 py-4 tabular-nums font-semibold">
                         {formatCurrency(product.price)}
                       </td>
                       <td className="px-5 py-4">
@@ -282,7 +282,7 @@ export default function AdminPage({
                                       : 'border-[var(--monve-border)]'
                                   }`}
                                 >
-                                  <span className="font-mono-tabular font-semibold text-[11px] pr-1">
+                                  <span className="tabular-nums font-semibold text-[11px] pr-1">
                                     {size}
                                   </span>
                                   <button
@@ -295,7 +295,7 @@ export default function AdminPage({
                                   </button>
                                   <span
                                     data-testid={`admin-stock-${product.id}-${size}`}
-                                    className="font-mono-tabular w-5 text-center text-[11px] font-semibold"
+                                    className="tabular-nums w-5 text-center text-[11px] font-semibold"
                                   >
                                     {qty}
                                   </span>
@@ -313,7 +313,7 @@ export default function AdminPage({
                           </div>
                         ) : (
                           <div className="inline-flex items-center gap-2 px-2.5 py-1 squircle-sm border border-[var(--monve-border)] bg-[var(--monve-bg)]">
-                            <span className="text-[11px] font-mono-tabular text-[var(--monve-text-subtle)]">
+                            <span className="text-[11px] tabular-nums text-[var(--monve-text-subtle)]">
                               Units
                             </span>
                             <button
@@ -328,7 +328,7 @@ export default function AdminPage({
                             </button>
                             <span
                               data-testid={`admin-stock-${product.id}`}
-                              className="font-mono-tabular w-5 text-center font-semibold"
+                              className="tabular-nums w-5 text-center font-semibold"
                             >
                               {getAvailableStock(product)}
                             </span>
@@ -365,7 +365,7 @@ export default function AdminPage({
                 <tbody className="divide-y divide-[var(--monve-border)]">
                   {orders.map((order) => (
                     <tr key={order.id}>
-                      <td className="px-5 py-4 font-mono-tabular font-semibold">
+                      <td className="px-5 py-4 tabular-nums font-semibold">
                         <Link
                           to={`/orders/${order.id}`}
                           className="hover:underline text-[var(--monve-text)]"
@@ -379,10 +379,10 @@ export default function AdminPage({
                           {order.address?.city}
                         </div>
                       </td>
-                      <td className="px-4 py-4 font-mono-tabular">
+                      <td className="px-4 py-4 tabular-nums">
                         {order.items.reduce((sum, i) => sum + i.quantity, 0)}
                       </td>
-                      <td className="px-4 py-4 font-mono-tabular font-semibold">
+                      <td className="px-4 py-4 tabular-nums font-semibold">
                         {formatCurrency(order.total)}
                       </td>
                       <td className="px-5 py-4">
@@ -390,7 +390,7 @@ export default function AdminPage({
                           aria-label={`Status for order ${order.id}`}
                           value={order.status}
                           onChange={(e) => onSetOrderStatus(order.id, e.target.value)}
-                          className="px-3 py-1.5 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border-strong)] text-xs font-mono-tabular text-[var(--monve-text)] cursor-pointer"
+                          className="px-3 py-1.5 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border-strong)] text-xs tabular-nums text-[var(--monve-text)] cursor-pointer"
                         >
                           {ORDER_STATUS_OPTIONS.map((opt) => (
                             <option key={opt} value={opt}>

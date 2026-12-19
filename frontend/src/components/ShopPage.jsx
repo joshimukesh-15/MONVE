@@ -357,7 +357,7 @@ export function ShopPage({
                                     {item.category}, {item.tag}
                                   </p>
                                 </div>
-                                <span className="text-xs font-mono-tabular font-medium text-[var(--monve-text)] shrink-0">
+                                <span className="text-xs tabular-nums font-medium text-[var(--monve-text)] shrink-0">
                                   {formatCurrency(item.price)}
                                 </span>
                               </button>
@@ -466,7 +466,7 @@ export function ShopPage({
                                 type="button"
                                 onClick={() => toggleSize(sz)}
                                 aria-pressed={selected}
-                                className={`min-w-[44px] px-3 py-1.5 squircle-sm text-xs font-mono-tabular border transition-colors cursor-pointer ${
+                                className={`min-w-[44px] px-3 py-1.5 squircle-sm text-xs tabular-nums border transition-colors cursor-pointer ${
                                   selected
                                     ? 'bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] border-transparent'
                                     : 'bg-[var(--monve-bg)] text-[var(--monve-text)] border-[var(--monve-border)] hover:border-[var(--monve-border-strong)]'
@@ -500,7 +500,7 @@ export function ShopPage({
                         onChange={(e) => setMaxPrice(Number(e.target.value))}
                         className="w-full accent-[var(--monve-accent)] cursor-pointer"
                       />
-                      <div className="flex justify-between text-[10px] font-mono-tabular text-[var(--monve-text-subtle)]">
+                      <div className="flex justify-between text-[10px] tabular-nums text-[var(--monve-text-subtle)]">
                         <span>$250</span>
                         <span>$500</span>
                         <span>${PRICE_MAX_CAP}</span>
@@ -545,14 +545,14 @@ export function ShopPage({
                   <button
                     type="button"
                     onClick={clearAllFilters}
-                    className="text-xs font-mono-tabular text-[var(--monve-accent)] hover:underline px-2 cursor-pointer"
+                    className="text-xs tabular-nums text-[var(--monve-accent)] hover:underline px-2 cursor-pointer"
                   >
                     Clear All
                   </button>
                 )}
               </div>
 
-              <span className="text-xs font-mono-tabular text-[var(--monve-text-subtle)]">
+              <span className="text-xs tabular-nums text-[var(--monve-text-subtle)]">
                 Showing {visibleProducts.length} of {products.length} products
               </span>
             </div>
@@ -587,7 +587,7 @@ export function ShopPage({
                 const stockInfo = getStockLabel(stockTotal);
                 const hasSizes = Boolean(product.sizes && product.sizes.length > 0);
                 const shortSubtitle = (product.subtitle || '')
-                  .split('·')[0]
+                  .split(',')[0]
                   .trim()
                   .replace(/\s+/g, ' ');
 

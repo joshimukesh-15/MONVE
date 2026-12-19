@@ -142,7 +142,7 @@ export function Navbar({
               aria-hidden="true"
             />
             {wishlistCount > 0 && (
-              <span data-testid="nav-wishlist-count" className="font-mono-tabular">
+              <span data-testid="nav-wishlist-count" className="tabular-nums">
                 {wishlistCount}
               </span>
             )}
@@ -158,7 +158,7 @@ export function Navbar({
                   className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 squircle-btn bg-[var(--monve-btn-sec-bg)] border border-[var(--monve-border)] text-[var(--monve-text)] text-xs font-medium hover:border-[var(--monve-border-strong)] transition-colors cursor-pointer"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span data-testid="nav-bag-count" className="font-mono-tabular">
+                  <span data-testid="nav-bag-count" className="tabular-nums">
                     ({cartCount})
                   </span>
                 </button>
@@ -181,7 +181,7 @@ export function Navbar({
               <span className="hidden sm:inline">Bag</span>
               <span
                 data-testid="nav-bag-count"
-                className="font-mono-tabular text-xs font-medium"
+                className="tabular-nums text-xs font-medium"
               >
                 ({cartCount})
               </span>

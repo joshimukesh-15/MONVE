@@ -29,7 +29,7 @@ export default function WishlistPage({
           </div>
           <Link
             to="/shop"
-            className="text-xs font-mono-tabular text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] underline underline-offset-4"
+            className="text-xs tabular-nums text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] underline underline-offset-4"
           >
             Continue Shopping
           </Link>
@@ -92,7 +92,7 @@ export default function WishlistPage({
                         >
                           {product.name}
                         </Link>
-                        <span className="font-mono-tabular text-sm font-semibold">
+                        <span className="tabular-nums text-sm font-semibold">
                           {formatCurrency(product.price)}
                         </span>
                       </div>
