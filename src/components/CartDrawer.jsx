@@ -220,7 +220,7 @@ export function CartDrawer({
                                 type="button"
                                 onClick={() => onRemoveItem(item.key)}
                                 aria-label={`Remove ${item.name}`}
-                                className="p-1 text-[var(--monve-text-subtle)] hover:text-red-500 cursor-pointer"
+                                className="p-1 text-[var(--monve-text-subtle)] hover:text-[var(--monve-danger)] cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
@@ -238,9 +238,9 @@ export function CartDrawer({
             {items.length > 0 && (
               <div className="px-6 py-5 border-t border-[var(--monve-border)] bg-[var(--monve-surface)] space-y-4">
                 <form onSubmit={handleApplyPromo} className="space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono-tabular uppercase tracking-[0.12em] text-[var(--monve-text-subtle)]">
+                  <div className="flex items-center gap-1.5 text-xs text-[var(--monve-text-subtle)]">
                     <Tag className="w-3 h-3 text-[var(--monve-accent)]" aria-hidden="true" />
-                    <span>Promo Code</span>
+                    <span>Promo code</span>
                   </div>
                   <div className="flex gap-2">
                     <input
@@ -278,7 +278,7 @@ export function CartDrawer({
                     <p
                       data-testid="bag-coupon-feedback"
                       className={`text-[11px] ${
-                        couponError ? 'text-red-500' : 'text-[var(--monve-accent)]'
+                        couponError ? 'text-[var(--monve-danger)]' : 'text-[var(--monve-accent)]'
                       }`}
                     >
                       {couponMessage}

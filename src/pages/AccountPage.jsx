@@ -55,14 +55,14 @@ export default function AccountPage({
         {/* Profile Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[var(--monve-border)]">
           <div className="space-y-2">
-            <p className="text-[11px] font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-accent)]">
-              ACCOUNT &amp; PREFERENCES · DEMO SESSION
+            <p className="text-xs text-[var(--monve-accent)]">
+              Account and preferences (demo session)
             </p>
             <h1 className="font-serif-display text-4xl font-semibold">
               Aarav Mehta
             </h1>
-            <p className="text-xs font-mono-tabular text-[var(--monve-text-muted)]">
-              aarav.mehta@monve.studio · Role: {userRole.toUpperCase()}
+            <p className="text-xs text-[var(--monve-text-muted)]">
+              aarav.mehta@monve.studio — Role: {userRole}
             </p>
           </div>
 
@@ -102,7 +102,7 @@ export default function AccountPage({
           >
             <Package className="w-4 h-4 text-[var(--monve-accent)]" aria-hidden="true" />
             <p className="font-mono-tabular text-3xl font-semibold">{ordersCount}</p>
-            <p className="text-xs text-[var(--monve-text-muted)]">Orders &amp; Tracking →</p>
+            <p className="text-xs text-[var(--monve-text-muted)]">Orders and tracking</p>
           </Link>
 
           <Link
@@ -111,7 +111,7 @@ export default function AccountPage({
           >
             <Heart className="w-4 h-4 text-[var(--monve-accent)]" aria-hidden="true" />
             <p className="font-mono-tabular text-3xl font-semibold">{wishlistCount}</p>
-            <p className="text-xs text-[var(--monve-text-muted)]">Saved in Wishlist →</p>
+            <p className="text-xs text-[var(--monve-text-muted)]">Saved in wishlist</p>
           </Link>
 
           <Link
@@ -120,7 +120,7 @@ export default function AccountPage({
           >
             <ShieldCheck className="w-4 h-4 text-[var(--monve-accent)]" aria-hidden="true" />
             <p className="font-mono-tabular text-3xl font-semibold">Ops</p>
-            <p className="text-xs text-[var(--monve-text-muted)]">Open Admin Console →</p>
+            <p className="text-xs text-[var(--monve-text-muted)]">Open admin console</p>
           </Link>
         </div>
 
@@ -257,7 +257,7 @@ export default function AccountPage({
                         type="button"
                         onClick={() => onDeleteAddress(addr.id)}
                         aria-label={`Delete ${addr.label} address`}
-                        className="p-1 text-[var(--monve-text-subtle)] hover:text-red-500 cursor-pointer"
+                        className="p-1 text-[var(--monve-text-subtle)] hover:text-[var(--monve-danger)] cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>

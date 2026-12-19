@@ -17,10 +17,10 @@ export const ASSETS = {
 };
 
 export const HOUSE_DIVISIONS = [
-  { metric: '01 · Shoes', caption: 'Italian Calfskin & Sculpted Soles' },
-  { metric: '02 · Clothes', caption: 'Tailored Wool & Japanese Nylon' },
-  { metric: '03 · Audio', caption: 'Grade-5 Titanium Planar Acoustics' },
-  { metric: 'Atelier', caption: 'Tokyo · Copenhagen · San Francisco' },
+  { metric: 'Shoes', caption: 'Italian calfskin and stitched soles' },
+  { metric: 'Clothes', caption: 'Tailored wool and Japanese cotton-nylon' },
+  { metric: 'Audio', caption: 'Titanium planar magnetic headphones' },
+  { metric: 'Studios', caption: 'Tokyo, Copenhagen, San Francisco' },
 ];
 
 export const BASE_CATALOG_PRODUCTS = [

@@ -13,10 +13,10 @@ export function ToastHost({ toasts, onDismiss }) {
           <motion.div
             key={toast.id}
             data-testid="toast-item"
-            initial={{ opacity: 0, y: 18, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             className="pointer-events-auto p-3.5 squircle-btn bg-[var(--monve-surface-elevated)] border border-[var(--monve-border-strong)] shadow-2xl flex items-center gap-3 text-xs text-[var(--monve-text)]"
           >
             {toast.tone === 'info' ? (

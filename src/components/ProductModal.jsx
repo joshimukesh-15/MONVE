@@ -105,17 +105,14 @@ export function ProductModal({
             transition={{ type: 'spring', stiffness: 280, damping: 28 }}
             className="relative w-full max-w-5xl bg-[var(--monve-surface-elevated)] text-[var(--monve-text)] squircle-card border border-[var(--monve-border-strong)] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 max-h-[92vh] p-3"
           >
-            <motion.button
+            <button
               type="button"
               onClick={onClose}
               aria-label="Close expanded image view"
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.94 }}
-              transition={{ duration: 0.2 }}
-              className="absolute top-5 right-5 z-20 w-10 h-10 squircle-sm bg-[var(--monve-bg)]/90 border border-[var(--monve-border)] flex items-center justify-center text-[var(--monve-text)] hover:bg-[var(--monve-btn-bg)] hover:text-[var(--monve-btn-text)] transition-colors cursor-pointer"
+              className="absolute top-5 right-5 z-20 w-10 h-10 squircle-sm bg-[var(--monve-bg)]/90 border border-[var(--monve-border)] flex items-center justify-center text-[var(--monve-text)] hover:bg-[var(--monve-btn-bg)] hover:text-[var(--monve-btn-text)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
             >
               <X className="w-4 h-4" aria-hidden="true" />
-            </motion.button>
+            </button>
 
             {/* Expandable & Zoomable Squircle Studio Image View */}
             <div
@@ -218,13 +215,8 @@ export function ProductModal({
             {/* Right Editorial & Storefront Details */}
             <div className="md:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6 overflow-y-auto">
               <div className="space-y-5">
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.45, ease: [0, 0.71, 0.2, 1.01] }}
-                  className="space-y-1.5 pr-10"
-                >
-                  <p className="text-xs font-mono-tabular text-[var(--monve-accent)]">
+                <div className="space-y-1.5 pr-10">
+                  <p className="text-xs text-[var(--monve-accent)]">
                     {product.subtitle}
                   </p>
                   <div className="flex items-baseline justify-between gap-4">
@@ -235,25 +227,16 @@ export function ProductModal({
                       {product.name}
                     </h2>
                     {!showcaseOnly && (
-                      <span className="font-mono-tabular text-xl font-semibold text-[var(--monve-text)]">
+                      <span className="tabular-nums text-xl font-semibold text-[var(--monve-text)]">
                         {formatCurrency(product.price)}
                       </span>
                     )}
                   </div>
-                </motion.div>
+                </div>
 
-                <motion.p
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.45,
-                    delay: 0.06,
-                    ease: [0, 0.71, 0.2, 1.01],
-                  }}
-                  className="text-sm text-[var(--monve-text-muted)] leading-relaxed"
-                >
+                <p className="text-sm text-[var(--monve-text-muted)] leading-relaxed">
                   {product.description}
-                </motion.p>
+                </p>
 
                 {/* Size Selector (Shop Mode Only) */}
                 {!showcaseOnly && product.sizes && (
@@ -291,24 +274,15 @@ export function ProductModal({
                 )}
 
                 <dl className="grid grid-cols-2 gap-x-6 gap-y-3.5 pt-5 border-t border-[var(--monve-border)]">
-                  {product.specs.map((spec, idx) => (
-                    <motion.div
-                      key={spec.label}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.4,
-                        delay: 0.08 + idx * 0.04,
-                        ease: [0, 0.71, 0.2, 1.01],
-                      }}
-                    >
-                      <dt className="text-[11px] text-[var(--monve-text-subtle)]">
+                  {product.specs.map((spec) => (
+                    <div key={spec.label}>
+                      <dt className="text-xs text-[var(--monve-text-subtle)]">
                         {spec.label}
                       </dt>
-                      <dd className="text-xs font-mono-tabular font-medium text-[var(--monve-text)]">
+                      <dd className="text-xs font-medium text-[var(--monve-text)]">
                         {spec.value}
                       </dd>
-                    </motion.div>
+                    </div>
                   ))}
                 </dl>
               </div>
@@ -318,16 +292,13 @@ export function ProductModal({
                   <span className="text-xs font-mono-tabular text-[var(--monve-text-muted)]">
                     Atelier Archive Preview
                   </span>
-                  <motion.button
+                  <button
                     type="button"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
                     onClick={() => onEnterShop?.(product.category)}
-                    className="inline-flex items-center gap-2 py-3 px-5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer"
+                    className="inline-flex items-center py-3 px-5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
                   >
-                    <span>View in Main Shop</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </motion.button>
+                    View in main shop
+                  </button>
                 </div>
               ) : (
                 <div className="pt-4 border-t border-[var(--monve-border)] flex items-center gap-3">

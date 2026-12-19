@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  ArrowRight,
   Heart,
   Menu,
   Moon,
@@ -166,10 +165,9 @@ export function Navbar({
               )}
               <Link
                 to="/shop"
-                className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-[13px] font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
+                className="hidden sm:inline-flex items-center px-5 py-2.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-[13px] font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
               >
-                <span>Open Shop</span>
-                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                Open shop
               </Link>
             </>
           ) : (

@@ -8,11 +8,13 @@ import {
   useParams,
 } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
+import { AnnouncementBar } from './components/AnnouncementBar.jsx';
 import { CartDrawer } from './components/CartDrawer.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { Footer } from './components/Footer.jsx';
 import { LandingPage } from './components/LandingPage.jsx';
 import { Navbar } from './components/Navbar.jsx';
+import { NewsletterBlock } from './components/NewsletterBlock.jsx';
 import { ProductModal } from './components/ProductModal.jsx';
 import { ShopPage } from './components/ShopPage.jsx';
 import { ToastHost } from './components/ToastHost.jsx';
@@ -96,8 +98,8 @@ function ScrollToTop() {
 function RouteFallback() {
   return (
     <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-24 text-center">
-      <p className="text-xs font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-text-subtle)]">
-        Loading MONVE View...
+      <p className="text-xs text-[var(--monve-text-subtle)]">
+        Loading view...
       </p>
     </div>
   );
@@ -406,6 +408,8 @@ function MonveAppShell() {
       <div className="min-h-screen flex flex-col bg-[var(--monve-bg)] text-[var(--monve-text)] transition-colors duration-200">
         <ScrollToTop />
 
+        <AnnouncementBar />
+
         <Navbar
           theme={theme}
           onToggleTheme={toggleTheme}
@@ -555,7 +559,19 @@ function MonveAppShell() {
           </Suspense>
         </main>
 
-        <Footer />
+        <NewsletterBlock />
+
+        <Footer
+          onNavigate={(page, category = 'all') => {
+            if (page === 'landing') {
+              navigate('/');
+            } else if (page === 'shop') {
+              handleEnterShop(category);
+            } else {
+              navigate(`/${page}`);
+            }
+          }}
+        />
 
         <ProductModal
           product={modalEntry?.product || null}

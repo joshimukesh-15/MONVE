@@ -20,8 +20,8 @@ export default function WishlistPage({
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-12 lg:py-16 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--monve-border)]">
           <div className="space-y-2">
-            <p className="text-[11px] font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-accent)]">
-              SAVED ARCHIVE
+            <p className="text-xs text-[var(--monve-accent)]">
+              Saved items
             </p>
             <h1 className="font-serif-display text-4xl font-semibold">
               Wishlist ({savedProducts.length})
@@ -82,7 +82,7 @@ export default function WishlistPage({
 
                   <div className="px-3 pb-3 flex-1 flex flex-col justify-between gap-4">
                     <div className="space-y-1">
-                      <p className="text-[10px] font-mono-tabular uppercase tracking-[0.14em] text-[var(--monve-accent)]">
+                      <p className="text-xs text-[var(--monve-accent)]">
                         {product.tag}
                       </p>
                       <div className="flex items-baseline justify-between gap-3">
@@ -116,7 +116,7 @@ export default function WishlistPage({
                         type="button"
                         onClick={() => onToggleWishlist(product.id)}
                         aria-label={`Remove ${product.name} from wishlist`}
-                        className="w-10 h-10 squircle-btn border border-[var(--monve-border)] flex items-center justify-center text-[var(--monve-text-subtle)] hover:text-red-500 cursor-pointer"
+                        className="w-10 h-10 squircle-btn border border-[var(--monve-border)] flex items-center justify-center text-[var(--monve-text-subtle)] hover:text-[var(--monve-danger)] cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>

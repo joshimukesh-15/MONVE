@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   Check,
   Eye,
   Plus,
@@ -21,9 +20,9 @@ import { ResilientImage } from './ResilientImage.jsx';
 const RAIL_CARD_HEIGHT = 272;
 
 const CATEGORY_DISPLAY_LABELS = {
-  clothes: 'CLOTHES',
-  audio: 'HEADPHONES',
-  shoes: 'SHOES',
+  clothes: 'Clothes',
+  audio: 'Headphones',
+  shoes: 'Shoes',
 };
 
 function getPoeticCaption(product) {
@@ -290,10 +289,10 @@ export function DepthRunwayStage({
         className="w-full lg:w-[292px] xl:w-[320px] shrink-0 border-b lg:border-b-0 lg:border-r border-[var(--monve-border)] bg-[var(--monve-surface)] flex flex-col order-2 lg:order-1"
       >
         <div className="px-5 py-3.5 border-b border-[var(--monve-border)] flex items-center justify-between">
-          <span className="text-[10px] font-mono-tabular uppercase tracking-[0.18em] text-[var(--monve-text-muted)]">
-            Synchronized Rail
+          <span className="text-xs text-[var(--monve-text-muted)]">
+            Synchronized rail
           </span>
-          <span className="text-[10px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-accent)]">
+          <span className="text-xs tabular-nums text-[var(--monve-accent)]">
             {String(activeIndex + 1).padStart(2, '0')} /{' '}
             {String(productCount).padStart(2, '0')}
           </span>
@@ -327,8 +326,7 @@ export function DepthRunwayStage({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-accent)]">
-                      {String(itemIndexInCategory + 1).padStart(2, '0')} ·{' '}
+                    <span className="text-xs text-[var(--monve-accent)]">
                       {CATEGORY_DISPLAY_LABELS[item.category] || item.category}
                     </span>
 
@@ -340,7 +338,7 @@ export function DepthRunwayStage({
                           onSelectProduct?.(item);
                         }}
                         aria-label={`Inspect sizing for ${item.name}`}
-                        className="text-[10px] font-mono-tabular uppercase tracking-[0.12em] text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] inline-flex items-center gap-1 cursor-pointer"
+                        className="text-xs text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Eye className="w-3 h-3" aria-hidden="true" />
                         <span>Inspect</span>
@@ -366,7 +364,7 @@ export function DepthRunwayStage({
 
                   <div className="flex items-end justify-between gap-3 pt-1">
                     <div className="min-w-0">
-                      <div className="text-[11px] font-display font-semibold uppercase tracking-[0.08em] text-[var(--monve-text)] truncate">
+                      <div className="text-xs font-display font-semibold text-[var(--monve-text)] truncate">
                         {item.name}
                       </div>
                       <div className="text-[11px] text-[var(--monve-text-muted)] truncate mt-0.5">
@@ -394,7 +392,7 @@ export function DepthRunwayStage({
                         )}
                       </button>
                     ) : (
-                      <span className="text-[10px] font-mono-tabular uppercase tracking-[0.14em] text-[var(--monve-text-subtle)] group-hover:text-[var(--monve-text)] transition-colors shrink-0">
+                      <span className="text-xs text-[var(--monve-text-subtle)] group-hover:text-[var(--monve-text)] transition-colors shrink-0">
                         Focus
                       </span>
                     )}
@@ -409,7 +407,7 @@ export function DepthRunwayStage({
         {activeProduct && (
           <div className="lg:hidden px-5 py-4 flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-[10px] font-mono-tabular uppercase tracking-[0.15em] text-[var(--monve-accent)]">
+              <p className="text-xs text-[var(--monve-accent)]">
                 {CATEGORY_DISPLAY_LABELS[activeProduct.category] ||
                   activeProduct.category}
               </p>
@@ -483,13 +481,13 @@ export function DepthRunwayStage({
 
           {/* Right-Aligned Season / Study Telemetry */}
           <div className="text-left sm:text-right max-w-[260px] space-y-1.5 self-start sm:self-end pointer-events-none">
-            <p className="text-[10px] font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-accent)]">
+            <p className="text-xs text-[var(--monve-accent)]">
               {divisionMeta.eyebrow}
             </p>
-            <h2 className="font-display text-sm sm:text-base font-light uppercase tracking-[0.2em] text-[var(--monve-text)]">
+            <h2 className="font-display text-sm sm:text-base font-medium text-[var(--monve-text)]">
               {divisionMeta.title}
             </h2>
-            <p className="hidden md:block text-[11px] leading-[1.6] text-[var(--monve-text-muted)]">
+            <p className="hidden md:block text-xs leading-[1.6] text-[var(--monve-text-muted)]">
               {divisionMeta.note}
             </p>
           </div>
@@ -560,12 +558,12 @@ export function DepthRunwayStage({
                 >
                   {/* Card Top Micro Telemetry */}
                   <div className="flex items-center justify-between px-1 pb-2">
-                    <span className="text-[10px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-accent)]">
+                    <span className="text-xs text-[var(--monve-accent)]">
                       {CATEGORY_DISPLAY_LABELS[product.category] ||
                         product.category}
                     </span>
-                    <span className="text-[10px] font-mono-tabular uppercase tracking-[0.14em] text-[var(--monve-text-subtle)]">
-                      0{(slotIndex % productCount) + 1}
+                    <span className="text-xs tabular-nums text-[var(--monve-text-subtle)]">
+                      {String((slotIndex % productCount) + 1).padStart(2, '0')}
                     </span>
                   </div>
 
@@ -622,8 +620,8 @@ export function DepthRunwayStage({
             >
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
-            <span className="hidden md:inline text-[10px] font-mono-tabular uppercase tracking-[0.14em] text-[var(--monve-text-subtle)] pl-1">
-              Drag stage or click receding object
+            <span className="hidden md:inline text-xs text-[var(--monve-text-subtle)] pl-1">
+              Drag stage or click a receding object
             </span>
           </div>
 
@@ -650,9 +648,9 @@ export function DepthRunwayStage({
               {/* Vertical Odometer Digit Reel Counter */}
               <div
                 data-testid="runway-look-counter"
-                className="font-display text-2xl sm:text-3xl font-light uppercase tracking-[0.18em] text-[var(--monve-text)] flex items-baseline"
+                className="font-display text-2xl sm:text-3xl font-light tracking-[0.06em] text-[var(--monve-text)] flex items-baseline"
               >
-                <span>LOOK&nbsp;</span>
+                <span>Look&nbsp;</span>
                 <span className="monve-odometer-window font-mono-tabular">
                   <span
                     className="monve-odometer-reel"
@@ -676,9 +674,9 @@ export function DepthRunwayStage({
                     <button
                       type="button"
                       onClick={() => onSelectProduct?.(activeProduct)}
-                      className="text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-text)] border-b border-[var(--monve-border-strong)] pb-0.5 hover:border-[var(--monve-accent)] hover:text-[var(--monve-accent)] transition-colors cursor-pointer"
+                      className="text-xs text-[var(--monve-text)] border-b border-[var(--monve-border-strong)] pb-0.5 hover:border-[var(--monve-accent)] hover:text-[var(--monve-accent)] transition-colors cursor-pointer"
                     >
-                      Explore Sizing &amp; Specs
+                      Explore sizing and specs
                     </button>
                     <button
                       type="button"
@@ -694,18 +692,17 @@ export function DepthRunwayStage({
                       <button
                         type="button"
                         onClick={() => onSelectProduct(activeProduct)}
-                        className="text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-text-muted)] border-b border-[var(--monve-border)] pb-0.5 hover:border-[var(--monve-accent)] hover:text-[var(--monve-text)] transition-colors cursor-pointer"
+                        className="text-xs text-[var(--monve-text-muted)] border-b border-[var(--monve-border)] pb-0.5 hover:border-[var(--monve-accent)] hover:text-[var(--monve-text)] transition-colors cursor-pointer"
                       >
-                        Inspect Image View
+                        Inspect image view
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => onEnterShop?.(activeCategory)}
-                      className="inline-flex items-center gap-1.5 text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-text)] border-b border-[var(--monve-border-strong)] pb-0.5 hover:border-[var(--monve-accent)] hover:text-[var(--monve-accent)] transition-colors cursor-pointer"
+                      className="inline-flex items-center text-xs text-[var(--monve-text)] border-b border-[var(--monve-border-strong)] pb-0.5 hover:border-[var(--monve-accent)] hover:text-[var(--monve-accent)] transition-colors cursor-pointer"
                     >
-                      <span>Explore in Main Shop</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      Explore in main shop
                     </button>
                   </div>
                 )}

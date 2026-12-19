@@ -82,8 +82,8 @@ export default function CheckoutPage({
   if (cartItems.length === 0) {
     return (
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-24 text-center space-y-4">
-        <p className="text-xs font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-accent)]">
-          CHECKOUT
+        <p className="text-xs text-[var(--monve-accent)]">
+          Checkout
         </p>
         <h1 className="font-serif-display text-4xl font-semibold">
           Your bag is empty.
@@ -153,8 +153,8 @@ export default function CheckoutPage({
         {/* Header + 3-Step Indicator */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[var(--monve-border)]">
           <div className="space-y-1.5">
-            <p className="text-[11px] font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-accent)]">
-              EXPRESS CHECKOUT
+            <p className="text-xs text-[var(--monve-accent)]">
+              Express checkout
             </p>
             <h1 className="font-serif-display text-4xl font-semibold">
               Secure Order Flow
@@ -281,7 +281,7 @@ export default function CheckoutPage({
                       />
                     </div>
                     {addressError && (
-                      <p className="text-xs text-red-500">{addressError}</p>
+                      <p className="text-xs text-[var(--monve-danger)]">{addressError}</p>
                     )}
                     <button
                       type="submit"
@@ -333,7 +333,7 @@ export default function CheckoutPage({
                               onDeleteAddress(addr.id);
                             }}
                             aria-label={`Delete ${addr.label} address`}
-                            className="p-2 text-[var(--monve-text-subtle)] hover:text-red-500 cursor-pointer"
+                            className="p-2 text-[var(--monve-text-subtle)] hover:text-[var(--monve-danger)] cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -481,7 +481,7 @@ export default function CheckoutPage({
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold truncate">{item.name}</p>
                     <p className="text-[11px] font-mono-tabular text-[var(--monve-text-subtle)]">
-                      {item.size ? `Size ${item.size} · ` : ''}Qty {item.quantity}
+                      {item.size ? `Size ${item.size}, ` : ''}Qty {item.quantity}
                     </p>
                   </div>
                   <span className="text-xs font-mono-tabular font-semibold">

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowRight,
   CheckCircle2,
   Package,
   Printer,
@@ -43,8 +42,8 @@ export default function OrdersPage({
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-12 lg:py-16 space-y-10">
         <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[var(--monve-border)]">
           <div className="space-y-2">
-            <p className="text-[11px] font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-accent)]">
-              ORDER LIFECYCLE
+            <p className="text-xs text-[var(--monve-accent)]">
+              Order lifecycle
             </p>
             <h1 className="font-serif-display text-4xl font-semibold">
               Orders &amp; Tracking
@@ -113,7 +112,7 @@ export default function OrdersPage({
                         </span>
                       </div>
                       <div className="flex items-center justify-between mt-2 text-xs text-[var(--monve-text-muted)]">
-                        <span>{fmtDate(order.createdAt)} · {order.items.length} items</span>
+                        <span>{fmtDate(order.createdAt)}, {order.items.length} items</span>
                         <span className="font-mono-tabular font-semibold text-[var(--monve-text)]">
                           {formatCurrency(order.total)}
                         </span>
@@ -132,14 +131,14 @@ export default function OrdersPage({
               >
                 <div className="flex flex-wrap items-start justify-between gap-4 pb-6 border-b border-[var(--monve-border)]">
                   <div className="space-y-1">
-                    <p className="text-[11px] font-mono-tabular uppercase tracking-[0.18em] text-[var(--monve-accent)]">
-                      MONVE INVOICE &amp; TRACKING
+                    <p className="text-xs text-[var(--monve-accent)]">
+                      MONVE invoice and tracking
                     </p>
                     <h2 className="font-serif-display text-3xl font-semibold">
                       Order {selectedOrder.id}
                     </h2>
-                    <p className="text-xs font-mono-tabular text-[var(--monve-text-muted)]">
-                      Placed {fmtDate(selectedOrder.createdAt)} · Tracking {selectedOrder.trackingId}
+                    <p className="text-xs text-[var(--monve-text-muted)]">
+                      Placed {fmtDate(selectedOrder.createdAt)}, Tracking {selectedOrder.trackingId}
                     </p>
                   </div>
 
@@ -159,10 +158,9 @@ export default function OrdersPage({
                           type="button"
                           data-testid="advance-order-status-btn"
                           onClick={() => onAdvanceOrderStatus(selectedOrder.id)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold cursor-pointer"
+                          className="inline-flex items-center px-3.5 py-2 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold cursor-pointer"
                         >
-                          <span>Advance Status</span>
-                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          Advance status
                         </button>
                       )}
                   </div>
@@ -233,8 +231,8 @@ export default function OrdersPage({
                         >
                           {item.name}
                         </Link>
-                        <p className="text-xs font-mono-tabular text-[var(--monve-text-subtle)]">
-                          {item.size ? `Size ${item.size} · ` : ''}Qty {item.quantity}
+                        <p className="text-xs text-[var(--monve-text-subtle)]">
+                          {item.size ? `Size ${item.size}, ` : ''}Qty {item.quantity}
                         </p>
                       </div>
                       <span className="font-mono-tabular text-sm font-semibold">
@@ -247,8 +245,8 @@ export default function OrdersPage({
                 {/* Address & Billing Summary */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
                   <div className="space-y-1">
-                    <p className="text-[10px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-text-subtle)]">
-                      Shipping Address
+                    <p className="text-xs text-[var(--monve-text-subtle)]">
+                      Shipping address
                     </p>
                     <p className="font-semibold text-[var(--monve-text)]">
                       {selectedOrder.address?.fullName}
@@ -324,7 +322,7 @@ export default function OrdersPage({
                           );
                           setActionReason('');
                         }}
-                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 squircle-btn border border-red-500/40 text-red-500 text-xs font-semibold hover:bg-red-500/10 cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 squircle-btn border border-[var(--monve-danger)] text-[var(--monve-danger)] text-xs font-semibold hover:opacity-80 cursor-pointer"
                       >
                         <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Cancel Order</span>

@@ -19,6 +19,7 @@ import {
   getAvailableStock,
   getStockLabel,
 } from '../utils/commerce.js';
+import { HeadlineMarquee } from './HeadlineMarquee.jsx';
 import { RecentlyViewedStrip } from './RecentlyViewedStrip.jsx';
 import { ResilientImage } from './ResilientImage.jsx';
 
@@ -220,14 +221,11 @@ export function ShopPage({
   return (
     <div>
       {/* Compact Storefront Header */}
-      <section className="bg-[var(--monve-surface)] text-[var(--monve-text)] py-10 lg:py-14 border-b border-[var(--monve-border)] transition-colors duration-200">
+      <section className="bg-[var(--monve-surface)] text-[var(--monve-text)] py-14 lg:py-20 transition-colors duration-200">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <p className="text-[11px] font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-accent)]">
-              MONVE MAIN SHOP &nbsp;·&nbsp; SHOES &nbsp;·&nbsp; CLOTHES &nbsp;·&nbsp; AUDIO
-            </p>
             <h1
-              className="font-serif-display font-semibold tracking-tight text-[var(--monve-text)] leading-[1.02]"
+              className="font-serif-display font-semibold tracking-tight text-[var(--monve-text)] leading-[1.04]"
               style={{
                 fontSize: 'clamp(2.3rem, 4vw, 3.6rem)',
                 textWrap: 'balance',
@@ -237,19 +235,14 @@ export function ShopPage({
             </h1>
           </div>
 
-          <p className="text-sm text-[var(--monve-text-muted)] max-w-[40ch]">
-            Complimentary insured express courier on orders over $300. Use promo{' '}
-            <span className="font-mono-tabular font-semibold text-[var(--monve-accent)]">
-              MONVE10
-            </span>{' '}
-            or{' '}
-            <span className="font-mono-tabular font-semibold text-[var(--monve-accent)]">
-              WELCOME50
-            </span>{' '}
-            in your bag.
+          <p className="text-sm text-[var(--monve-text-muted)] max-w-[44ch] leading-relaxed">
+            Use promo code <span className="font-semibold text-[var(--monve-text)]">MONVE10</span> or{' '}
+            <span className="font-semibold text-[var(--monve-text)]">WELCOME50</span> in your bag.
           </p>
         </div>
       </section>
+
+      <HeadlineMarquee variant="compact" />
 
       {/* Shopping Floor */}
       <section
@@ -339,8 +332,8 @@ export function ShopPage({
                       >
                         {searchInput.trim() && searchSuggestions.length > 0 && (
                           <div className="space-y-1">
-                            <p className="px-3 pt-1.5 text-[10px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-text-subtle)]">
-                              Matching Products
+                            <p className="px-3 pt-1.5 text-xs text-[var(--monve-text-subtle)]">
+                              Matching products
                             </p>
                             {searchSuggestions.map((item) => (
                               <button
@@ -365,7 +358,7 @@ export function ShopPage({
                                     {item.name}
                                   </p>
                                   <p className="text-[11px] text-[var(--monve-text-muted)] capitalize">
-                                    {item.category} · {item.tag}
+                                    {item.category}, {item.tag}
                                   </p>
                                 </div>
                                 <span className="text-xs font-mono-tabular font-medium text-[var(--monve-text)] shrink-0">
@@ -379,8 +372,8 @@ export function ShopPage({
                         {!searchInput.trim() && recentSearches.length > 0 && (
                           <div className="space-y-1">
                             <div className="px-3 pt-1.5 flex items-center justify-between">
-                              <span className="text-[10px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-text-subtle)]">
-                                Recent Searches
+                              <span className="text-xs text-[var(--monve-text-subtle)]">
+                                Recent searches
                               </span>
                               <button
                                 type="button"
@@ -465,8 +458,8 @@ export function ShopPage({
                     {/* Size Facets */}
                     {activeCategory !== 'audio' && (
                       <div className="md:col-span-5 space-y-2.5">
-                        <p className="text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-text-subtle)]">
-                          Filter by Size
+                        <p className="text-xs text-[var(--monve-text-subtle)]">
+                          Filter by size
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {facetSizeOptions.map((sz) => {
@@ -493,11 +486,11 @@ export function ShopPage({
 
                     {/* Price Ceiling Slider */}
                     <div className={`${activeCategory === 'audio' ? 'md:col-span-7' : 'md:col-span-4'} space-y-2.5`}>
-                      <div className="flex items-center justify-between text-[11px] font-mono-tabular">
-                        <span className="uppercase tracking-[0.16em] text-[var(--monve-text-subtle)]">
-                          Max Price
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[var(--monve-text-subtle)]">
+                          Max price
                         </span>
-                        <span className="font-semibold text-[var(--monve-text)]">
+                        <span className="font-semibold tabular-nums text-[var(--monve-text)]">
                           Up to {formatCurrency(maxPrice)}
                         </span>
                       </div>
@@ -520,7 +513,7 @@ export function ShopPage({
 
                     {/* Availability Toggle */}
                     <div className="md:col-span-3 space-y-3">
-                      <p className="text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-text-subtle)]">
+                      <p className="text-xs text-[var(--monve-text-subtle)]">
                         Availability
                       </p>
                       <label className="inline-flex items-center gap-2.5 text-xs font-medium text-[var(--monve-text)] cursor-pointer select-none">
@@ -601,48 +594,27 @@ export function ShopPage({
 
                   return (
                     <motion.article
-                      layout
+                      layout="position"
                       key={product.id}
                       data-testid={`product-card-${product.id}`}
-                      initial={{ opacity: 0, y: 18, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      whileHover={{
-                        y: -4,
-                        transition: {
-                          type: 'spring',
-                          stiffness: 300,
-                          damping: 25,
-                        },
-                      }}
-                      transition={{
-                        duration: 0.45,
-                        delay: Math.min(index * 0.035, 0.2),
-                        ease: [0, 0.71, 0.2, 1.01],
-                      }}
-                      className="group bg-[var(--monve-surface)] squircle-card border border-[var(--monve-border)] p-3 flex flex-col hover:border-[var(--monve-border-strong)] transition-colors"
+                      initial={false}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="group flex flex-col gap-4"
                     >
                       <div className="relative aspect-[4/3] w-full bg-[var(--monve-media-bg)] squircle-media overflow-hidden">
                         <Link
                           to={`/product/${product.id}`}
                           aria-label={`View details for ${product.name}`}
-                          className="block w-full h-full"
+                          className="block w-full h-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--monve-accent)]"
                         >
-                          <motion.div
-                            whileHover={{ scale: 1.055 }}
-                            transition={{
-                              duration: 0.28,
-                              ease: [0, 0.71, 0.2, 1.01],
-                            }}
-                            className="w-full h-full"
-                          >
-                            <ResilientImage
-                              src={product.image}
-                              alt={product.imageAlt}
-                              loading="lazy"
-                              className="w-full h-full object-cover monve-cutout-blend"
-                            />
-                          </motion.div>
+                          <ResilientImage
+                            src={product.image}
+                            alt={product.imageAlt}
+                            loading="lazy"
+                            className="w-full h-full object-cover monve-cutout-blend"
+                          />
                         </Link>
 
                         {/* Wishlist Button */}
@@ -670,7 +642,7 @@ export function ShopPage({
 
                         {/* Stock Badge for low-stock items */}
                         {stockInfo.tone === 'low' && (
-                          <span className="absolute top-3 left-3 px-2.5 py-1 squircle-sm bg-[#000000]/80 text-[#FFFFFF] text-[10px] font-mono-tabular uppercase tracking-[0.08em]">
+                          <span className="absolute top-3 left-3 px-2.5 py-1 squircle-sm bg-[#000000]/80 text-[#FFFFFF] text-xs">
                             {stockInfo.label}
                           </span>
                         )}
@@ -679,17 +651,17 @@ export function ShopPage({
                         <button
                           type="button"
                           onClick={() => onSelectProduct(product)}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 squircle-sm bg-[#000000]/80 text-[#FFFFFF] text-[10px] font-mono-tabular uppercase tracking-[0.12em] cursor-pointer"
+                          className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 squircle-sm bg-[#000000]/80 text-[#FFFFFF] text-xs cursor-pointer focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[var(--monve-accent)]"
                         >
                           <Maximize2 className="w-3 h-3" aria-hidden="true" />
-                          <span>Image View</span>
+                          <span>Image view</span>
                         </button>
                       </div>
 
-                      <div className="px-3 pt-5 pb-3 flex-1 flex flex-col justify-between gap-5">
-                        <div className="space-y-3">
+                      <div className="flex-1 flex flex-col justify-between gap-5">
+                        <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2 text-xs text-[var(--monve-text-subtle)]">
-                            <span className="inline-flex items-center gap-1 font-mono-tabular text-[var(--monve-text)]">
+                            <span className="inline-flex items-center gap-1 tabular-nums text-[var(--monve-text)]">
                               <Star className="w-3 h-3 fill-[var(--monve-accent)] text-[var(--monve-accent)]" aria-hidden="true" />
                               {product.rating?.toFixed(1)}
                               <span className="text-[var(--monve-text-subtle)]">
@@ -697,7 +669,7 @@ export function ShopPage({
                               </span>
                             </span>
                             {product.tag && (
-                              <span className="font-mono-tabular font-medium text-[var(--monve-accent)] shrink-0">
+                              <span className="text-[var(--monve-accent)] shrink-0">
                                 {product.tag}
                               </span>
                             )}
@@ -722,8 +694,8 @@ export function ShopPage({
                           </p>
 
                           {product.sizes && (
-                            <p className="text-[11px] font-mono-tabular text-[var(--monve-text-subtle)]">
-                              Sizes: {product.sizes.join(' · ')}
+                            <p className="text-xs text-[var(--monve-text-subtle)]">
+                              Sizes: {product.sizes.join(', ')}
                             </p>
                           )}
                         </div>

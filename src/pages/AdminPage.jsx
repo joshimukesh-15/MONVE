@@ -60,8 +60,8 @@ export default function AdminPage({
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[var(--monve-border)]">
           <div className="space-y-2">
-            <p className="text-[11px] font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-accent)]">
-              OPERATIONS CONSOLE · DEMO RBAC ({userRole.toUpperCase()})
+            <p className="text-xs text-[var(--monve-accent)]">
+              Operations console — demo role: {userRole}
             </p>
             <h1 className="font-serif-display text-4xl font-semibold">
               Admin Ops Dashboard
@@ -114,7 +114,7 @@ export default function AdminPage({
             {
               label: 'Stock Alerts',
               value: String(metrics.lowStockCount + metrics.outOfStockCount),
-              note: `${metrics.outOfStockCount} out · ${metrics.lowStockCount} low (≤2)`,
+              note: `${metrics.outOfStockCount} out, ${metrics.lowStockCount} low (≤2)`,
               icon: AlertTriangle,
             },
           ].map((kpi) => {
@@ -157,8 +157,8 @@ export default function AdminPage({
               const widthPct = Math.round((row.value / maxCategoryRevenue) * 100);
               return (
                 <div key={row.id} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-mono-tabular">
-                    <span className="uppercase tracking-[0.12em] text-[var(--monve-text-muted)]">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[var(--monve-text-muted)]">
                       {row.label}
                     </span>
                     <span className="font-semibold text-[var(--monve-text)]">
@@ -239,7 +239,7 @@ export default function AdminPage({
             <div className="squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-[var(--monve-border)] text-[10px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-text-subtle)]">
+                  <tr className="border-b border-[var(--monve-border)] text-xs text-[var(--monve-text-subtle)]">
                     <th className="px-5 py-3.5">Product</th>
                     <th className="px-4 py-3.5">Division</th>
                     <th className="px-4 py-3.5">Price</th>
@@ -276,7 +276,7 @@ export default function AdminPage({
                                   key={size}
                                   className={`inline-flex items-center gap-1.5 px-2 py-1 squircle-sm border bg-[var(--monve-bg)] ${
                                     qty <= 0
-                                      ? 'border-red-500/45'
+                                      ? 'border-[var(--monve-danger)]'
                                       : qty <= 2
                                       ? 'border-[var(--monve-accent)]'
                                       : 'border-[var(--monve-border)]'
@@ -354,7 +354,7 @@ export default function AdminPage({
             <div className="squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-[var(--monve-border)] text-[10px] font-mono-tabular uppercase tracking-[0.16em] text-[var(--monve-text-subtle)]">
+                  <tr className="border-b border-[var(--monve-border)] text-xs text-[var(--monve-text-subtle)]">
                     <th className="px-5 py-3.5">Order ID</th>
                     <th className="px-4 py-3.5">Customer</th>
                     <th className="px-4 py-3.5">Items</th>

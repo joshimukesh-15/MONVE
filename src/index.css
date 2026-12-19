@@ -22,6 +22,7 @@
   --monve-accent: #95a47b;
   --monve-accent-contrast: #000000;
   --monve-accent-detail: #a7b58f;
+  --monve-danger: #e07b72;
   --monve-btn-bg: #95a47b;
   --monve-btn-text: #000000;
   --monve-btn-hover: #a7b58f;
@@ -49,6 +50,7 @@
   --monve-accent: #3f4a2f;
   --monve-accent-contrast: #f4f3ee;
   --monve-accent-detail: #4a5538;
+  --monve-danger: #9e2a2b;
   --monve-btn-bg: #3f4a2f;
   --monve-btn-text: #f4f3ee;
   --monve-btn-hover: #4a5538;
@@ -169,6 +171,74 @@ body {
   .monve-char-reveal {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Headline Marquee — seamless two-track infinite horizontal loop */
+.monve-marquee-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+}
+
+.monve-marquee-tracks {
+  display: flex;
+  width: max-content;
+}
+
+.monve-marquee-track {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  animation: monveMarqueeScroll 64s linear infinite;
+}
+
+.monve-marquee-section:hover .monve-marquee-track,
+.monve-marquee-section:focus-within .monve-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes monveMarqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monve-marquee-viewport {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .monve-marquee-tracks {
+    width: auto;
+    display: block;
+  }
+
+  .monve-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.75rem;
+  }
+
+  .monve-marquee-track-duplicate {
+    display: none;
   }
 }
 

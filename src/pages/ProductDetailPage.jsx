@@ -79,8 +79,8 @@ export default function ProductDetailPage({
   if (!product) {
     return (
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-24 text-center space-y-5">
-        <p className="text-xs font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-accent)]">
-          404 · PRODUCT NOT FOUND
+        <p className="text-xs text-[var(--monve-accent)]">
+          Product not found (404)
         </p>
         <h1 className="font-serif-display text-4xl font-semibold text-[var(--monve-text)]">
           This piece is no longer in the archive.
@@ -252,7 +252,7 @@ export default function ProductDetailPage({
           <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-[96px]">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[11px] font-mono-tabular uppercase tracking-[0.18em] text-[var(--monve-accent)]">
+                <span className="text-xs text-[var(--monve-accent)]">
                   {product.colorLabel}
                 </span>
                 <a
@@ -282,7 +282,7 @@ export default function ProductDetailPage({
                   data-testid="pdp-stock-badge"
                   className={`text-xs font-mono-tabular font-semibold ${
                     stockBadge.tone === 'out'
-                      ? 'text-red-500'
+                      ? 'text-[var(--monve-danger)]'
                       : stockBadge.tone === 'low'
                       ? 'text-[var(--monve-accent)]'
                       : 'text-[var(--monve-text-muted)]'
@@ -417,13 +417,13 @@ export default function ProductDetailPage({
                   className={`text-xs leading-relaxed ${
                     deliveryInfo.valid
                       ? 'text-[var(--monve-text-muted)]'
-                      : 'text-red-500'
+                      : 'text-[var(--monve-danger)]'
                   }`}
                 >
                   {deliveryInfo.valid ? (
                     <div className="space-y-0.5">
                       <p className="text-[var(--monve-text)] font-medium">
-                        {deliveryInfo.zone} · Est. {deliveryInfo.etaLabel}
+                        {deliveryInfo.zone}, est. {deliveryInfo.etaLabel}
                       </p>
                       <p>
                         {deliveryInfo.codEligible
@@ -458,8 +458,8 @@ export default function ProductDetailPage({
         {completeLookProducts.length > 0 && (
           <section className="pt-10 border-t border-[var(--monve-border)] space-y-6">
             <div className="space-y-1">
-              <p className="text-[10px] font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-accent)]">
-                CROSS-CATEGORY PAIRING
+              <p className="text-xs text-[var(--monve-accent)]">
+                Pair with
               </p>
               <h2 className="font-serif-display text-3xl font-semibold text-[var(--monve-text)]">
                 Complete the Look
@@ -481,7 +481,7 @@ export default function ProductDetailPage({
                     />
                   </div>
                   <div className="min-w-0 space-y-1">
-                    <p className="text-[10px] font-mono-tabular uppercase tracking-[0.14em] text-[var(--monve-accent)]">
+                    <p className="text-xs text-[var(--monve-accent)]">
                       {item.tag}
                     </p>
                     <p className="text-sm font-display font-semibold text-[var(--monve-text)] truncate">
@@ -504,8 +504,8 @@ export default function ProductDetailPage({
         >
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1">
-              <p className="text-[10px] font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-accent)]">
-                VERIFIED PURCHASES
+              <p className="text-xs text-[var(--monve-accent)]">
+                Verified purchases
               </p>
               <h2 className="font-serif-display text-3xl font-semibold text-[var(--monve-text)]">
                 Ratings &amp; Reviews
