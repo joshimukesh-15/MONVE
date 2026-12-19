@@ -1,4 +1,13 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { CartDrawer } from './components/CartDrawer.jsx';
 import { Footer } from './components/Footer.jsx';
@@ -6,88 +15,246 @@ import { LandingPage } from './components/LandingPage.jsx';
 import { Navbar } from './components/Navbar.jsx';
 import { ProductModal } from './components/ProductModal.jsx';
 import { ShopPage } from './components/ShopPage.jsx';
+import { CATALOG_PRODUCTS } from './data/catalog.js';
 import {
   addToCart,
-  calculateCartTotals,
   removeFromCart,
   updateCartQuantity,
 } from './utils/cart.js';
+import {
+  advanceOrderStatus,
+  calculateDiscountedTotals,
+  cancelOrderRecord,
+  pushRecentlyViewed,
+  requestReturnRecord,
+  SEED_ADDRESSES,
+  SEED_ORDERS,
+  toggleWishlistItem,
+} from './utils/commerce.js';
 
-const CART_STORAGE_KEY = 'monve_multi_bag_v1';
-const THEME_STORAGE_KEY = 'monve_theme_v1';
+const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage.jsx'));
+const WishlistPage = lazy(() => import('./pages/WishlistPage.jsx'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage.jsx'));
+const OrdersPage = lazy(() => import('./pages/OrdersPage.jsx'));
 
-function loadInitialCart() {
+const STORAGE_KEYS = {
+  cart: 'monve_multi_bag_v1',
+  theme: 'monve_theme_v1',
+  wishlist: 'monve_wishlist_v1',
+  recent: 'monve_recently_viewed_v1',
+  coupon: 'monve_coupon_v1',
+  addresses: 'monve_addresses_v1',
+  orders: 'monve_orders_v1',
+  reviews: 'monve_reviews_v1',
+};
+
+function loadJson(key, fallback) {
   try {
-    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-    if (!raw) {
-      return [];
-    }
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw);
   } catch {
-    return [];
+    return fallback;
+  }
+}
+
+function saveJson(key, value) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota errors
   }
 }
 
 function loadInitialTheme() {
   try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark') {
-      return saved;
-    }
+    const saved = window.localStorage.getItem(STORAGE_KEYS.theme);
+    if (saved === 'light' || saved === 'dark') return saved;
   } catch {
-    // Ignore restricted storage access
+    // Ignore storage errors
   }
   return 'dark';
 }
 
-export default function App() {
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname]);
+  return null;
+}
+
+function RouteFallback() {
+  return (
+    <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-24 text-center">
+      <p className="text-xs font-mono-tabular uppercase tracking-[0.2em] text-[var(--monve-text-subtle)]">
+        Loading MONVE View...
+      </p>
+    </div>
+  );
+}
+
+function ShopRouteWrapper({
+  wishlistIds,
+  recentlyViewedProducts,
+  onToggleWishlist,
+  onSelectProduct,
+  onQuickAdd,
+}) {
+  const { category } = useParams();
+  const validCategories = ['shoes', 'clothes', 'audio'];
+  const activeCategory = validCategories.includes(category) ? category : 'all';
+
+  return (
+    <ShopPage
+      activeCategory={activeCategory}
+      wishlistIds={wishlistIds}
+      recentlyViewedProducts={recentlyViewedProducts}
+      onToggleWishlist={onToggleWishlist}
+      onSelectProduct={onSelectProduct}
+      onQuickAdd={onQuickAdd}
+    />
+  );
+}
+
+function MonveAppShell() {
+  const navigate = useNavigate();
+
   const [theme, setTheme] = useState(loadInitialTheme);
-  const [activePage, setActivePage] = useState('landing');
-  const [activeCategory, setActiveCategory] = useState('all');
-  const [cartItems, setCartItems] = useState(loadInitialCart);
+  const [cartItems, setCartItems] = useState(() => loadJson(STORAGE_KEYS.cart, []));
+  const [wishlistIds, setWishlistIds] = useState(() =>
+    loadJson(STORAGE_KEYS.wishlist, [])
+  );
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState(() =>
+    loadJson(STORAGE_KEYS.recent, [])
+  );
+  const [appliedCouponCode, setAppliedCouponCode] = useState(() =>
+    loadJson(STORAGE_KEYS.coupon, '')
+  );
+  const [addresses, setAddresses] = useState(() =>
+    loadJson(STORAGE_KEYS.addresses, SEED_ADDRESSES)
+  );
+  const [orders, setOrders] = useState(() =>
+    loadJson(STORAGE_KEYS.orders, SEED_ORDERS)
+  );
+  const [customReviewsByProduct, setCustomReviewsByProduct] = useState(() =>
+    loadJson(STORAGE_KEYS.reviews, {})
+  );
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [modalEntry, setModalEntry] = useState(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      window.localStorage.setItem(STORAGE_KEYS.theme, theme);
     } catch {
-      // Ignore storage quota errors
+      // Ignore storage errors
     }
   }, [theme]);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
-    } catch {
-      // Ignore storage quota errors in restricted environments.
-    }
-  }, [cartItems]);
+  useEffect(() => saveJson(STORAGE_KEYS.cart, cartItems), [cartItems]);
+  useEffect(() => saveJson(STORAGE_KEYS.wishlist, wishlistIds), [wishlistIds]);
+  useEffect(() => saveJson(STORAGE_KEYS.recent, recentlyViewedIds), [recentlyViewedIds]);
+  useEffect(() => saveJson(STORAGE_KEYS.coupon, appliedCouponCode), [appliedCouponCode]);
+  useEffect(() => saveJson(STORAGE_KEYS.addresses, addresses), [addresses]);
+  useEffect(() => saveJson(STORAGE_KEYS.orders, orders), [orders]);
+  useEffect(() => saveJson(STORAGE_KEYS.reviews, customReviewsByProduct), [customReviewsByProduct]);
 
-  const totals = calculateCartTotals(cartItems);
+  const totals = calculateDiscountedTotals(cartItems, appliedCouponCode);
 
-  const navigateTo = (page, category = 'all') => {
-    setActivePage(page);
-    if (page === 'shop') {
-      setActiveCategory(category);
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const recentlyViewedProducts = useMemo(
+    () =>
+      recentlyViewedIds
+        .map((id) => CATALOG_PRODUCTS.find((p) => p.id === id))
+        .filter(Boolean),
+    [recentlyViewedIds]
+  );
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const handleAddToCart = (product, quantity = 1, size = '') => {
-    setCartItems((prev) => addToCart(prev, product, quantity, size));
-  };
+  const handleEnterShop = useCallback(
+    (category = 'all') => {
+      navigate(category === 'all' ? '/shop' : `/shop/${category}`);
+    },
+    [navigate]
+  );
 
-  const handleModalAdd = (product, quantity = 1, size = '') => {
+  const handleAddToCart = useCallback((product, quantity = 1, size = '') => {
+    setCartItems((prev) => addToCart(prev, product, quantity, size));
+  }, []);
+
+  const handleModalAdd = useCallback((product, quantity = 1, size = '') => {
     setCartItems((prev) => addToCart(prev, product, quantity, size));
     setIsCartOpen(true);
-  };
+  }, []);
+
+  const handleToggleWishlist = useCallback((productId) => {
+    setWishlistIds((prev) => toggleWishlistItem(prev, productId));
+  }, []);
+
+  const handleRecordView = useCallback((productId) => {
+    setRecentlyViewedIds((prev) => pushRecentlyViewed(prev, productId, 6));
+  }, []);
+
+  const handleMoveWishlistToBag = useCallback((product, size) => {
+    setCartItems((prev) => addToCart(prev, product, 1, size));
+    setWishlistIds((prev) => prev.filter((id) => id !== product.id));
+    setIsCartOpen(true);
+  }, []);
+
+  const handleSaveForLater = useCallback((item) => {
+    setCartItems((prev) => removeFromCart(prev, item.key));
+    setWishlistIds((prev) =>
+      prev.includes(item.productId) ? prev : [item.productId, ...prev]
+    );
+  }, []);
+
+  const handleAddReview = useCallback((productId, review) => {
+    setCustomReviewsByProduct((prev) => ({
+      ...prev,
+      [productId]: [review, ...(prev[productId] || [])],
+    }));
+  }, []);
+
+  const handleSaveAddress = useCallback((newAddr) => {
+    setAddresses((prev) => [newAddr, ...prev]);
+  }, []);
+
+  const handleDeleteAddress = useCallback((addrId) => {
+    setAddresses((prev) => prev.filter((a) => a.id !== addrId));
+  }, []);
+
+  const handlePlaceOrder = useCallback((order) => {
+    setOrders((prev) => [order, ...prev]);
+    setCartItems([]);
+    setAppliedCouponCode('');
+  }, []);
+
+  const handleAdvanceOrderStatus = useCallback((orderId) => {
+    setOrders((prev) =>
+      prev.map((order) =>
+        order.id === orderId ? advanceOrderStatus(order) : order
+      )
+    );
+  }, []);
+
+  const handleCancelOrder = useCallback((orderId, reason) => {
+    setOrders((prev) =>
+      prev.map((order) =>
+        order.id === orderId ? cancelOrderRecord(order, reason) : order
+      )
+    );
+  }, []);
+
+  const handleRequestReturn = useCallback((orderId, reason) => {
+    setOrders((prev) =>
+      prev.map((order) =>
+        order.id === orderId ? requestReturnRecord(order, reason) : order
+      )
+    );
+  }, []);
 
   return (
     <MotionConfig
@@ -95,37 +262,125 @@ export default function App() {
       transition={{ duration: 0.55, ease: [0, 0.71, 0.2, 1.01] }}
     >
       <div className="min-h-screen flex flex-col bg-[var(--monve-bg)] text-[var(--monve-text)] transition-colors duration-200">
+        <ScrollToTop />
+
         <Navbar
           theme={theme}
           onToggleTheme={toggleTheme}
-          activePage={activePage}
-          activeCategory={activeCategory}
           cartCount={totals.itemCount}
-          onNavigate={navigateTo}
+          wishlistCount={wishlistIds.length}
           onOpenCart={() => setIsCartOpen(true)}
         />
 
         <main className="flex-1">
-          {activePage === 'landing' ? (
-            <LandingPage
-              onEnterShop={(category = 'all') => navigateTo('shop', category)}
-              onInspectProduct={(product) =>
-                setModalEntry({ product, showcaseOnly: true })
-              }
-            />
-          ) : (
-            <ShopPage
-              activeCategory={activeCategory}
-              onSelectCategory={setActiveCategory}
-              onSelectProduct={(product) =>
-                setModalEntry({ product, showcaseOnly: false })
-              }
-              onQuickAdd={handleAddToCart}
-            />
-          )}
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <LandingPage
+                    onEnterShop={handleEnterShop}
+                    onInspectProduct={(product) =>
+                      setModalEntry({ product, showcaseOnly: true })
+                    }
+                  />
+                }
+              />
+              <Route
+                path="/shop"
+                element={
+                  <ShopRouteWrapper
+                    wishlistIds={wishlistIds}
+                    recentlyViewedProducts={recentlyViewedProducts}
+                    onToggleWishlist={handleToggleWishlist}
+                    onSelectProduct={(product) =>
+                      setModalEntry({ product, showcaseOnly: false })
+                    }
+                    onQuickAdd={handleAddToCart}
+                  />
+                }
+              />
+              <Route
+                path="/shop/:category"
+                element={
+                  <ShopRouteWrapper
+                    wishlistIds={wishlistIds}
+                    recentlyViewedProducts={recentlyViewedProducts}
+                    onToggleWishlist={handleToggleWishlist}
+                    onSelectProduct={(product) =>
+                      setModalEntry({ product, showcaseOnly: false })
+                    }
+                    onQuickAdd={handleAddToCart}
+                  />
+                }
+              />
+              <Route
+                path="/product/:productId"
+                element={
+                  <ProductDetailPage
+                    wishlistIds={wishlistIds}
+                    recentlyViewedProducts={recentlyViewedProducts}
+                    customReviewsByProduct={customReviewsByProduct}
+                    onToggleWishlist={handleToggleWishlist}
+                    onAddToCart={handleModalAdd}
+                    onRecordView={handleRecordView}
+                    onAddReview={handleAddReview}
+                  />
+                }
+              />
+              <Route
+                path="/wishlist"
+                element={
+                  <WishlistPage
+                    wishlistIds={wishlistIds}
+                    onToggleWishlist={handleToggleWishlist}
+                    onMoveToBag={handleMoveWishlistToBag}
+                  />
+                }
+              />
+              <Route
+                path="/checkout"
+                element={
+                  <CheckoutPage
+                    cartItems={cartItems}
+                    addresses={addresses}
+                    appliedCouponCode={appliedCouponCode}
+                    onApplyCoupon={setAppliedCouponCode}
+                    onClearCoupon={() => setAppliedCouponCode('')}
+                    onSaveAddress={handleSaveAddress}
+                    onDeleteAddress={handleDeleteAddress}
+                    onPlaceOrder={handlePlaceOrder}
+                  />
+                }
+              />
+              <Route
+                path="/orders"
+                element={
+                  <OrdersPage
+                    orders={orders}
+                    onAdvanceOrderStatus={handleAdvanceOrderStatus}
+                    onCancelOrder={handleCancelOrder}
+                    onRequestReturn={handleRequestReturn}
+                  />
+                }
+              />
+              <Route
+                path="/orders/:orderId"
+                element={
+                  <OrdersPage
+                    orders={orders}
+                    onAdvanceOrderStatus={handleAdvanceOrderStatus}
+                    onCancelOrder={handleCancelOrder}
+                    onRequestReturn={handleRequestReturn}
+                  />
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
         </main>
 
-        <Footer onNavigate={navigateTo} />
+        <Footer />
 
         <ProductModal
           product={modalEntry?.product || null}
@@ -137,7 +392,7 @@ export default function App() {
           }
           onEnterShop={(category = 'all') => {
             setModalEntry(null);
-            navigateTo('shop', category);
+            handleEnterShop(category);
           }}
           onClose={() => setModalEntry(null)}
           onAddToCart={handleModalAdd}
@@ -146,6 +401,9 @@ export default function App() {
         <CartDrawer
           isOpen={isCartOpen}
           items={cartItems}
+          appliedCouponCode={appliedCouponCode}
+          onApplyCoupon={setAppliedCouponCode}
+          onClearCoupon={() => setAppliedCouponCode('')}
           onClose={() => setIsCartOpen(false)}
           onUpdateQuantity={(key, delta) =>
             setCartItems((prev) => updateCartQuantity(prev, key, delta))
@@ -153,10 +411,17 @@ export default function App() {
           onRemoveItem={(key) =>
             setCartItems((prev) => removeFromCart(prev, key))
           }
-          onClearCart={() => setCartItems([])}
-          onBrowseShop={() => navigateTo('shop', 'all')}
+          onSaveForLater={handleSaveForLater}
         />
       </div>
     </MotionConfig>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <MonveAppShell />
+    </BrowserRouter>
   );
 }

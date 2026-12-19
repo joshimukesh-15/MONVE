@@ -1,9 +1,14 @@
-export function Footer({ onNavigate }) {
+import { Link } from 'react-router-dom';
+
+export function Footer() {
   return (
     <footer className="bg-[var(--monve-bg)] text-[var(--monve-text)] border-t border-[var(--monve-border)] transition-colors duration-200">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2.5 font-display text-base font-bold tracking-[0.24em] text-[var(--monve-text)]">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2.5 font-display text-base font-bold tracking-[0.24em] text-[var(--monve-text)]"
+          >
             <span
               aria-hidden="true"
               className="w-5 h-5 squircle-sm border border-[var(--monve-accent)] flex items-center justify-center"
@@ -11,7 +16,7 @@ export function Footer({ onNavigate }) {
               <span className="w-1.5 h-1.5 rounded-full bg-[var(--monve-accent)]" />
             </span>
             <span>MONVE</span>
-          </div>
+          </Link>
           <p className="text-xs text-[var(--monve-text-subtle)]">
             Footwear · Tailored Apparel · Studio Acoustics · Tokyo · Copenhagen · San Francisco
           </p>
@@ -21,34 +26,27 @@ export function Footer({ onNavigate }) {
           aria-label="Footer Navigation"
           className="flex flex-wrap gap-7 text-xs text-[var(--monve-text-subtle)]"
         >
-          <button
-            type="button"
-            onClick={() => onNavigate('landing')}
-            className="hover:text-[var(--monve-text)] transition-colors cursor-pointer"
-          >
+          <Link to="/" className="hover:text-[var(--monve-text)] transition-colors">
             Landing
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('shop', 'shoes')}
-            className="hover:text-[var(--monve-text)] transition-colors cursor-pointer"
-          >
+          </Link>
+          <Link to="/shop" className="hover:text-[var(--monve-text)] transition-colors">
+            Main Shop
+          </Link>
+          <Link to="/shop/shoes" className="hover:text-[var(--monve-text)] transition-colors">
             Shoes
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('shop', 'clothes')}
-            className="hover:text-[var(--monve-text)] transition-colors cursor-pointer"
-          >
+          </Link>
+          <Link to="/shop/clothes" className="hover:text-[var(--monve-text)] transition-colors">
             Clothes
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('shop', 'audio')}
-            className="hover:text-[var(--monve-text)] transition-colors cursor-pointer"
-          >
+          </Link>
+          <Link to="/shop/audio" className="hover:text-[var(--monve-text)] transition-colors">
             Audio
-          </button>
+          </Link>
+          <Link to="/wishlist" className="hover:text-[var(--monve-text)] transition-colors">
+            Wishlist
+          </Link>
+          <Link to="/orders" className="hover:text-[var(--monve-text)] transition-colors">
+            Orders
+          </Link>
         </nav>
 
         <p className="text-xs font-mono-tabular text-[var(--monve-text-subtle)]">

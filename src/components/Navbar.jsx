@@ -1,16 +1,33 @@
 import { useState } from 'react';
-import { ArrowRight, Menu, Moon, ShoppingBag, Sun, X } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  ArrowRight,
+  Heart,
+  Menu,
+  Moon,
+  Package,
+  ShoppingBag,
+  Sun,
+  X,
+} from 'lucide-react';
 
 export function Navbar({
   theme,
   onToggleTheme,
-  activePage,
-  activeCategory,
   cartCount,
-  onNavigate,
+  wishlistCount,
   onOpenCart,
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  const isLanding = pathname === '/';
+  const isShopAll = pathname === '/shop';
+  const isShoes = pathname === '/shop/shoes';
+  const isClothes = pathname === '/shop/clothes';
+  const isAudio = pathname === '/shop/audio';
+  const isWishlist = pathname === '/wishlist';
+  const isOrders = pathname.startsWith('/orders');
 
   const navLinkClass = (isActive) =>
     `transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)] ${
@@ -19,16 +36,18 @@ export function Navbar({
         : 'text-[var(--monve-text-muted)] hover:text-[var(--monve-text)]'
     }`;
 
+  const closeMobile = () => setMobileOpen(false);
+
   return (
     <header
       className="sticky top-0 z-50 backdrop-blur-xl border-b border-[var(--monve-border)] transition-colors duration-200"
       style={{ backgroundColor: 'var(--monve-nav-bg)' }}
     >
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 h-[72px] flex items-center justify-between gap-6">
-        <button
-          type="button"
-          onClick={() => onNavigate('landing')}
-          className="inline-flex items-center gap-3 font-display text-[17px] font-bold tracking-[0.24em] text-[var(--monve-text)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"
+      <div className="max-w-[1440px] mx-auto px-6 md:px-12 h-[72px] flex items-center justify-between gap-4">
+        <Link
+          to="/"
+          onClick={closeMobile}
+          className="inline-flex items-center gap-3 font-display text-[17px] font-bold tracking-[0.24em] text-[var(--monve-text)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"
         >
           <span
             aria-hidden="true"
@@ -37,50 +56,33 @@ export function Navbar({
             <span className="w-2 h-2 rounded-full bg-[var(--monve-accent)]" />
           </span>
           <span>MONVE</span>
-        </button>
+        </Link>
 
         <nav
           aria-label="Primary Navigation"
-          className="hidden md:flex items-center gap-9 text-[13px] font-medium"
+          className="hidden lg:flex items-center gap-7 text-[13px] font-medium"
         >
-          <button
-            type="button"
-            onClick={() => onNavigate('landing')}
-            className={navLinkClass(activePage === 'landing')}
-          >
+          <Link to="/" className={navLinkClass(isLanding)}>
             Landing
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('shop', 'all')}
-            className={navLinkClass(activePage === 'shop' && activeCategory === 'all')}
-          >
+          </Link>
+          <Link to="/shop" className={navLinkClass(isShopAll)}>
             Main Shop
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('shop', 'shoes')}
-            className={navLinkClass(activePage === 'shop' && activeCategory === 'shoes')}
-          >
+          </Link>
+          <Link to="/shop/shoes" className={navLinkClass(isShoes)}>
             Shoes
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('shop', 'clothes')}
-            className={navLinkClass(activePage === 'shop' && activeCategory === 'clothes')}
-          >
+          </Link>
+          <Link to="/shop/clothes" className={navLinkClass(isClothes)}>
             Clothes
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('shop', 'audio')}
-            className={navLinkClass(activePage === 'shop' && activeCategory === 'audio')}
-          >
+          </Link>
+          <Link to="/shop/audio" className={navLinkClass(isAudio)}>
             Audio
-          </button>
+          </Link>
+          <Link to="/orders" className={navLinkClass(isOrders)}>
+            Orders
+          </Link>
         </nav>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Dark / Light Mode Squircle Toggle */}
           <button
             type="button"
@@ -97,12 +99,36 @@ export function Navbar({
             ) : (
               <Moon className="w-3.5 h-3.5 text-[var(--monve-accent)]" aria-hidden="true" />
             )}
-            <span className="hidden lg:inline">
+            <span className="hidden xl:inline">
               {theme === 'dark' ? 'Light' : 'Dark'}
             </span>
           </button>
 
-          {activePage === 'landing' ? (
+          {/* Wishlist Link */}
+          <Link
+            to="/wishlist"
+            data-testid="nav-wishlist-link"
+            aria-label={`Open wishlist, ${wishlistCount} saved items`}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 squircle-btn border text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              isWishlist
+                ? 'bg-[var(--monve-surface)] border-[var(--monve-accent)] text-[var(--monve-text)]'
+                : 'bg-[var(--monve-btn-sec-bg)] border-[var(--monve-border)] text-[var(--monve-text)] hover:border-[var(--monve-border-strong)]'
+            }`}
+          >
+            <Heart
+              className={`w-3.5 h-3.5 ${
+                wishlistCount > 0 ? 'fill-[var(--monve-accent)] text-[var(--monve-accent)]' : ''
+              }`}
+              aria-hidden="true"
+            />
+            {wishlistCount > 0 && (
+              <span data-testid="nav-wishlist-count" className="font-mono-tabular">
+                {wishlistCount}
+              </span>
+            )}
+          </Link>
+
+          {isLanding ? (
             <>
               {cartCount > 0 && (
                 <button
@@ -117,14 +143,13 @@ export function Navbar({
                   </span>
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => onNavigate('shop', 'all')}
-                className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-[13px] font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
+              <Link
+                to="/shop"
+                className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-[13px] font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
               >
                 <span>Open Shop</span>
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
+              </Link>
             </>
           ) : (
             <button
@@ -134,7 +159,7 @@ export function Navbar({
               className="inline-flex items-center gap-2.5 px-4 py-2 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-[13px] font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
             >
               <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Bag</span>
+              <span className="hidden sm:inline">Bag</span>
               <span
                 data-testid="nav-bag-count"
                 className="font-mono-tabular text-xs font-medium"
@@ -149,7 +174,7 @@ export function Navbar({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 squircle-sm border border-[var(--monve-border)] text-[var(--monve-text)] hover:border-[var(--monve-border-strong)] transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 squircle-sm border border-[var(--monve-border)] text-[var(--monve-text)] hover:border-[var(--monve-border-strong)] transition-colors cursor-pointer"
           >
             {mobileOpen ? (
               <X className="w-4 h-4" aria-hidden="true" />
@@ -160,31 +185,35 @@ export function Navbar({
         </div>
       </div>
 
+      {/* Mobile Navigation Sheet */}
       {mobileOpen && (
-        <nav
-          aria-label="Mobile Navigation"
-          className="md:hidden border-t border-[var(--monve-border)] bg-[var(--monve-bg)] px-6 py-4 flex flex-col gap-1"
-        >
-          {[
-            ['Landing Showcase', 'landing', 'all'],
-            ['Main Shop (All)', 'shop', 'all'],
-            ['Shoes', 'shop', 'shoes'],
-            ['Clothes', 'shop', 'clothes'],
-            ['Audio', 'shop', 'audio'],
-          ].map(([label, page, cat]) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onNavigate(page, cat);
-              }}
-              className="py-2.5 text-left text-sm font-medium text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] transition-colors border-b border-[var(--monve-border)] last:border-b-0 cursor-pointer"
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
+        <div className="lg:hidden border-t border-[var(--monve-border)] bg-[var(--monve-surface)] px-6 py-4 space-y-3">
+          <nav className="flex flex-col gap-3 text-sm font-medium">
+            <Link to="/" onClick={closeMobile} className={navLinkClass(isLanding)}>
+              Landing
+            </Link>
+            <Link to="/shop" onClick={closeMobile} className={navLinkClass(isShopAll)}>
+              Main Shop
+            </Link>
+            <Link to="/shop/shoes" onClick={closeMobile} className={navLinkClass(isShoes)}>
+              Shoes
+            </Link>
+            <Link to="/shop/clothes" onClick={closeMobile} className={navLinkClass(isClothes)}>
+              Clothes
+            </Link>
+            <Link to="/shop/audio" onClick={closeMobile} className={navLinkClass(isAudio)}>
+              Audio
+            </Link>
+            <Link to="/wishlist" onClick={closeMobile} className={`${navLinkClass(isWishlist)} inline-flex items-center gap-2`}>
+              <Heart className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Wishlist ({wishlistCount})</span>
+            </Link>
+            <Link to="/orders" onClick={closeMobile} className={`${navLinkClass(isOrders)} inline-flex items-center gap-2`}>
+              <Package className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Orders &amp; Tracking</span>
+            </Link>
+          </nav>
+        </div>
       )}
     </header>
   );

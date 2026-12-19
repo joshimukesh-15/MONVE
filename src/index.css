@@ -171,3 +171,18 @@ body {
     transition: none !important;
   }
 }
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  html,
+  .print-surface {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+}
