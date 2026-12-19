@@ -10,6 +10,7 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
   const shoeProducts = CATALOG_PRODUCTS.filter((p) => p.category === 'shoes');
   const clothProducts = CATALOG_PRODUCTS.filter((p) => p.category === 'clothes');
   const audioProducts = CATALOG_PRODUCTS.filter((p) => p.category === 'audio');
+  const gamingProducts = CATALOG_PRODUCTS.filter((p) => p.category === 'gaming');
 
   const renderShowcaseRow = (title, categoryKey, products) => (
     <div className="space-y-8">
@@ -134,7 +135,7 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
                 textWrap: 'balance',
               }}
             >
-              Made across footwear, clothing, and sound.
+              Made across footwear, clothing, sound, and gaming.
             </h2>
 
             <p className="text-[15px] text-[var(--monve-text-muted)] leading-relaxed max-w-[42ch]">
@@ -146,6 +147,7 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
           {renderShowcaseRow('Footwear', 'shoes', shoeProducts)}
           {renderShowcaseRow('Apparel', 'clothes', clothProducts)}
           {renderShowcaseRow('Audio', 'audio', audioProducts)}
+          {renderShowcaseRow('Gaming', 'gaming', gamingProducts)}
         </div>
       </section>
 
@@ -156,7 +158,7 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
             Visit the full MONVE shop.
           </h2>
           <p className="text-sm sm:text-base text-[var(--monve-text-muted)] max-w-[44ch]">
-            Browse all shoes, clothing, and headphones with sizing and stock
+            Browse all footwear, apparel, audio, and gaming hardware with stock
             availability.
           </p>
           <button

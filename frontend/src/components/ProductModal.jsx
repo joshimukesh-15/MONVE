@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { CATALOG_PRODUCTS } from '../data/catalog.js';
 import { formatCurrency } from '../utils/cart.js';
+import { AddToBagLabel, RollingNumber } from './ActionMotion.jsx';
 import { ResilientImage } from './ResilientImage.jsx';
 
 export function ProductModal({
@@ -26,9 +27,16 @@ export function ProductModal({
   const [isZoomed, setIsZoomed] = useState(false);
   const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   const [direction, setDirection] = useState(1);
+  const [addedConfirm, setAddedConfirm] = useState(false);
+  const closeTimerRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setAddedConfirm(false);
     if (product) {
       setQuantity(1);
       setIsZoomed(false);
@@ -37,6 +45,12 @@ export function ProductModal({
         product.sizes ? product.sizes[1] ?? product.sizes[0] : ''
       );
     }
+    return () => {
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
   }, [product]);
 
   const currentIdx = product
@@ -331,38 +345,68 @@ export function ProductModal({
                 </div>
               ) : (
                 <div className="pt-4 border-t border-[var(--monve-border)] flex items-center gap-3">
-                  <div className="inline-flex items-center border border-[var(--monve-border)] squircle-btn h-12 bg-[var(--monve-surface)]">
-                    <button
+                  <div className="inline-flex items-center border border-[var(--monve-border)] squircle-btn h-12 bg-[var(--monve-surface)] overflow-hidden">
+                    <motion.button
                       type="button"
+                      disabled={quantity <= 1 || addedConfirm}
+                      whileTap={shouldReduceMotion ? undefined : { scale: 0.84 }}
+                      transition={{ type: 'spring', stiffness: 520, damping: 24 }}
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       aria-label="Decrease quantity"
-                      className="px-3 h-full text-[var(--monve-text)] hover:opacity-70 cursor-pointer"
+                      className="px-3.5 h-full text-[var(--monve-text)] hover:opacity-70 disabled:opacity-35 transition-opacity cursor-pointer disabled:cursor-not-allowed"
                     >
                       <Minus className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                    <span className="px-3 text-sm tabular-nums font-medium">
-                      {quantity}
-                    </span>
-                    <button
+                    </motion.button>
+                    <RollingNumber
+                      value={quantity}
+                      className="min-w-[2.25rem] text-center text-sm font-medium leading-none"
+                    />
+                    <motion.button
                       type="button"
+                      disabled={addedConfirm}
+                      whileTap={shouldReduceMotion ? undefined : { scale: 0.84 }}
+                      transition={{ type: 'spring', stiffness: 520, damping: 24 }}
                       onClick={() => setQuantity((q) => q + 1)}
                       aria-label="Increase quantity"
-                      className="px-3 h-full text-[var(--monve-text)] hover:opacity-70 cursor-pointer"
+                      className="px-3.5 h-full text-[var(--monve-text)] hover:opacity-70 disabled:opacity-35 transition-opacity cursor-pointer disabled:cursor-not-allowed"
                     >
                       <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
+                    </motion.button>
                   </div>
 
                   <motion.button
                     type="button"
-                    whileTap={{ scale: 0.98 }}
+                    data-testid="modal-add-to-bag"
+                    disabled={addedConfirm}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 26 }}
                     onClick={() => {
+                      if (addedConfirm) return;
                       onAddToCart(product, quantity, selectedSize);
-                      onClose();
+                      setAddedConfirm(true);
+                      closeTimerRef.current = window.setTimeout(() => {
+                        onClose();
+                      }, shouldReduceMotion ? 0 : 340);
                     }}
-                    className="flex-1 py-3.5 px-6 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
+                    className={`flex-1 py-3.5 px-6 squircle-btn text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)] ${
+                      addedConfirm
+                        ? 'bg-[var(--monve-text)] text-[var(--monve-bg)]'
+                        : 'bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] hover:bg-[var(--monve-btn-hover)]'
+                    }`}
                   >
-                    Add to Bag — {formatCurrency(product.price * quantity)}
+                    <AddToBagLabel
+                      added={addedConfirm}
+                      outOfStock={false}
+                      defaultContent={
+                        <span className="inline-flex items-center gap-1.5">
+                          <span>Add to Bag —</span>
+                          <RollingNumber
+                            value={product.price * quantity}
+                            display={formatCurrency(product.price * quantity)}
+                          />
+                        </span>
+                      }
+                    />
                   </motion.button>
                 </div>
               )}

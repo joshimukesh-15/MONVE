@@ -53,7 +53,8 @@ export default function AdminPage({
     1,
     metrics.revenueByCategory.shoes,
     metrics.revenueByCategory.clothes,
-    metrics.revenueByCategory.audio
+    metrics.revenueByCategory.audio,
+    metrics.revenueByCategory.gaming || 0
   );
 
   if (!isAdmin) {
@@ -191,6 +192,7 @@ export default function AdminPage({
               { id: 'shoes', label: 'Shoes', value: metrics.revenueByCategory.shoes },
               { id: 'clothes', label: 'Apparel', value: metrics.revenueByCategory.clothes },
               { id: 'audio', label: 'Audio', value: metrics.revenueByCategory.audio },
+              { id: 'gaming', label: 'Gaming', value: metrics.revenueByCategory.gaming || 0 },
             ].map((row) => {
               const widthPct = Math.round((row.value / maxCategoryRevenue) * 100);
               return (
@@ -247,7 +249,7 @@ export default function AdminPage({
 
             {activeTab === 'inventory' && (
               <div className="flex flex-wrap items-center gap-2">
-                {['all', 'shoes', 'clothes', 'audio'].map((cat) => (
+                {['all', 'shoes', 'clothes', 'audio', 'gaming'].map((cat) => (
                   <button
                     key={cat}
                     type="button"

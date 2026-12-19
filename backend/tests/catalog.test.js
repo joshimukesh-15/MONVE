@@ -92,5 +92,16 @@ test('reviews mark verified purchase accurately, restock alerts deduplicate, and
 
     const missing = await fetch(`${baseUrl}/api/products/does-not-exist`);
     assert.equal(missing.status, 404);
+
+    // Gaming category contains all 7 consoles, controllers, and expansion parts (20 items total)
+    const allRes = await fetch(`${baseUrl}/api/products`);
+    assert.equal((await allRes.json()).total, 20);
+
+    const gamingRes = await fetch(`${baseUrl}/api/products?category=gaming&sort=price-asc`);
+    assert.equal(gamingRes.status, 200);
+    const gamingBody = await gamingRes.json();
+    assert.equal(gamingBody.total, 7);
+    assert.equal(gamingBody.items[0].id, 'nvme-gen4-2tb');
+    assert.equal(gamingBody.items[gamingBody.items.length - 1].id, 'ps5-pro');
   });
 });

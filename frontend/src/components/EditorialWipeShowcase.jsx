@@ -53,12 +53,26 @@ const CHAPTERS = [
     blend: false,
   },
   {
+    id: 'gaming',
+    category: 'gaming',
+    title: 'Gaming',
+    body: 'PlayStation 5, Xbox Series X and S, pro controllers and PCIe Gen4 SSD expansion hardware finished in quiet monochrome.',
+    facts: [
+      { value: '7', label: 'Consoles, controllers and SSD parts' },
+      { value: '4K 120 Hz', label: 'Flagship console output support' },
+    ],
+    cta: 'View gaming',
+    image: ASSETS.gamingXboxX,
+    alt: 'Xbox Series X matte black vertical tower console on light grey sweep',
+    blend: true,
+  },
+  {
     id: 'house',
     category: 'all',
     title: 'One house',
-    body: 'Footwear, clothing and sound conceived together around quiet silhouettes, honest materials and hardware built to stay out of the way.',
+    body: 'Footwear, clothing, sound and gaming hardware arranged together around quiet silhouettes, honest materials and clear specifications.',
     facts: [
-      { value: '13', label: 'Pieces across all three lines' },
+      { value: '20', label: 'Pieces across all four lines' },
       { value: '3 studios', label: 'Tokyo, Copenhagen, San Francisco' },
     ],
     cta: 'Shop the collection',

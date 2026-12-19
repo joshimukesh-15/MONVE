@@ -5,7 +5,6 @@ import {
   Check,
   CheckCircle2,
   ChevronRight,
-  Heart,
   MapPin,
   Ruler,
   ShieldCheck,
@@ -26,6 +25,7 @@ import {
   getStockLabel,
 } from '../utils/commerce.js';
 import { RecentlyViewedStrip } from '../components/RecentlyViewedStrip.jsx';
+import { AddToBagLabel, WishlistHeartButton } from '../components/ActionMotion.jsx';
 import { ResilientImage } from '../components/ResilientImage.jsx';
 
 const STOCK_ALERT_STORAGE_KEY = 'monve_stock_alerts_v1';
@@ -400,10 +400,12 @@ export default function ProductDetailPage({
 
             {/* Primary Actions */}
             <div className="flex items-center gap-3 pt-2">
-              <button
+              <motion.button
                 type="button"
                 data-testid="pdp-add-to-bag"
                 disabled={isOutOfStock}
+                whileTap={isOutOfStock ? undefined : { scale: 0.97 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 26 }}
                 onClick={handleAddClick}
                 className={`flex-1 py-4 px-6 squircle-btn text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   addedFeedback
@@ -411,29 +413,21 @@ export default function ProductDetailPage({
                     : 'bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] hover:bg-[var(--monve-btn-hover)]'
                 }`}
               >
-                {isOutOfStock
-                  ? 'Out of Stock'
-                  : addedFeedback
-                  ? 'Added to Bag'
-                  : `Add to Bag — ${formatCurrency(product.price)}`}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => onToggleWishlist(product.id)}
-                aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
-                aria-pressed={isSaved}
-                className="w-[54px] h-[54px] squircle-btn bg-[var(--monve-surface)] border border-[var(--monve-border)] flex items-center justify-center hover:border-[var(--monve-accent)] transition-colors cursor-pointer shrink-0"
-              >
-                <Heart
-                  className={`w-5 h-5 ${
-                    isSaved
-                      ? 'fill-[var(--monve-accent)] text-[var(--monve-accent)]'
-                      : 'text-[var(--monve-text)]'
-                  }`}
-                  aria-hidden="true"
+                <AddToBagLabel
+                  added={addedFeedback}
+                  outOfStock={isOutOfStock}
+                  defaultContent={`Add to Bag — ${formatCurrency(product.price)}`}
                 />
-              </button>
+              </motion.button>
+
+              <WishlistHeartButton
+                testId="pdp-wishlist-btn"
+                saved={isSaved}
+                onClick={() => onToggleWishlist(product.id)}
+                ariaLabel={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
+                className="w-[54px] h-[54px] squircle-btn bg-[var(--monve-surface)] border border-[var(--monve-border)] flex items-center justify-center hover:border-[var(--monve-accent)] transition-colors cursor-pointer shrink-0"
+                iconClassName="w-5 h-5"
+              />
             </div>
 
             {/* Quiet Back-in-Stock Alert (visible only when selected size is out of stock) */}

@@ -10,6 +10,7 @@ const CATEGORY_LABELS = {
   shoes: 'Footwear',
   clothes: 'Apparel',
   audio: 'Audio',
+  gaming: 'Gaming',
 };
 
 export function CompareBar({ products, onOpenCompare, onRemove, onClear }) {

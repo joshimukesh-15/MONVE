@@ -70,6 +70,15 @@ export function Footer({ onNavigate }) {
                     Audio
                   </button>
                 </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => handleNav('shop', 'gaming')}
+                    className={linkClass}
+                  >
+                    Gaming
+                  </button>
+                </li>
               </ul>
             </div>
 

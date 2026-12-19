@@ -482,7 +482,7 @@ export function computeAdminMetrics(products = [], orders = []) {
   const validOrders = orders.filter((o) => o.status !== 'Cancelled');
   const totalRevenue = validOrders.reduce((sum, o) => sum + (o.total || 0), 0);
 
-  const revenueByCategory = { shoes: 0, clothes: 0, audio: 0 };
+  const revenueByCategory = { shoes: 0, clothes: 0, audio: 0, gaming: 0 };
   const productCategoryMap = new Map(products.map((p) => [p.id, p.category]));
 
   validOrders.forEach((order) => {

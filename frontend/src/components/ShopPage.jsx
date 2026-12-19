@@ -5,7 +5,6 @@ import {
   ChevronDown,
   Clock,
   Grid2x2,
-  Heart,
   LayoutGrid,
   Search,
   SlidersHorizontal,
@@ -19,6 +18,7 @@ import {
   getStockLabel,
 } from '../utils/commerce.js';
 import { CompareBar, CompareModal } from './CompareDrawer.jsx';
+import { WishlistHeartButton } from './ActionMotion.jsx';
 import { RecentlyViewedStrip } from './RecentlyViewedStrip.jsx';
 import { ResilientImage } from './ResilientImage.jsx';
 
@@ -27,6 +27,7 @@ const CATEGORY_HEADINGS = {
   shoes: 'Footwear',
   clothes: 'Apparel',
   audio: 'Audio',
+  gaming: 'Gaming',
 };
 
 const CATEGORY_TABS = [
@@ -34,6 +35,7 @@ const CATEGORY_TABS = [
   { id: 'shoes', label: 'Footwear', path: '/shop/shoes' },
   { id: 'clothes', label: 'Apparel', path: '/shop/clothes' },
   { id: 'audio', label: 'Audio', path: '/shop/audio' },
+  { id: 'gaming', label: 'Gaming', path: '/shop/gaming' },
 ];
 
 const SORT_OPTIONS = [
@@ -410,7 +412,7 @@ export function ShopPage({
                         setSearchInput(e.target.value);
                         setSearchOpen(true);
                       }}
-                      placeholder="Search footwear, apparel, audio"
+                      placeholder="Search footwear, apparel, audio, gaming"
                       autoComplete="off"
                       className="w-full h-10 pl-10 pr-8 text-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] squircle-sm text-[var(--monve-text)] placeholder:text-[var(--monve-text-subtle)] focus:outline-none focus:border-[var(--monve-accent)]"
                     />
@@ -649,7 +651,7 @@ export function ShopPage({
                 >
                   <div className="py-6 grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
                     {/* Size Facets */}
-                    {activeCategory !== 'audio' && (
+                    {activeCategory !== 'audio' && activeCategory !== 'gaming' && (
                       <div className="md:col-span-5 space-y-3">
                         <p className="text-xs font-medium text-[var(--monve-text-muted)]">
                           Size
@@ -678,7 +680,7 @@ export function ShopPage({
                     )}
 
                     {/* Price Ceiling Slider */}
-                    <div className={`${activeCategory === 'audio' ? 'md:col-span-7' : 'md:col-span-4'} space-y-3`}>
+                    <div className={`${activeCategory === 'audio' || activeCategory === 'gaming' ? 'md:col-span-7' : 'md:col-span-4'} space-y-3`}>
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-medium text-[var(--monve-text-muted)]">
                           Maximum price
@@ -690,7 +692,7 @@ export function ShopPage({
                       <input
                         type="range"
                         data-testid="price-range-slider"
-                        min={250}
+                        min={100}
                         max={PRICE_MAX_CAP}
                         step={25}
                         value={maxPrice}
@@ -698,8 +700,8 @@ export function ShopPage({
                         className="w-full accent-[var(--monve-accent)] cursor-pointer"
                       />
                       <div className="flex justify-between text-xs tabular-nums text-[var(--monve-text-subtle)]">
-                        <span>$250</span>
-                        <span>$500</span>
+                        <span>$100</span>
+                        <span>$450</span>
                         <span>${PRICE_MAX_CAP}</span>
                       </div>
                     </div>
@@ -833,32 +835,23 @@ export function ShopPage({
                         )}
                       </button>
 
-                      {/* Wishlist icon kept discreet inside top-right corner */}
-                      <button
-                        type="button"
-                        data-testid={`wishlist-btn-${product.id}`}
+                      {/* Wishlist icon with monochrome spring pop + hairline ripple */}
+                      <WishlistHeartButton
+                        testId={`wishlist-btn-${product.id}`}
+                        saved={isSaved}
                         onClick={() => onToggleWishlist(product.id)}
-                        aria-label={
+                        ariaLabel={
                           isSaved
                             ? `Remove ${product.name} from wishlist`
                             : `Save ${product.name} to wishlist`
                         }
-                        aria-pressed={isSaved}
-                        className={`absolute top-2.5 right-2.5 w-7 h-7 squircle-sm bg-[var(--monve-bg)]/80 backdrop-blur-sm flex items-center justify-center text-[var(--monve-text)] transition-opacity duration-200 cursor-pointer focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)] ${
+                        className={`!absolute top-2.5 right-2.5 w-7 h-7 squircle-sm bg-[var(--monve-bg)]/85 backdrop-blur-sm flex items-center justify-center transition-opacity duration-200 cursor-pointer focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)] ${
                           isSaved
                             ? 'opacity-100'
                             : '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100'
                         }`}
-                      >
-                        <Heart
-                          className={`w-3.5 h-3.5 ${
-                            isSaved
-                              ? 'fill-[var(--monve-accent)] text-[var(--monve-accent)]'
-                              : ''
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </button>
+                        iconClassName="w-3.5 h-3.5"
+                      />
 
                       {stockInfo.tone === 'low' && (
                         <span className="pointer-events-none absolute top-2.5 left-2.5 text-[11px] text-[var(--monve-text)] bg-[var(--monve-bg)]/85 px-2 py-0.5 squircle-sm">

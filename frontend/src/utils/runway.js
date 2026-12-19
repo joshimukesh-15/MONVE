@@ -6,7 +6,7 @@ export const RUNWAY_DIVISIONS = [
     id: 'all',
     label: 'All',
     title: 'Archive 2027',
-    note: 'Thirteen pieces across all three lines.',
+    note: 'Twenty pieces across all four lines.',
   },
   {
     id: 'clothes',
@@ -19,6 +19,12 @@ export const RUNWAY_DIVISIONS = [
     label: 'Audio',
     title: 'Planar acoustics',
     note: 'Titanium frames and open copper grilles.',
+  },
+  {
+    id: 'gaming',
+    label: 'Gaming',
+    title: 'Consoles and parts',
+    note: 'PlayStation 5, Xbox Series, pro controllers, and Gen4 SSDs.',
   },
   {
     id: 'shoes',

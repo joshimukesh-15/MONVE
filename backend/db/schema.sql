@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS products (
   name TEXT NOT NULL,
   subtitle TEXT NOT NULL,
   description TEXT NOT NULL,
-  category TEXT NOT NULL CHECK (category IN ('shoes', 'clothes', 'audio')),
+  category TEXT NOT NULL CHECK (category IN ('shoes', 'clothes', 'audio', 'gaming')),
   price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
   color_label TEXT,
   tag TEXT,

@@ -23,6 +23,7 @@ const CATEGORY_DISPLAY_LABELS = {
   clothes: 'Apparel',
   audio: 'Audio',
   shoes: 'Footwear',
+  gaming: 'Gaming',
 };
 
 function getPoeticCaption(product) {

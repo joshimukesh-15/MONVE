@@ -187,7 +187,7 @@ function ShopRouteWrapper({
   onQuickAdd,
 }) {
   const { category } = useParams();
-  const validCategories = ['shoes', 'clothes', 'audio'];
+  const validCategories = ['shoes', 'clothes', 'audio', 'gaming'];
   const activeCategory = validCategories.includes(category) ? category : 'all';
 
   return (

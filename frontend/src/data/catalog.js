@@ -14,13 +14,20 @@ export const ASSETS = {
   studioMonveOne: '/src/assets/images/studio_aurum_one_clean_1797511523204.jpg',
   studioMonveOpen: '/src/assets/images/studio_aurum_open_1797511495521.jpg',
   studioAtelierDac: '/src/assets/images/studio_atelier_dac_1797511495181.jpg',
+  gamingPs5Slim: '/src/assets/images/monve_gaming_ps5_slim.jpg',
+  gamingPs5Pro: '/src/assets/images/monve_gaming_ps5_pro.jpg',
+  gamingXboxX: '/src/assets/images/monve_gaming_xbox_x.jpg',
+  gamingXboxS: '/src/assets/images/monve_gaming_xbox_s.jpg',
+  gamingDualsenseEdge: '/src/assets/images/monve_gaming_dualsense_edge.jpg',
+  gamingXboxElite: '/src/assets/images/monve_gaming_xbox_elite.jpg',
+  gamingNvmeSsd: '/src/assets/images/monve_gaming_nvme_ssd.jpg',
 };
 
 export const HOUSE_DIVISIONS = [
   { metric: 'Footwear', caption: 'Italian calfskin and stitched soles' },
   { metric: 'Apparel', caption: 'Tailored wool and Japanese cotton-nylon' },
   { metric: 'Audio', caption: 'Titanium planar magnetic headphones' },
-  { metric: 'Studios', caption: 'Tokyo, Copenhagen, San Francisco' },
+  { metric: 'Gaming', caption: 'Consoles, controllers and SSD expansion' },
 ];
 
 export const BASE_CATALOG_PRODUCTS = [
@@ -271,6 +278,133 @@ export const BASE_CATALOG_PRODUCTS = [
       { label: 'Chassis', value: 'CNC Aluminum / Brass' },
     ],
   },
+  // GAMING & CONSOLES
+  {
+    id: 'ps5-slim-disc',
+    name: 'PlayStation 5 Slim',
+    subtitle: 'Disc edition, 1 TB custom SSD, 4K 120 Hz',
+    category: 'gaming',
+    price: 499,
+    image: ASSETS.gamingPs5Slim,
+    imageAlt: 'PlayStation 5 Slim white and black disc edition console',
+    tag: 'Console',
+    description:
+      'Slim chassis disc-edition console with 1 TB NVMe storage, detachable Ultra HD Blu-ray drive, and 4K output up to 120 Hz.',
+    specs: [
+      { label: 'Storage', value: '1 TB Custom NVMe SSD' },
+      { label: 'Output', value: 'Up to 4K 120 Hz / HDR' },
+      { label: 'Optical Drive', value: 'Ultra HD Blu-ray' },
+      { label: 'Expansion', value: 'PCIe Gen4 M.2 Slot' },
+    ],
+  },
+  {
+    id: 'ps5-pro',
+    name: 'PlayStation 5 Pro',
+    subtitle: '2 TB SSD, upgraded ray tracing, Wi-Fi 7',
+    category: 'gaming',
+    price: 699,
+    image: ASSETS.gamingPs5Pro,
+    imageAlt: 'PlayStation 5 Pro upright console with horizontal vent fins',
+    tag: 'Console',
+    description:
+      'Upgraded digital-first pro console featuring 2 TB internal storage, expanded GPU ray tracing, and AI-assisted 4K upscaling.',
+    specs: [
+      { label: 'Storage', value: '2 TB Custom NVMe SSD' },
+      { label: 'Connectivity', value: 'Wi-Fi 7 + HDMI 2.1' },
+      { label: 'Ray Tracing', value: 'Advanced Hardware RT' },
+      { label: 'Expansion', value: 'PCIe Gen4 M.2 Slot' },
+    ],
+  },
+  {
+    id: 'xbox-series-x',
+    name: 'Xbox Series X',
+    subtitle: '1 TB NVMe SSD, matte monolith, 4K 120 fps',
+    category: 'gaming',
+    price: 499,
+    image: ASSETS.gamingXboxX,
+    imageAlt: 'Xbox Series X matte black vertical tower console',
+    tag: 'Console',
+    description:
+      'Flagship vertical tower console built around a 1 TB custom SSD, 12 TFLOPS RDNA 2 graphics, and quiet top-vent cooling.',
+    specs: [
+      { label: 'Storage', value: '1 TB Custom NVMe SSD' },
+      { label: 'Graphics', value: '12 TFLOPS RDNA 2' },
+      { label: 'Optical Drive', value: '4K UHD Blu-ray' },
+      { label: 'Memory', value: '16 GB GDDR6' },
+    ],
+  },
+  {
+    id: 'xbox-series-s',
+    name: 'Xbox Series S',
+    subtitle: '512 GB SSD, compact all-digital console',
+    category: 'gaming',
+    price: 299,
+    image: ASSETS.gamingXboxS,
+    imageAlt: 'Xbox Series S compact white all-digital gaming console',
+    tag: 'Console',
+    description:
+      'Compact matte white all-digital console designed for 1440p gameplay up to 120 fps with quick resume across multiple titles.',
+    specs: [
+      { label: 'Storage', value: '512 GB Custom NVMe SSD' },
+      { label: 'Target Output', value: '1440p up to 120 fps' },
+      { label: 'Format', value: 'All-Digital (Disc-Free)' },
+      { label: 'Memory', value: '10 GB GDDR6' },
+    ],
+  },
+  {
+    id: 'dualsense-edge',
+    name: 'DualSense Edge Controller',
+    subtitle: 'Wireless pro pad, swappable sticks, back buttons',
+    category: 'gaming',
+    price: 199,
+    image: ASSETS.gamingDualsenseEdge,
+    imageAlt: 'White and matte black pro wireless gaming controller',
+    tag: 'Controller',
+    description:
+      'Customizable wireless controller with replaceable stick modules, adjustable trigger stops, mapped rear paddles, and haptic feedback.',
+    specs: [
+      { label: 'Sticks', value: 'Swappable Modules' },
+      { label: 'Triggers', value: '3-Step Adaptive Stops' },
+      { label: 'Rear Controls', value: '2 Removable Back Buttons' },
+      { label: 'Connection', value: 'Bluetooth + USB-C' },
+    ],
+  },
+  {
+    id: 'xbox-elite-2',
+    name: 'Xbox Elite Series 2',
+    subtitle: 'Adjustable-tension sticks, magnetic paddles',
+    category: 'gaming',
+    price: 179,
+    image: ASSETS.gamingXboxElite,
+    imageAlt: 'Matte obsidian pro wireless controller with faceted D-pad',
+    tag: 'Controller',
+    description:
+      'Heavyweight pro controller with wrap-around rubberized grips, tension-tuned thumbsticks, hair-trigger locks, and interchangeable D-pad.',
+    specs: [
+      { label: 'Battery', value: 'Up to 40 Hours' },
+      { label: 'Thumbsticks', value: 'Adjustable Tension' },
+      { label: 'Paddles', value: '4 Removable Magnetic' },
+      { label: 'Connection', value: 'Xbox Wireless + BT' },
+    ],
+  },
+  {
+    id: 'nvme-gen4-2tb',
+    name: '2TB PCIe Gen4 NVMe SSD',
+    subtitle: 'Console-ready heatsink, 7,300 MB/s read',
+    category: 'gaming',
+    price: 169,
+    image: ASSETS.gamingNvmeSsd,
+    imageAlt: 'Matte black finned aluminum M.2 NVMe PCIe Gen4 SSD with heatsink',
+    tag: 'Gaming Part',
+    description:
+      'Internal M.2 2280 PCIe Gen4 storage expansion fitted with a low-profile anodized aluminum heatsink built to clear console bays.',
+    specs: [
+      { label: 'Capacity', value: '2 TB (M.2 2280)' },
+      { label: 'Sequential Read', value: 'Up to 7,300 MB/s' },
+      { label: 'Interface', value: 'PCIe Gen4 x4 NVMe' },
+      { label: 'Cooling', value: 'Anodized Fin Heatsink' },
+    ],
+  },
 ];
 
 const PRODUCT_META = {
@@ -403,6 +537,55 @@ const PRODUCT_META = {
     reviews: [
       { id: 'r26', author: 'Kenji T.', rating: 5, date: '2026-11-27', verified: true, fit: 'Desktop form', title: 'Weighted brass wheel is pure joy', body: 'Drives planars effortlessly with zero noise floor.' },
     ],
+  },
+  'ps5-slim-disc': {
+    colorLabel: 'Chalk / Obsidian',
+    rating: 4.8,
+    stock: 6,
+    completeLookIds: ['dualsense-edge', 'nvme-gen4-2tb', 'monve-one'],
+    reviews: [],
+  },
+  'ps5-pro': {
+    colorLabel: 'Chalk / Obsidian',
+    rating: 4.9,
+    stock: 2,
+    completeLookIds: ['dualsense-edge', 'nvme-gen4-2tb', 'monve-open'],
+    reviews: [],
+  },
+  'xbox-series-x': {
+    colorLabel: 'Matte Obsidian',
+    rating: 4.8,
+    stock: 4,
+    completeLookIds: ['xbox-elite-2', 'monve-one', 'monve-dac-1'],
+    reviews: [],
+  },
+  'xbox-series-s': {
+    colorLabel: 'Robot White',
+    rating: 4.7,
+    stock: 8,
+    completeLookIds: ['xbox-elite-2', 'monve-one', 'monve-heavyweight-hoodie'],
+    reviews: [],
+  },
+  'dualsense-edge': {
+    colorLabel: 'Chalk / Obsidian',
+    rating: 4.8,
+    stock: 5,
+    completeLookIds: ['ps5-pro', 'ps5-slim-disc', 'nvme-gen4-2tb'],
+    reviews: [],
+  },
+  'xbox-elite-2': {
+    colorLabel: 'Matte Obsidian',
+    rating: 4.7,
+    stock: 3,
+    completeLookIds: ['xbox-series-x', 'xbox-series-s', 'monve-one'],
+    reviews: [],
+  },
+  'nvme-gen4-2tb': {
+    colorLabel: 'Anodized Black',
+    rating: 4.9,
+    stock: 9,
+    completeLookIds: ['ps5-slim-disc', 'ps5-pro', 'dualsense-edge'],
+    reviews: [],
   },
 };
 

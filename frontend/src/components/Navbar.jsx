@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { MonveLogo } from './MonveLogo.jsx';
+import { RollingNumber } from './ActionMotion.jsx';
 import { ScrollProgressLine } from './ScrollLoader.jsx';
 
 export function Navbar({
@@ -26,7 +27,16 @@ export function Navbar({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [heartBumpKey, setHeartBumpKey] = useState(0);
+  const prevWishlistCountRef = useRef(wishlistCount);
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (wishlistCount > prevWishlistCountRef.current) {
+      setHeartBumpKey((k) => k + 1);
+    }
+    prevWishlistCountRef.current = wishlistCount;
+  }, [wishlistCount]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -43,6 +53,7 @@ export function Navbar({
   const isShoes = pathname === '/shop/shoes';
   const isClothes = pathname === '/shop/clothes';
   const isAudio = pathname === '/shop/audio';
+  const isGaming = pathname === '/shop/gaming';
   const isWishlist = pathname === '/wishlist';
   const isOrders = pathname.startsWith('/orders');
   const isAccount = pathname === '/account';
@@ -95,6 +106,9 @@ export function Navbar({
           </Link>
           <Link to="/shop/audio" className={navLinkClass(isAudio)}>
             Audio
+          </Link>
+          <Link to="/shop/gaming" className={navLinkClass(isGaming)}>
+            Gaming
           </Link>
           {session && (
             <Link to="/orders" className={navLinkClass(isOrders)}>
@@ -192,17 +206,25 @@ export function Navbar({
                   : 'bg-[var(--monve-btn-sec-bg)] border-[var(--monve-border)] text-[var(--monve-text)] hover:border-[var(--monve-border-strong)]'
               }`}
             >
-              <Heart
-                className={`w-3.5 h-3.5 ${
-                  session && wishlistCount > 0
-                    ? 'fill-[var(--monve-accent)] text-[var(--monve-accent)]'
-                    : ''
-                }`}
+              <motion.span
+                key={`nav-heart-${heartBumpKey}`}
+                initial={false}
+                animate={heartBumpKey > 0 ? { scale: [1, 1.28, 1] } : { scale: 1 }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                className="inline-flex items-center justify-center"
                 aria-hidden="true"
-              />
+              >
+                <Heart
+                  className={`w-3.5 h-3.5 transition-colors duration-200 ${
+                    session && wishlistCount > 0
+                      ? 'fill-[var(--monve-accent)] text-[var(--monve-accent)]'
+                      : ''
+                  }`}
+                />
+              </motion.span>
               {session && wishlistCount > 0 && (
                 <span data-testid="nav-wishlist-count" className="tabular-nums">
-                  {wishlistCount}
+                  <RollingNumber value={wishlistCount} />
                 </span>
               )}
             </Link>
@@ -241,9 +263,9 @@ export function Navbar({
               <span className="hidden sm:inline">Bag</span>
               <span
                 data-testid="nav-bag-count"
-                className="tabular-nums text-xs font-medium"
+                className="tabular-nums text-xs font-medium inline-flex items-center"
               >
-                ({cartCount})
+                (<RollingNumber value={cartCount} />)
               </span>
             </button>
           )}
@@ -279,6 +301,9 @@ export function Navbar({
             </Link>
             <Link to="/shop/audio" onClick={closeMobile} className={navLinkClass(isAudio)}>
               Audio
+            </Link>
+            <Link to="/shop/gaming" onClick={closeMobile} className={navLinkClass(isGaming)}>
+              Gaming
             </Link>
             {session && (
               <>

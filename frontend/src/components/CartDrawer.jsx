@@ -8,6 +8,7 @@ import {
   calculateDiscountedTotals,
   createOrderRecord,
 } from '../utils/commerce.js';
+import { RollingNumber } from './ActionMotion.jsx';
 import { ResilientImage } from './ResilientImage.jsx';
 
 // TODO: confirm real free-shipping threshold; set to 0 to hide the progress line.
@@ -309,7 +310,7 @@ export function CartDrawer({
                     Your bag is empty
                   </h3>
                   <p className="text-sm text-[var(--monve-text-muted)] max-w-[30ch] leading-relaxed">
-                    Add shoes, clothing or headphones from the shop.
+                    Add footwear, apparel, audio or gaming hardware from the shop.
                   </p>
                   <div className="pt-1">
                     <Link
@@ -320,7 +321,7 @@ export function CartDrawer({
                       Continue shopping
                     </Link>
                   </div>
-                  <div className="pt-2 flex items-center gap-5 text-sm text-[var(--monve-text-muted)]">
+                  <div className="pt-2 flex flex-wrap items-center gap-5 text-sm text-[var(--monve-text-muted)]">
                     <Link
                       to="/shop/shoes"
                       onClick={handleClose}
@@ -341,6 +342,13 @@ export function CartDrawer({
                       className="hover:text-[var(--monve-text)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"
                     >
                       Audio
+                    </Link>
+                    <Link
+                      to="/shop/gaming"
+                      onClick={handleClose}
+                      className="hover:text-[var(--monve-text)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"
+                    >
+                      Gaming
                     </Link>
                   </div>
                 </div>
@@ -380,26 +388,31 @@ export function CartDrawer({
                         </div>
 
                         <div className="flex items-center justify-between gap-3">
-                          <div className="inline-flex items-center border border-[var(--monve-border)] squircle-sm">
-                            <button
+                          <div className="inline-flex items-center border border-[var(--monve-border)] squircle-sm overflow-hidden">
+                            <motion.button
                               type="button"
+                              whileTap={prefersReducedMotion ? undefined : { scale: 0.84 }}
+                              transition={{ type: 'spring', stiffness: 520, damping: 24 }}
                               onClick={() => onUpdateQuantity(item.key, -1)}
                               aria-label={`Decrease quantity for ${item.name}`}
                               className="w-7 h-7 flex items-center justify-center text-[var(--monve-text)] hover:opacity-70 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--monve-accent)]"
                             >
                               <Minus className="w-3 h-3" aria-hidden="true" />
-                            </button>
-                            <span className="w-7 text-center text-xs tabular-nums">
-                              {item.quantity}
-                            </span>
-                            <button
+                            </motion.button>
+                            <RollingNumber
+                              value={item.quantity}
+                              className="w-7 text-center text-xs leading-none"
+                            />
+                            <motion.button
                               type="button"
+                              whileTap={prefersReducedMotion ? undefined : { scale: 0.84 }}
+                              transition={{ type: 'spring', stiffness: 520, damping: 24 }}
                               onClick={() => onUpdateQuantity(item.key, 1)}
                               aria-label={`Increase quantity for ${item.name}`}
                               className="w-7 h-7 flex items-center justify-center text-[var(--monve-text)] hover:opacity-70 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--monve-accent)]"
                             >
                               <Plus className="w-3 h-3" aria-hidden="true" />
-                            </button>
+                            </motion.button>
                           </div>
 
                           <div className="flex items-center gap-4 text-xs">

@@ -19,7 +19,7 @@ export function createAdminService({ store, cache }) {
       const totalRevenueCents = validOrders.reduce((sum, o) => sum + (o.totalCents || 0), 0);
 
       const categoryMap = new Map(products.map((p) => [p.id, p.category]));
-      const revenueByCategoryCents = { shoes: 0, clothes: 0, audio: 0 };
+      const revenueByCategoryCents = { shoes: 0, clothes: 0, audio: 0, gaming: 0 };
 
       validOrders.forEach((order) => {
         (order.items || []).forEach((item) => {

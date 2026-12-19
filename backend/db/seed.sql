@@ -23,7 +23,14 @@ VALUES
   ('monve-heavyweight-hoodie', 'Monve Heavyweight Hoodie', '520 gsm French terry, concealed matte zip layer', 'Heavy full-zip layer loomed from 520 gsm organic loopwheel cotton with a double-faced hood and tonal concealed hardware.', 'clothes', 29500, 'Stone Taupe', 'Heavyweight Fleece', '/src/assets/images/monve_cloth_hoodie.jpg', 'Monve Heavyweight Hoodie in warm stone taupe 520gsm cotton', TRUE),
   ('monve-one', 'Monve One', 'Planar magnetic, wireless and lossless USB-C', 'Closed-back 100 mm planar magnetic studio headphone milled from Grade-5 titanium with magnetic Italian lambskin seals.', 'audio', 58000, 'Brushed Titanium', 'Audio Flagship', '/src/assets/images/studio_aurum_one_clean_1797511523204.jpg', 'Monve One brushed titanium wireless headphones', TRUE),
   ('monve-open', 'Monve Reference Open', 'Open-back studio, copper planar grille', 'Open-grille studio edition featuring an exposed CNC honeycomb baffle and dual-sided copper trace planar diaphragm.', 'audio', 74000, 'Copper / Titanium', 'Limited Run', '/src/assets/images/studio_aurum_open_1797511495521.jpg', 'Monve Reference Open-Back headphones with copper acoustic mesh', TRUE),
-  ('monve-dac-1', 'Monve DAC-1', 'Class-A desktop amplifier, knurled brass dial', 'Discrete Class-A desktop amplification housed in a bead-blasted titanium enclosure with a weighted solid-brass ladder wheel.', 'audio', 42000, 'Bead-Blasted Titanium', 'Audio Hardware', '/src/assets/images/studio_atelier_dac_1797511495181.jpg', 'Monve DAC-1 brushed titanium desktop headphone amplifier', TRUE)
+  ('monve-dac-1', 'Monve DAC-1', 'Class-A desktop amplifier, knurled brass dial', 'Discrete Class-A desktop amplification housed in a bead-blasted titanium enclosure with a weighted solid-brass ladder wheel.', 'audio', 42000, 'Bead-Blasted Titanium', 'Audio Hardware', '/src/assets/images/studio_atelier_dac_1797511495181.jpg', 'Monve DAC-1 brushed titanium desktop headphone amplifier', TRUE),
+  ('ps5-slim-disc', 'PlayStation 5 Slim', 'Disc edition, 1 TB custom SSD, 4K 120 Hz', 'Slim chassis disc-edition console with 1 TB NVMe storage, detachable Ultra HD Blu-ray drive, and 4K output up to 120 Hz.', 'gaming', 49900, 'Chalk / Obsidian', 'Console', '/src/assets/images/monve_gaming_ps5_slim.jpg', 'PlayStation 5 Slim white and black disc edition console', TRUE),
+  ('ps5-pro', 'PlayStation 5 Pro', '2 TB SSD, upgraded ray tracing, Wi-Fi 7', 'Upgraded digital-first pro console featuring 2 TB internal storage, expanded GPU ray tracing, and AI-assisted 4K upscaling.', 'gaming', 69900, 'Chalk / Obsidian', 'Console', '/src/assets/images/monve_gaming_ps5_pro.jpg', 'PlayStation 5 Pro upright console with horizontal vent fins', TRUE),
+  ('xbox-series-x', 'Xbox Series X', '1 TB NVMe SSD, matte monolith, 4K 120 fps', 'Flagship vertical tower console built around a 1 TB custom SSD, 12 TFLOPS RDNA 2 graphics, and quiet top-vent cooling.', 'gaming', 49900, 'Matte Obsidian', 'Console', '/src/assets/images/monve_gaming_xbox_x.jpg', 'Xbox Series X matte black vertical tower console', TRUE),
+  ('xbox-series-s', 'Xbox Series S', '512 GB SSD, compact all-digital console', 'Compact matte white all-digital console designed for 1440p gameplay up to 120 fps with quick resume across multiple titles.', 'gaming', 29900, 'Robot White', 'Console', '/src/assets/images/monve_gaming_xbox_s.jpg', 'Xbox Series S compact white all-digital gaming console', TRUE),
+  ('dualsense-edge', 'DualSense Edge Controller', 'Wireless pro pad, swappable sticks, back buttons', 'Customizable wireless controller with replaceable stick modules, adjustable trigger stops, mapped rear paddles, and haptic feedback.', 'gaming', 19900, 'Chalk / Obsidian', 'Controller', '/src/assets/images/monve_gaming_dualsense_edge.jpg', 'White and matte black pro wireless gaming controller', TRUE),
+  ('xbox-elite-2', 'Xbox Elite Series 2', 'Adjustable-tension sticks, magnetic paddles', 'Heavyweight pro controller with wrap-around rubberized grips, tension-tuned thumbsticks, hair-trigger locks, and interchangeable D-pad.', 'gaming', 17900, 'Matte Obsidian', 'Controller', '/src/assets/images/monve_gaming_xbox_elite.jpg', 'Matte obsidian pro wireless controller with faceted D-pad', TRUE),
+  ('nvme-gen4-2tb', '2TB PCIe Gen4 NVMe SSD', 'Console-ready heatsink, 7,300 MB/s read', 'Internal M.2 2280 PCIe Gen4 storage expansion fitted with a low-profile anodized aluminum heatsink built to clear console bays.', 'gaming', 16900, 'Anodized Black', 'Gaming Part', '/src/assets/images/monve_gaming_nvme_ssd.jpg', 'Matte black finned aluminum M.2 NVMe PCIe Gen4 SSD with heatsink', TRUE)
 ON CONFLICT (id) DO NOTHING;
 
 -- Representative variant & inventory seed (matches memoryStore.js quantities)
@@ -36,7 +43,14 @@ VALUES
   ('var-stride-44', 'monve-stride-01', 'MNV-STR01-44', '44'),
   ('var-one-default', 'monve-one', 'MNV-ONE-STD', 'default'),
   ('var-open-default', 'monve-open', 'MNV-OPEN-STD', 'default'),
-  ('var-dac-default', 'monve-dac-1', 'MNV-DAC1-STD', 'default')
+  ('var-dac-default', 'monve-dac-1', 'MNV-DAC1-STD', 'default'),
+  ('var-ps5-slim-default', 'ps5-slim-disc', 'MNV-PS5S-1TB', 'default'),
+  ('var-ps5-pro-default', 'ps5-pro', 'MNV-PS5P-2TB', 'default'),
+  ('var-xbox-x-default', 'xbox-series-x', 'MNV-XBX-1TB', 'default'),
+  ('var-xbox-s-default', 'xbox-series-s', 'MNV-XBS-512', 'default'),
+  ('var-ds-edge-default', 'dualsense-edge', 'MNV-DSE-STD', 'default'),
+  ('var-xb-elite-default', 'xbox-elite-2', 'MNV-XBE2-STD', 'default'),
+  ('var-nvme-2tb-default', 'nvme-gen4-2tb', 'MNV-NVME-2TB', 'default')
 ON CONFLICT (product_id, size_label) DO NOTHING;
 
 INSERT INTO inventory (variant_id, quantity_available)
@@ -48,5 +62,12 @@ VALUES
   ('var-stride-44', 0),
   ('var-one-default', 7),
   ('var-open-default', 2),
-  ('var-dac-default', 5)
+  ('var-dac-default', 5),
+  ('var-ps5-slim-default', 6),
+  ('var-ps5-pro-default', 2),
+  ('var-xbox-x-default', 4),
+  ('var-xbox-s-default', 8),
+  ('var-ds-edge-default', 5),
+  ('var-xb-elite-default', 3),
+  ('var-nvme-2tb-default', 9)
 ON CONFLICT (variant_id) DO NOTHING;
