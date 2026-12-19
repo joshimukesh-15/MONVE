@@ -609,6 +609,7 @@ function MonveAppShell() {
             setCartItems((prev) => removeFromCart(prev, key))
           }
           onSaveForLater={handleSaveForLater}
+          onPlaceOrder={handlePlaceOrder}
         />
 
         <ToastHost toasts={toasts} onDismiss={dismissToast} />
