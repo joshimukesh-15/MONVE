@@ -13,7 +13,7 @@ const SAMPLE_PRODUCTS = [
   {
     id: 'monve-stride-01',
     name: 'Monve Stride 01',
-    subtitle: 'Architectural Runner · Vibram Sole',
+    subtitle: 'Low runner, Vibram sole',
     category: 'shoes',
     price: 340,
     sizes: ['41', '42', '43'],
@@ -28,7 +28,7 @@ const SAMPLE_PRODUCTS = [
     price: 680,
     sizes: ['S', 'M', 'L'],
     image: '/coat.jpg',
-    description: 'Tailored architectural wool overcoat.',
+    description: 'Tailored wool overcoat.',
   },
   {
     id: 'monve-one',

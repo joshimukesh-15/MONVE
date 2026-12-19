@@ -91,7 +91,7 @@ export const SEED_ORDERS = [
         key: 'monve-stride-01::42',
         productId: 'monve-stride-01',
         name: 'Monve Stride 01',
-        subtitle: 'Architectural Runner · Charcoal Calfskin & Bone Suede',
+        subtitle: 'Low runner, charcoal calfskin and bone suede',
         size: '42',
         price: 340,
         quantity: 1,
@@ -160,7 +160,7 @@ export function applyCoupon(rawCode, subtotal) {
   if (subtotal < coupon.minSubtotal) {
     return {
       valid: false,
-      error: `Add $${(coupon.minSubtotal - subtotal).toLocaleString('en-US')} more to unlock ${coupon.code}.`,
+      error: `Add $${(coupon.minSubtotal - subtotal).toLocaleString('en-US')} more to apply ${coupon.code}.`,
       discount: 0,
       freeShipping: false,
       coupon: null,

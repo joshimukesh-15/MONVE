@@ -46,11 +46,11 @@ export function Navbar({
       className="sticky top-0 z-50 backdrop-blur-xl border-b border-[var(--monve-border)] transition-colors duration-200"
       style={{ backgroundColor: 'var(--monve-nav-bg)' }}
     >
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 h-[72px] flex items-center justify-between gap-4">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 h-[68px] sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
         <Link
           to="/"
           onClick={closeMobile}
-          className="inline-flex items-center gap-3 font-display text-[17px] font-bold tracking-[0.24em] text-[var(--monve-text)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"
+          className="inline-flex items-center gap-2 sm:gap-3 font-display text-[15px] sm:text-[17px] font-bold tracking-[0.18em] sm:tracking-[0.24em] text-[var(--monve-text)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"
         >
           <span
             aria-hidden="true"
@@ -88,7 +88,7 @@ export function Navbar({
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Dark / Light Mode Squircle Toggle */}
           <button
             type="button"
@@ -98,7 +98,7 @@ export function Navbar({
               theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'
             }
             title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            className="inline-flex items-center gap-2 px-3 py-2 squircle-btn bg-[var(--monve-btn-sec-bg)] border border-[var(--monve-border)] text-[var(--monve-text)] text-xs font-medium hover:border-[var(--monve-border-strong)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-2 squircle-btn bg-[var(--monve-btn-sec-bg)] border border-[var(--monve-border)] text-[var(--monve-text)] text-xs font-medium hover:border-[var(--monve-border-strong)] transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             {theme === 'dark' ? (
               <Sun className="w-3.5 h-3.5 text-[var(--monve-accent)]" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function Navbar({
             to="/wishlist"
             data-testid="nav-wishlist-link"
             aria-label={`Open wishlist, ${wishlistCount} saved items`}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 squircle-btn border text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2 squircle-btn border text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
               isWishlist
                 ? 'bg-[var(--monve-surface)] border-[var(--monve-accent)] text-[var(--monve-text)]'
                 : 'bg-[var(--monve-btn-sec-bg)] border-[var(--monve-border)] text-[var(--monve-text)] hover:border-[var(--monve-border-strong)]'
@@ -155,7 +155,7 @@ export function Navbar({
                   type="button"
                   onClick={onOpenCart}
                   aria-label={`Open shopping bag, ${cartCount} items`}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 squircle-btn bg-[var(--monve-btn-sec-bg)] border border-[var(--monve-border)] text-[var(--monve-text)] text-xs font-medium hover:border-[var(--monve-border-strong)] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 squircle-btn bg-[var(--monve-btn-sec-bg)] border border-[var(--monve-border)] text-[var(--monve-text)] text-xs font-medium hover:border-[var(--monve-border-strong)] transition-colors cursor-pointer"
                 >
                   <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
                   <span data-testid="nav-bag-count" className="font-mono-tabular">
@@ -175,7 +175,7 @@ export function Navbar({
               type="button"
               onClick={onOpenCart}
               aria-label={`Open shopping bag, ${cartCount} items`}
-              className="inline-flex items-center gap-2.5 px-4 py-2 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-[13px] font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
+              className="inline-flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 py-2 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-[13px] font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
             >
               <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Bag</span>

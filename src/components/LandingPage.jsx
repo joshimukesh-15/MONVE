@@ -76,6 +76,7 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
       {/* Hero */}
       <section className="bg-[var(--monve-bg)] text-[var(--monve-text)] pt-20 pb-24 lg:pt-28 lg:pb-28 transition-colors duration-200">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex flex-col items-center gap-14">
+          {/* Centered to align on one vertical axis with the full-width runway stage below */}
           <div className="flex flex-col items-center text-center gap-6 max-w-3xl">
             <h1
               className="font-serif-display font-semibold tracking-[-0.02em] leading-[1.02] text-[var(--monve-text)]"
@@ -84,21 +85,29 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
                 textWrap: 'balance',
               }}
             >
-              Shoes, tailored wool, and titanium headphones.
+              Shoes, coats and headphones from one house.
             </h1>
 
+            {/* TODO: confirm "made in small runs" is true. */}
             <p className="text-base md:text-[17px] text-[var(--monve-text-muted)] leading-[1.65] max-w-[54ch]">
-              Small-run footwear in Italian calfskin, everyday outerwear in wool
-              and cotton-nylon, and milled planar headphones.
+              Italian calfskin, tailored wool and titanium headphones, made in
+              small runs.
             </p>
 
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-6">
               <button
                 type="button"
                 onClick={() => onEnterShop('all')}
                 className="inline-flex items-center px-7 py-3.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
               >
-                Enter main shop
+                Shop the collection
+              </button>
+              <button
+                type="button"
+                onClick={() => onEnterShop('audio')}
+                className="text-sm text-[var(--monve-text)] hover:underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)]"
+              >
+                Browse headphones
               </button>
             </div>
           </div>

@@ -2,14 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  Check,
   Clock,
   Heart,
-  Maximize2,
-  Plus,
   Search,
   SlidersHorizontal,
-  Star,
   X,
 } from 'lucide-react';
 import { CATALOG_PRODUCTS } from '../data/catalog.js';
@@ -580,163 +576,141 @@ export function ShopPage({
               </button>
             </div>
           ) : (
-            <motion.div
-              layout
+            <div
               data-testid="product-grid"
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 pt-10"
+              className="grid grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-14 pt-10"
             >
-              <AnimatePresence mode="popLayout">
-                {visibleProducts.map((product, index) => {
-                  const isAdded = justAddedId === product.id;
-                  const isSaved = wishlistIds.includes(product.id);
-                  const stockTotal = getAvailableStock(product);
-                  const stockInfo = getStockLabel(stockTotal);
+              {visibleProducts.map((product) => {
+                const isAdded = justAddedId === product.id;
+                const isSaved = wishlistIds.includes(product.id);
+                const stockTotal = getAvailableStock(product);
+                const stockInfo = getStockLabel(stockTotal);
+                const hasSizes = Boolean(product.sizes && product.sizes.length > 0);
+                const shortSubtitle = (product.subtitle || '')
+                  .split('·')[0]
+                  .trim()
+                  .replace(/\s+/g, ' ');
 
-                  return (
-                    <motion.article
-                      layout="position"
-                      key={product.id}
-                      data-testid={`product-card-${product.id}`}
-                      initial={false}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      className="group flex flex-col gap-4"
-                    >
-                      <div className="relative aspect-[4/3] w-full bg-[var(--monve-media-bg)] squircle-media overflow-hidden">
-                        <Link
-                          to={`/product/${product.id}`}
-                          aria-label={`View details for ${product.name}`}
-                          className="block w-full h-full focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--monve-accent)]"
-                        >
+                return (
+                  <article
+                    key={product.id}
+                    data-testid={`product-card-${product.id}`}
+                    className="group flex flex-col gap-3"
+                  >
+                    {/* Portrait 4:5 media — opens existing modal on click */}
+                    <div className="relative aspect-[4/5] w-full bg-[var(--monve-media-bg)] squircle-media overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => onSelectProduct(product)}
+                        aria-label={`Open ${product.name} details`}
+                        className="relative block w-full h-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--monve-accent)]"
+                      >
+                        <ResilientImage
+                          src={product.image}
+                          alt={product.imageAlt}
+                          loading="lazy"
+                          className={`w-full h-full object-cover monve-cutout-blend ${
+                            product.hoverImage
+                              ? 'transition-opacity duration-300 ease-out group-hover:opacity-0'
+                              : 'transition-transform duration-300 ease-out group-hover:scale-[1.02]'
+                          }`}
+                        />
+                        {product.hoverImage && (
                           <ResilientImage
-                            src={product.image}
-                            alt={product.imageAlt}
+                            src={product.hoverImage}
+                            alt=""
                             loading="lazy"
-                            className="w-full h-full object-cover monve-cutout-blend"
+                            className="absolute inset-0 w-full h-full object-cover monve-cutout-blend opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100"
                           />
-                        </Link>
-
-                        {/* Wishlist Button */}
-                        <button
-                          type="button"
-                          data-testid={`wishlist-btn-${product.id}`}
-                          onClick={() => onToggleWishlist(product.id)}
-                          aria-label={
-                            isSaved
-                              ? `Remove ${product.name} from wishlist`
-                              : `Save ${product.name} to wishlist`
-                          }
-                          aria-pressed={isSaved}
-                          className="absolute top-3 right-3 w-9 h-9 squircle-sm bg-[var(--monve-bg)]/85 backdrop-blur-sm border border-[var(--monve-border)] flex items-center justify-center text-[var(--monve-text)] hover:border-[var(--monve-accent)] transition-colors cursor-pointer"
-                        >
-                          <Heart
-                            className={`w-4 h-4 ${
-                              isSaved
-                                ? 'fill-[var(--monve-accent)] text-[var(--monve-accent)]'
-                                : ''
-                            }`}
-                            aria-hidden="true"
-                          />
-                        </button>
-
-                        {/* Stock Badge for low-stock items */}
-                        {stockInfo.tone === 'low' && (
-                          <span className="absolute top-3 left-3 px-2.5 py-1 squircle-sm bg-[#000000]/80 text-[#FFFFFF] text-xs">
-                            {stockInfo.label}
-                          </span>
                         )}
+                      </button>
 
-                        {/* Quick Expand Image View Trigger */}
-                        <button
-                          type="button"
-                          onClick={() => onSelectProduct(product)}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 squircle-sm bg-[#000000]/80 text-[#FFFFFF] text-xs cursor-pointer focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-[var(--monve-accent)]"
-                        >
-                          <Maximize2 className="w-3 h-3" aria-hidden="true" />
-                          <span>Image view</span>
-                        </button>
+                      {/* Wishlist icon kept discreet inside top-right corner */}
+                      <button
+                        type="button"
+                        data-testid={`wishlist-btn-${product.id}`}
+                        onClick={() => onToggleWishlist(product.id)}
+                        aria-label={
+                          isSaved
+                            ? `Remove ${product.name} from wishlist`
+                            : `Save ${product.name} to wishlist`
+                        }
+                        aria-pressed={isSaved}
+                        className={`absolute top-3 right-3 w-8 h-8 squircle-sm bg-[var(--monve-bg)]/80 backdrop-blur-sm flex items-center justify-center text-[var(--monve-text)] transition-opacity duration-200 cursor-pointer focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)] ${
+                          isSaved
+                            ? 'opacity-100'
+                            : '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100'
+                        }`}
+                      >
+                        <Heart
+                          className={`w-4 h-4 ${
+                            isSaved
+                              ? 'fill-[var(--monve-accent)] text-[var(--monve-accent)]'
+                              : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+
+                      {stockInfo.tone === 'low' && (
+                        <span className="pointer-events-none absolute top-3 left-3 text-xs text-[var(--monve-text)] bg-[var(--monve-bg)]/80 px-2 py-0.5 squircle-sm">
+                          {stockInfo.label}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Text directly on page background — no border, bg, or padding */}
+                    <div className="space-y-1">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h2 className="font-serif-display text-[20px] leading-snug font-medium text-[var(--monve-text)] min-w-0 truncate">
+                          <button
+                            type="button"
+                            onClick={() => onSelectProduct(product)}
+                            className="text-left hover:underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
+                          >
+                            {product.name}
+                          </button>
+                        </h2>
+                        <span className="font-sans font-normal tabular-nums text-[15px] text-[var(--monve-text)] shrink-0">
+                          {formatCurrency(product.price)}
+                        </span>
                       </div>
 
-                      <div className="flex-1 flex flex-col justify-between gap-5">
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between gap-2 text-xs text-[var(--monve-text-subtle)]">
-                            <span className="inline-flex items-center gap-1 tabular-nums text-[var(--monve-text)]">
-                              <Star className="w-3 h-3 fill-[var(--monve-accent)] text-[var(--monve-accent)]" aria-hidden="true" />
-                              {product.rating?.toFixed(1)}
-                              <span className="text-[var(--monve-text-subtle)]">
-                                ({product.reviewCount})
-                              </span>
-                            </span>
-                            {product.tag && (
-                              <span className="text-[var(--monve-accent)] shrink-0">
-                                {product.tag}
-                              </span>
-                            )}
-                          </div>
+                      <p className="text-sm text-[var(--monve-text-muted)] leading-snug truncate">
+                        <span>{shortSubtitle}</span>
+                        {product.tag && (
+                          <span className="text-xs text-[var(--monve-text-subtle)] ml-2">
+                            {product.tag}
+                          </span>
+                        )}
+                      </p>
 
-                          <div className="flex items-baseline justify-between gap-4">
-                            <h2 className="font-display text-lg font-semibold text-[var(--monve-text)]">
-                              <Link
-                                to={`/product/${product.id}`}
-                                className="hover:underline underline-offset-4"
-                              >
-                                {product.name}
-                              </Link>
-                            </h2>
-                            <span className="font-mono-tabular text-base font-semibold text-[var(--monve-text)] shrink-0">
-                              {formatCurrency(product.price)}
-                            </span>
-                          </div>
-
-                          <p className="text-[13px] text-[var(--monve-text-muted)] leading-relaxed line-clamp-2">
-                            {product.description}
-                          </p>
-
-                          {product.sizes && (
-                            <p className="text-xs text-[var(--monve-text-subtle)]">
-                              Sizes: {product.sizes.join(', ')}
-                            </p>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-3 pt-4 border-t border-[var(--monve-border)]">
-                          <Link
-                            to={`/product/${product.id}`}
-                            className="flex-1 text-center px-4 py-2.5 squircle-btn bg-[var(--monve-btn-sec-bg)] border border-[var(--monve-border)] text-xs font-semibold text-[var(--monve-btn-sec-text)] hover:border-[var(--monve-border-strong)] transition-colors whitespace-nowrap"
+                      {/* Single text action: always visible on touch, fades in on hover/focus on desktop */}
+                      <div className="pt-1">
+                        {hasSizes ? (
+                          <button
+                            type="button"
+                            onClick={() => onSelectProduct(product)}
+                            className="text-sm text-[var(--monve-text)] underline-offset-4 hover:underline transition-opacity duration-200 cursor-pointer [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
                           >
-                            {product.sizes ? 'View & Sizes' : 'View Details'}
-                          </Link>
-
+                            Choose size
+                          </button>
+                        ) : (
                           <button
                             type="button"
                             onClick={() => handleQuickAdd(product)}
                             aria-label={`Add ${product.name} to bag`}
-                            className={`flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 squircle-btn text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)] ${
-                              isAdded
-                                ? 'bg-[var(--monve-text)] text-[var(--monve-bg)]'
-                                : 'bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] hover:bg-[var(--monve-btn-hover)]'
-                            }`}
+                            className="text-sm text-[var(--monve-text)] underline-offset-4 hover:underline transition-opacity duration-200 cursor-pointer [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
                           >
-                            {isAdded ? (
-                              <>
-                                <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Added</span>
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Add to Bag</span>
-                              </>
-                            )}
+                            {isAdded ? 'Added' : 'Add to bag'}
                           </button>
-                        </div>
+                        )}
                       </div>
-                    </motion.article>
-                  );
-                })}
-              </AnimatePresence>
-            </motion.div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           )}
 
           {/* Recently Viewed Strip */}

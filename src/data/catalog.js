@@ -28,7 +28,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-stride-01',
     name: 'Monve Stride 01',
-    subtitle: 'Architectural Runner · Charcoal Calfskin & Bone Suede',
+    subtitle: 'Low runner, charcoal calfskin and bone suede',
     category: 'shoes',
     price: 340,
     sizes: ['40', '41', '42', '43', '44'],
@@ -36,10 +36,10 @@ export const BASE_CATALOG_PRODUCTS = [
     imageAlt: 'Monve Stride 01 minimalist charcoal and bone runner sneaker',
     tag: 'Footwear',
     description:
-      'Low-profile architectural runner crafted from matte Italian calfskin, tonal suede overlays, and a custom sculpted dual-density sole.',
+      'Low-profile runner made from matte Italian calfskin, tonal suede overlays, and a dual-density rubber sole.',
     specs: [
       { label: 'Upper', value: 'Italian Calfskin + Suede' },
-      { label: 'Outsole', value: 'Sculpted Vibram Compound' },
+      { label: 'Outsole', value: 'Vibram Rubber Compound' },
       { label: 'Lining', value: 'Vegetable-Tanned Leather' },
       { label: 'Origin', value: 'Marche, Italy' },
     ],
@@ -47,7 +47,7 @@ export const BASE_CATALOG_PRODUCTS = [
   {
     id: 'monve-chelsea-boot',
     name: 'Monve Chelsea Boot',
-    subtitle: 'Obsidian Calfskin · Sculpted Lug Sole',
+    subtitle: 'Obsidian calfskin, lug sole',
     category: 'shoes',
     price: 490,
     sizes: ['40', '41', '42', '43', '44'],
@@ -55,7 +55,7 @@ export const BASE_CATALOG_PRODUCTS = [
     imageAlt: 'Monve Chelsea Boot in obsidian black full-grain calfskin',
     tag: 'Flagship Shoe',
     description:
-      'Whole-cut obsidian calfskin Chelsea boot shaped on a sharp architectural last with storm-welted construction and lightweight lug traction.',
+      'Whole-cut obsidian calfskin Chelsea boot shaped on a clean last with storm-welted construction and lightweight lug traction.',
     specs: [
       { label: 'Leather', value: 'Full-Grain Box Calf' },
       { label: 'Construction', value: '360° Storm Welt' },
@@ -74,7 +74,7 @@ export const BASE_CATALOG_PRODUCTS = [
     imageAlt: 'Monve Atelier Derby in warm taupe suede with matte black trim',
     tag: 'Footwear',
     description:
-      'Minimalist plain-toe derby pairing water-repellent Italian suede with matte calfskin piping and a clean stacked architectural heel.',
+      'Minimal plain-toe derby pairing water-repellent Italian suede with matte calfskin piping and a clean stacked heel.',
     specs: [
       { label: 'Upper', value: 'Hydro-Repellent Suede' },
       { label: 'Insole', value: 'Contoured Cork + Leather' },
@@ -112,7 +112,7 @@ export const BASE_CATALOG_PRODUCTS = [
     imageAlt: 'Monve Apex Sport obsidian engineered mesh running shoe with carbon stabilizer',
     tag: 'Sports Shoe',
     description:
-      'Architectural performance runner pairing breathable micro-knit mesh with a woven carbon-fiber heel stabilizer and sculpted dual-density midsole.',
+      'Lightweight runner pairing breathable micro-knit mesh with a woven carbon-fiber heel stabilizer and dual-density midsole.',
     specs: [
       { label: 'Upper', value: 'Engineered Micro-Knit' },
       { label: 'Stabilizer', value: 'Woven Carbon Clip' },
@@ -129,13 +129,13 @@ export const BASE_CATALOG_PRODUCTS = [
     price: 680,
     sizes: ['S', 'M', 'L', 'XL'],
     image: ASSETS.clothCoat,
-    imageAlt: 'Monve Trench Overcoat in deep charcoal architectural wool',
+    imageAlt: 'Monve Trench Overcoat in deep charcoal wool',
     tag: 'Flagship Apparel',
     description:
-      'Full-length architectural overcoat cut from 620 gsm double-faced virgin wool with concealed horn buttons and structured raglan shoulders.',
+      'Full-length overcoat cut from 620 gsm double-faced virgin wool with concealed horn buttons and structured raglan shoulders.',
     specs: [
       { label: 'Fabric', value: '620 gsm Virgin Wool' },
-      { label: 'Fit', value: 'Relaxed Architectural' },
+      { label: 'Fit', value: 'Relaxed' },
       { label: 'Closure', value: 'Concealed Horn Placket' },
       { label: 'Lining', value: 'Cupro Bemberg Satin' },
     ],
@@ -170,7 +170,7 @@ export const BASE_CATALOG_PRODUCTS = [
     imageAlt: 'Monve Merino Mock-Neck sweater in alabaster bone white',
     tag: 'Apparel',
     description:
-      'Dense 7-gauge extra-fine merino wool knit engineered to hold a sculptural mock-neck collar without pilling or losing tension.',
+      'Dense 7-gauge extra-fine merino wool knit engineered to hold a structured mock-neck collar without pilling or losing tension.',
     specs: [
       { label: 'Yarn', value: '100% Extra-Fine Merino' },
       { label: 'Gauge', value: '7-Gauge Heavy Rib' },
@@ -208,7 +208,7 @@ export const BASE_CATALOG_PRODUCTS = [
     imageAlt: 'Monve Heavyweight Hoodie in warm stone taupe 520gsm cotton',
     tag: 'Heavyweight Fleece',
     description:
-      'Sculptural full-zip layer loomed from 520 gsm organic loopwheel cotton with a double-faced architectural hood and tonal concealed hardware.',
+      'Heavy full-zip layer loomed from 520 gsm organic loopwheel cotton with a double-faced hood and tonal concealed hardware.',
     specs: [
       { label: 'Fabric', value: '520 gsm Loopwheel Terry' },
       { label: 'Zipper', value: '2-Way Concealed Matte' },
@@ -301,7 +301,7 @@ const PRODUCT_META = {
     stockBySize: { '40': 2, '41': 4, '42': 6, '43': 3, '44': 1 },
     completeLookIds: ['monve-trench-overcoat', 'monve-merino-knit', 'monve-open'],
     reviews: [
-      { id: 'r6', author: 'Sidharth R.', rating: 5, date: '2026-11-19', verified: true, fit: 'True to size', title: 'Architectural shape', body: 'Taupe suede reads refined without looking dressy or stiff.' },
+      { id: 'r6', author: 'Sidharth R.', rating: 5, date: '2026-11-19', verified: true, fit: 'True to size', title: 'Clean shape', body: 'Taupe suede reads refined without looking dressy or stiff.' },
       { id: 'r7', author: 'Elena V.', rating: 4, date: '2026-10-22', verified: true, fit: 'True to size', title: 'Great hydro treatment', body: 'Spills beaded straight off the suede right out of the box.' },
     ],
   },
@@ -322,7 +322,7 @@ const PRODUCT_META = {
     completeLookIds: ['monve-technical-jacket', 'monve-heavyweight-hoodie', 'monve-one'],
     reviews: [
       { id: 'r10', author: 'Arjun M.', rating: 5, date: '2026-12-10', verified: true, fit: 'True to size', title: 'Snappy heel lockdown', body: 'Used these for intervals and travel—super lightweight at 248g with real bounce.' },
-      { id: 'r11', author: 'Priya N.', rating: 5, date: '2026-12-02', verified: true, fit: 'True to size', title: 'Stealth gym runner', body: 'Finally a true performance shoe that still looks architectural with dark apparel.' },
+      { id: 'r11', author: 'Priya N.', rating: 5, date: '2026-12-02', verified: true, fit: 'True to size', title: 'Stealth gym runner', body: 'Finally a true performance shoe that still looks clean with dark apparel.' },
     ],
   },
   'monve-trench-overcoat': {
@@ -392,7 +392,7 @@ const PRODUCT_META = {
     completeLookIds: ['monve-dac-1', 'monve-merino-knit', 'monve-atelier-derby'],
     reviews: [
       { id: 'r24', author: 'Julian M.', rating: 5, date: '2026-12-01', verified: true, fit: 'Neutral clamp', title: 'Huge natural soundstage', body: 'Paired with the DAC-1, instrument separation and sub-bass extension are remarkable.' },
-      { id: 'r25', author: 'Meera V.', rating: 5, date: '2026-11-17', verified: true, fit: 'Open breathable', title: 'Heirloom industrial design', body: 'Copper honeycomb grille looks sculptural on a desk.' },
+      { id: 'r25', author: 'Meera V.', rating: 5, date: '2026-11-17', verified: true, fit: 'Open breathable', title: 'Heirloom industrial design', body: 'Copper honeycomb grille looks sharp on a desk.' },
     ],
   },
   'monve-dac-1': {
