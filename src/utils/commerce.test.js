@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {
   advanceOrderStatus,
   applyCoupon,
+  applyInventoryOverrides,
   calculateDiscountedTotals,
   cancelOrderRecord,
+  computeAdminMetrics,
   computeRatingBreakdown,
   createOrderRecord,
   estimateDeliveryByPincode,
@@ -12,7 +14,9 @@ import {
   getAvailableStock,
   pushRecentlyViewed,
   requestReturnRecord,
+  setOrderStatus,
   toggleWishlistItem,
+  updateInventoryOverride,
 } from './commerce.js';
 
 const MOCK_CATALOG = [
@@ -142,4 +146,35 @@ test('order lifecycle advances, cancels before shipment, and requests return aft
   assert.equal(order.status, 'Delivered');
   order = requestReturnRecord(order, 'Need size 43');
   assert.equal(order.status, 'Return Requested');
+});
+
+test('admin inventory overrides and revenue metrics calculate accurately', () => {
+  const updatedOverrides = updateInventoryOverride({}, MOCK_CATALOG[0], '42', 9);
+  const adjusted = applyInventoryOverrides(MOCK_CATALOG, updatedOverrides);
+  assert.equal(getAvailableStock(adjusted[0], '42'), 9);
+
+  const scalarOverrides = updateInventoryOverride(updatedOverrides, MOCK_CATALOG[2], '', 1);
+  const adjustedScalar = applyInventoryOverrides(MOCK_CATALOG, scalarOverrides);
+  assert.equal(getAvailableStock(adjustedScalar[2]), 1);
+
+  const orders = [
+    {
+      id: 'O1',
+      status: 'Shipped',
+      total: 365,
+      items: [{ productId: 'shoe-a', price: 365, quantity: 1 }],
+    },
+    {
+      id: 'O2',
+      status: 'Cancelled',
+      total: 220,
+      items: [{ productId: 'pant-b', price: 220, quantity: 1 }],
+    },
+  ];
+  const metrics = computeAdminMetrics(adjustedScalar, orders);
+  assert.equal(metrics.totalRevenue, 365);
+  assert.equal(metrics.revenueByCategory.shoes, 365);
+  assert.equal(metrics.revenueByCategory.clothes, 0);
+  assert.equal(metrics.totalOrders, 2);
+  assert.equal(setOrderStatus(orders[0], 'Delivered').status, 'Delivered');
 });

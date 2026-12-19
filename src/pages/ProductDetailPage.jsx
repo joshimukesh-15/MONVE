@@ -29,6 +29,7 @@ import { RecentlyViewedStrip } from '../components/RecentlyViewedStrip.jsx';
 import { ResilientImage } from '../components/ResilientImage.jsx';
 
 export default function ProductDetailPage({
+  products = CATALOG_PRODUCTS,
   wishlistIds,
   recentlyViewedProducts,
   customReviewsByProduct,
@@ -39,8 +40,8 @@ export default function ProductDetailPage({
 }) {
   const { productId } = useParams();
   const product = useMemo(
-    () => CATALOG_PRODUCTS.find((p) => p.id === productId) || null,
-    [productId]
+    () => products.find((p) => p.id === productId) || null,
+    [products, productId]
   );
 
   const [selectedSize, setSelectedSize] = useState('');
@@ -103,7 +104,7 @@ export default function ProductDetailPage({
   const ratingStats = computeRatingBreakdown(product.reviews, productCustomReviews);
 
   const completeLookProducts = (product.completeLookIds || [])
-    .map((id) => CATALOG_PRODUCTS.find((p) => p.id === id))
+    .map((id) => products.find((p) => p.id === id))
     .filter(Boolean);
 
   const handlePincodeSubmit = (event) => {

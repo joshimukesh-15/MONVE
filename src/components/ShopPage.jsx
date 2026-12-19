@@ -52,6 +52,7 @@ function loadRecentSearches() {
 }
 
 export function ShopPage({
+  products = CATALOG_PRODUCTS,
   activeCategory,
   wishlistIds,
   recentlyViewedProducts,
@@ -143,7 +144,7 @@ export function ShopPage({
 
   const visibleProducts = useMemo(
     () =>
-      filterAndSortProducts(CATALOG_PRODUCTS, {
+      filterAndSortProducts(products, {
         category: activeCategory,
         query: debouncedQuery,
         sizes: selectedSizes,
@@ -151,18 +152,18 @@ export function ShopPage({
         inStockOnly,
         sortBy,
       }),
-    [activeCategory, debouncedQuery, selectedSizes, maxPrice, inStockOnly, sortBy]
+    [products, activeCategory, debouncedQuery, selectedSizes, maxPrice, inStockOnly, sortBy]
   );
 
   const searchSuggestions = useMemo(() => {
     const q = searchInput.trim().toLowerCase();
     if (!q) return [];
-    return CATALOG_PRODUCTS.filter((product) =>
+    return products.filter((product) =>
       `${product.name} ${product.subtitle} ${product.category} ${product.tag || ''}`
         .toLowerCase()
         .includes(q)
     ).slice(0, 5);
-  }, [searchInput]);
+  }, [products, searchInput]);
 
   const activeFilterChips = [];
   if (debouncedQuery.trim()) {
@@ -268,8 +269,8 @@ export function ShopPage({
                   const isActive = activeCategory === tab.id;
                   const count =
                     tab.id === 'all'
-                      ? CATALOG_PRODUCTS.length
-                      : CATALOG_PRODUCTS.filter((p) => p.category === tab.id)
+                      ? products.length
+                      : products.filter((p) => p.category === tab.id)
                           .length;
 
                   return (
@@ -563,7 +564,7 @@ export function ShopPage({
               </div>
 
               <span className="text-xs font-mono-tabular text-[var(--monve-text-subtle)]">
-                Showing {visibleProducts.length} of {CATALOG_PRODUCTS.length} products
+                Showing {visibleProducts.length} of {products.length} products
               </span>
             </div>
           </div>

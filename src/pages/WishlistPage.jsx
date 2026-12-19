@@ -6,12 +6,13 @@ import { getAvailableStock } from '../utils/commerce.js';
 import { ResilientImage } from '../components/ResilientImage.jsx';
 
 export default function WishlistPage({
+  products = CATALOG_PRODUCTS,
   wishlistIds,
   onToggleWishlist,
   onMoveToBag,
 }) {
   const savedProducts = wishlistIds
-    .map((id) => CATALOG_PRODUCTS.find((p) => p.id === id))
+    .map((id) => products.find((p) => p.id === id))
     .filter(Boolean);
 
   return (

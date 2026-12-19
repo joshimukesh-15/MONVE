@@ -429,3 +429,97 @@ export function requestReturnRecord(order, reason = 'Size exchange requested') {
     ],
   };
 }
+
+export function setOrderStatus(order, nextStatus) {
+  if (!order || order.status === nextStatus) return order;
+  return {
+    ...order,
+    status: nextStatus,
+    statusHistory: [
+      ...(order.statusHistory || []),
+      { status: nextStatus, date: new Date().toISOString() },
+    ],
+  };
+}
+
+export function applyInventoryOverrides(products, overrides = {}) {
+  if (!overrides || Object.keys(overrides).length === 0) return products;
+  return products.map((product) => {
+    const entry = overrides[product.id];
+    if (!entry) return product;
+    if (product.stockBySize) {
+      return {
+        ...product,
+        stockBySize: { ...product.stockBySize, ...entry },
+      };
+    }
+    return {
+      ...product,
+      stock:
+        typeof entry.__scalar === 'number'
+          ? Math.max(0, entry.__scalar)
+          : product.stock,
+    };
+  });
+}
+
+export function updateInventoryOverride(overrides, product, size, nextQty) {
+  const safeQty = Math.max(0, Math.floor(Number(nextQty) || 0));
+  const prevEntry = overrides[product.id] || {};
+  if (product.stockBySize && size) {
+    return {
+      ...overrides,
+      [product.id]: { ...prevEntry, [size]: safeQty },
+    };
+  }
+  return {
+    ...overrides,
+    [product.id]: { ...prevEntry, __scalar: safeQty },
+  };
+}
+
+export function computeAdminMetrics(products = [], orders = []) {
+  const validOrders = orders.filter((o) => o.status !== 'Cancelled');
+  const totalRevenue = validOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+
+  const revenueByCategory = { shoes: 0, clothes: 0, audio: 0 };
+  const productCategoryMap = new Map(products.map((p) => [p.id, p.category]));
+
+  validOrders.forEach((order) => {
+    (order.items || []).forEach((item) => {
+      const cat = productCategoryMap.get(item.productId) || 'clothes';
+      if (typeof revenueByCategory[cat] === 'number') {
+        revenueByCategory[cat] += item.price * item.quantity;
+      }
+    });
+  });
+
+  let totalUnits = 0;
+  let lowStockCount = 0;
+  let outOfStockCount = 0;
+
+  products.forEach((product) => {
+    if (product.stockBySize) {
+      Object.values(product.stockBySize).forEach((qty) => {
+        totalUnits += qty;
+        if (qty <= 0) outOfStockCount += 1;
+        else if (qty <= 2) lowStockCount += 1;
+      });
+    } else {
+      const qty = typeof product.stock === 'number' ? product.stock : 0;
+      totalUnits += qty;
+      if (qty <= 0) outOfStockCount += 1;
+      else if (qty <= 2) lowStockCount += 1;
+    }
+  });
+
+  return {
+    totalRevenue,
+    totalOrders: orders.length,
+    activeOrders: validOrders.length,
+    totalUnits,
+    lowStockCount,
+    outOfStockCount,
+    revenueByCategory,
+  };
+}

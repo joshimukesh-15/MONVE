@@ -6,8 +6,10 @@ import {
   Menu,
   Moon,
   Package,
+  ShieldCheck,
   ShoppingBag,
   Sun,
+  User,
   X,
 } from 'lucide-react';
 
@@ -28,6 +30,8 @@ export function Navbar({
   const isAudio = pathname === '/shop/audio';
   const isWishlist = pathname === '/wishlist';
   const isOrders = pathname.startsWith('/orders');
+  const isAccount = pathname === '/account';
+  const isAdmin = pathname === '/admin';
 
   const navLinkClass = (isActive) =>
     `transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--monve-accent)] ${
@@ -80,6 +84,9 @@ export function Navbar({
           <Link to="/orders" className={navLinkClass(isOrders)}>
             Orders
           </Link>
+          <Link to="/admin" className={navLinkClass(isAdmin)}>
+            Admin
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -103,6 +110,20 @@ export function Navbar({
               {theme === 'dark' ? 'Light' : 'Dark'}
             </span>
           </button>
+
+          {/* Account Link */}
+          <Link
+            to="/account"
+            data-testid="nav-account-link"
+            aria-label="Open account and saved addresses"
+            className={`hidden sm:inline-flex items-center justify-center w-9 h-9 squircle-btn border transition-colors shrink-0 ${
+              isAccount
+                ? 'bg-[var(--monve-surface)] border-[var(--monve-accent)] text-[var(--monve-text)]'
+                : 'bg-[var(--monve-btn-sec-bg)] border-[var(--monve-border)] text-[var(--monve-text)] hover:border-[var(--monve-border-strong)]'
+            }`}
+          >
+            <User className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
 
           {/* Wishlist Link */}
           <Link
@@ -211,6 +232,14 @@ export function Navbar({
             <Link to="/orders" onClick={closeMobile} className={`${navLinkClass(isOrders)} inline-flex items-center gap-2`}>
               <Package className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Orders &amp; Tracking</span>
+            </Link>
+            <Link to="/account" onClick={closeMobile} className={`${navLinkClass(isAccount)} inline-flex items-center gap-2`}>
+              <User className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Account &amp; Addresses</span>
+            </Link>
+            <Link to="/admin" onClick={closeMobile} className={`${navLinkClass(isAdmin)} inline-flex items-center gap-2`}>
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Admin Ops</span>
             </Link>
           </nav>
         </div>

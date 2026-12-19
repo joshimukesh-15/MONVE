@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BrowserRouter,
-  Navigate,
   Route,
   Routes,
   useLocation,
@@ -10,11 +9,13 @@ import {
 } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { CartDrawer } from './components/CartDrawer.jsx';
+import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { Footer } from './components/Footer.jsx';
 import { LandingPage } from './components/LandingPage.jsx';
 import { Navbar } from './components/Navbar.jsx';
 import { ProductModal } from './components/ProductModal.jsx';
 import { ShopPage } from './components/ShopPage.jsx';
+import { ToastHost } from './components/ToastHost.jsx';
 import { CATALOG_PRODUCTS } from './data/catalog.js';
 import {
   addToCart,
@@ -23,19 +24,25 @@ import {
 } from './utils/cart.js';
 import {
   advanceOrderStatus,
+  applyInventoryOverrides,
   calculateDiscountedTotals,
   cancelOrderRecord,
   pushRecentlyViewed,
   requestReturnRecord,
   SEED_ADDRESSES,
   SEED_ORDERS,
+  setOrderStatus,
   toggleWishlistItem,
+  updateInventoryOverride,
 } from './utils/commerce.js';
 
 const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage.jsx'));
 const WishlistPage = lazy(() => import('./pages/WishlistPage.jsx'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage.jsx'));
 const OrdersPage = lazy(() => import('./pages/OrdersPage.jsx'));
+const AccountPage = lazy(() => import('./pages/AccountPage.jsx'));
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 const STORAGE_KEYS = {
   cart: 'monve_multi_bag_v1',
@@ -46,6 +53,8 @@ const STORAGE_KEYS = {
   addresses: 'monve_addresses_v1',
   orders: 'monve_orders_v1',
   reviews: 'monve_reviews_v1',
+  inventory: 'monve_inventory_overrides_v1',
+  role: 'monve_demo_role_v1',
 };
 
 function loadJson(key, fallback) {
@@ -95,6 +104,7 @@ function RouteFallback() {
 }
 
 function ShopRouteWrapper({
+  products,
   wishlistIds,
   recentlyViewedProducts,
   onToggleWishlist,
@@ -107,6 +117,7 @@ function ShopRouteWrapper({
 
   return (
     <ShopPage
+      products={products}
       activeCategory={activeCategory}
       wishlistIds={wishlistIds}
       recentlyViewedProducts={recentlyViewedProducts}
@@ -121,6 +132,10 @@ function MonveAppShell() {
   const navigate = useNavigate();
 
   const [theme, setTheme] = useState(loadInitialTheme);
+  const [userRole, setUserRole] = useState(() => loadJson(STORAGE_KEYS.role, 'customer'));
+  const [inventoryOverrides, setInventoryOverrides] = useState(() =>
+    loadJson(STORAGE_KEYS.inventory, {})
+  );
   const [cartItems, setCartItems] = useState(() => loadJson(STORAGE_KEYS.cart, []));
   const [wishlistIds, setWishlistIds] = useState(() =>
     loadJson(STORAGE_KEYS.wishlist, [])
@@ -142,6 +157,19 @@ function MonveAppShell() {
   );
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [modalEntry, setModalEntry] = useState(null);
+  const [toasts, setToasts] = useState([]);
+
+  const showToast = useCallback((message, tone = 'success') => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev.slice(-2), { id, message, tone }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 2800);
+  }, []);
+
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -152,6 +180,8 @@ function MonveAppShell() {
     }
   }, [theme]);
 
+  useEffect(() => saveJson(STORAGE_KEYS.role, userRole), [userRole]);
+  useEffect(() => saveJson(STORAGE_KEYS.inventory, inventoryOverrides), [inventoryOverrides]);
   useEffect(() => saveJson(STORAGE_KEYS.cart, cartItems), [cartItems]);
   useEffect(() => saveJson(STORAGE_KEYS.wishlist, wishlistIds), [wishlistIds]);
   useEffect(() => saveJson(STORAGE_KEYS.recent, recentlyViewedIds), [recentlyViewedIds]);
@@ -160,14 +190,19 @@ function MonveAppShell() {
   useEffect(() => saveJson(STORAGE_KEYS.orders, orders), [orders]);
   useEffect(() => saveJson(STORAGE_KEYS.reviews, customReviewsByProduct), [customReviewsByProduct]);
 
+  const liveProducts = useMemo(
+    () => applyInventoryOverrides(CATALOG_PRODUCTS, inventoryOverrides),
+    [inventoryOverrides]
+  );
+
   const totals = calculateDiscountedTotals(cartItems, appliedCouponCode);
 
   const recentlyViewedProducts = useMemo(
     () =>
       recentlyViewedIds
-        .map((id) => CATALOG_PRODUCTS.find((p) => p.id === id))
+        .map((id) => liveProducts.find((p) => p.id === id))
         .filter(Boolean),
-    [recentlyViewedIds]
+    [recentlyViewedIds, liveProducts]
   );
 
   const toggleTheme = () => {
@@ -181,80 +216,187 @@ function MonveAppShell() {
     [navigate]
   );
 
-  const handleAddToCart = useCallback((product, quantity = 1, size = '') => {
-    setCartItems((prev) => addToCart(prev, product, quantity, size));
-  }, []);
+  const handleAddToCart = useCallback(
+    (product, quantity = 1, size = '') => {
+      setCartItems((prev) => addToCart(prev, product, quantity, size));
+      showToast(`Added ${product.name}${size ? ` (Size ${size})` : ''} to bag.`);
+    },
+    [showToast]
+  );
 
-  const handleModalAdd = useCallback((product, quantity = 1, size = '') => {
-    setCartItems((prev) => addToCart(prev, product, quantity, size));
-    setIsCartOpen(true);
-  }, []);
+  const handleModalAdd = useCallback(
+    (product, quantity = 1, size = '') => {
+      setCartItems((prev) => addToCart(prev, product, quantity, size));
+      setIsCartOpen(true);
+      showToast(`Added ${product.name}${size ? ` (Size ${size})` : ''} to bag.`);
+    },
+    [showToast]
+  );
 
-  const handleToggleWishlist = useCallback((productId) => {
-    setWishlistIds((prev) => toggleWishlistItem(prev, productId));
-  }, []);
+  const handleToggleWishlist = useCallback(
+    (productId) => {
+      const exists = wishlistIds.includes(productId);
+      setWishlistIds((prev) => toggleWishlistItem(prev, productId));
+      const product = liveProducts.find((p) => p.id === productId);
+      if (product) {
+        showToast(
+          exists
+            ? `Removed ${product.name} from wishlist.`
+            : `Saved ${product.name} to wishlist.`,
+          'info'
+        );
+      }
+    },
+    [wishlistIds, liveProducts, showToast]
+  );
 
   const handleRecordView = useCallback((productId) => {
     setRecentlyViewedIds((prev) => pushRecentlyViewed(prev, productId, 6));
   }, []);
 
-  const handleMoveWishlistToBag = useCallback((product, size) => {
-    setCartItems((prev) => addToCart(prev, product, 1, size));
-    setWishlistIds((prev) => prev.filter((id) => id !== product.id));
-    setIsCartOpen(true);
-  }, []);
+  const handleMoveWishlistToBag = useCallback(
+    (product, size) => {
+      setCartItems((prev) => addToCart(prev, product, 1, size));
+      setWishlistIds((prev) => prev.filter((id) => id !== product.id));
+      setIsCartOpen(true);
+      showToast(`Moved ${product.name} to bag.`);
+    },
+    [showToast]
+  );
 
-  const handleSaveForLater = useCallback((item) => {
-    setCartItems((prev) => removeFromCart(prev, item.key));
-    setWishlistIds((prev) =>
-      prev.includes(item.productId) ? prev : [item.productId, ...prev]
-    );
-  }, []);
+  const handleSaveForLater = useCallback(
+    (item) => {
+      setCartItems((prev) => removeFromCart(prev, item.key));
+      setWishlistIds((prev) =>
+        prev.includes(item.productId) ? prev : [item.productId, ...prev]
+      );
+      showToast(`Saved ${item.name} for later.`, 'info');
+    },
+    [showToast]
+  );
 
-  const handleAddReview = useCallback((productId, review) => {
-    setCustomReviewsByProduct((prev) => ({
-      ...prev,
-      [productId]: [review, ...(prev[productId] || [])],
-    }));
-  }, []);
+  const handleAddReview = useCallback(
+    (productId, review) => {
+      setCustomReviewsByProduct((prev) => ({
+        ...prev,
+        [productId]: [review, ...(prev[productId] || [])],
+      }));
+      showToast('Review submitted. Thank you for sharing.');
+    },
+    [showToast]
+  );
 
-  const handleSaveAddress = useCallback((newAddr) => {
-    setAddresses((prev) => [newAddr, ...prev]);
-  }, []);
+  const handleSaveAddress = useCallback(
+    (newAddr) => {
+      setAddresses((prev) => [newAddr, ...prev]);
+      showToast(`Saved "${newAddr.label}" address.`);
+    },
+    [showToast]
+  );
 
-  const handleDeleteAddress = useCallback((addrId) => {
-    setAddresses((prev) => prev.filter((a) => a.id !== addrId));
-  }, []);
+  const handleSetDefaultAddress = useCallback(
+    (addrId) => {
+      setAddresses((prev) =>
+        prev.map((a) => ({ ...a, isDefault: a.id === addrId }))
+      );
+      showToast('Updated default shipping address.', 'info');
+    },
+    [showToast]
+  );
 
-  const handlePlaceOrder = useCallback((order) => {
-    setOrders((prev) => [order, ...prev]);
-    setCartItems([]);
-    setAppliedCouponCode('');
-  }, []);
+  const handleDeleteAddress = useCallback(
+    (addrId) => {
+      setAddresses((prev) => prev.filter((a) => a.id !== addrId));
+      showToast('Address removed.', 'info');
+    },
+    [showToast]
+  );
 
-  const handleAdvanceOrderStatus = useCallback((orderId) => {
-    setOrders((prev) =>
-      prev.map((order) =>
-        order.id === orderId ? advanceOrderStatus(order) : order
-      )
-    );
-  }, []);
+  const handlePlaceOrder = useCallback(
+    (order) => {
+      setOrders((prev) => [order, ...prev]);
+      setCartItems([]);
+      setAppliedCouponCode('');
+      showToast(`Order ${order.id} placed successfully.`);
+    },
+    [showToast]
+  );
 
-  const handleCancelOrder = useCallback((orderId, reason) => {
-    setOrders((prev) =>
-      prev.map((order) =>
-        order.id === orderId ? cancelOrderRecord(order, reason) : order
-      )
-    );
-  }, []);
+  const handleAdvanceOrderStatus = useCallback(
+    (orderId) => {
+      setOrders((prev) =>
+        prev.map((order) =>
+          order.id === orderId ? advanceOrderStatus(order) : order
+        )
+      );
+      showToast(`Updated shipment status for ${orderId}.`);
+    },
+    [showToast]
+  );
 
-  const handleRequestReturn = useCallback((orderId, reason) => {
-    setOrders((prev) =>
-      prev.map((order) =>
-        order.id === orderId ? requestReturnRecord(order, reason) : order
-      )
-    );
-  }, []);
+  const handleSetOrderStatus = useCallback(
+    (orderId, nextStatus) => {
+      setOrders((prev) =>
+        prev.map((order) =>
+          order.id === orderId ? setOrderStatus(order, nextStatus) : order
+        )
+      );
+      showToast(`Order ${orderId} set to ${nextStatus}.`);
+    },
+    [showToast]
+  );
+
+  const handleCancelOrder = useCallback(
+    (orderId, reason) => {
+      setOrders((prev) =>
+        prev.map((order) =>
+          order.id === orderId ? cancelOrderRecord(order, reason) : order
+        )
+      );
+      showToast(`Order ${orderId} cancelled.`, 'info');
+    },
+    [showToast]
+  );
+
+  const handleRequestReturn = useCallback(
+    (orderId, reason) => {
+      setOrders((prev) =>
+        prev.map((order) =>
+          order.id === orderId ? requestReturnRecord(order, reason) : order
+        )
+      );
+      showToast(`Return requested for ${orderId}.`, 'info');
+    },
+    [showToast]
+  );
+
+  const handleUpdateStock = useCallback(
+    (product, size, nextQty) => {
+      setInventoryOverrides((prev) =>
+        updateInventoryOverride(prev, product, size, nextQty)
+      );
+      showToast(
+        `Stock updated: ${product.name}${size ? ` (${size})` : ''} → ${Math.max(
+          0,
+          nextQty
+        )}`
+      );
+    },
+    [showToast]
+  );
+
+  const handleResetStock = useCallback(() => {
+    setInventoryOverrides({});
+    showToast('Inventory reset to default catalog quantities.', 'info');
+  }, [showToast]);
+
+  const handleSwitchRole = useCallback(
+    (nextRole) => {
+      setUserRole(nextRole);
+      showToast(`Switched demo session to ${nextRole.toUpperCase()} view.`, 'info');
+    },
+    [showToast]
+  );
 
   return (
     <MotionConfig
@@ -290,6 +432,7 @@ function MonveAppShell() {
                 path="/shop"
                 element={
                   <ShopRouteWrapper
+                    products={liveProducts}
                     wishlistIds={wishlistIds}
                     recentlyViewedProducts={recentlyViewedProducts}
                     onToggleWishlist={handleToggleWishlist}
@@ -304,6 +447,7 @@ function MonveAppShell() {
                 path="/shop/:category"
                 element={
                   <ShopRouteWrapper
+                    products={liveProducts}
                     wishlistIds={wishlistIds}
                     recentlyViewedProducts={recentlyViewedProducts}
                     onToggleWishlist={handleToggleWishlist}
@@ -318,6 +462,7 @@ function MonveAppShell() {
                 path="/product/:productId"
                 element={
                   <ProductDetailPage
+                    products={liveProducts}
                     wishlistIds={wishlistIds}
                     recentlyViewedProducts={recentlyViewedProducts}
                     customReviewsByProduct={customReviewsByProduct}
@@ -332,6 +477,7 @@ function MonveAppShell() {
                 path="/wishlist"
                 element={
                   <WishlistPage
+                    products={liveProducts}
                     wishlistIds={wishlistIds}
                     onToggleWishlist={handleToggleWishlist}
                     onMoveToBag={handleMoveWishlistToBag}
@@ -375,7 +521,36 @@ function MonveAppShell() {
                   />
                 }
               />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route
+                path="/account"
+                element={
+                  <AccountPage
+                    userRole={userRole}
+                    onSwitchRole={handleSwitchRole}
+                    addresses={addresses}
+                    ordersCount={orders.length}
+                    wishlistCount={wishlistIds.length}
+                    onSaveAddress={handleSaveAddress}
+                    onSetDefaultAddress={handleSetDefaultAddress}
+                    onDeleteAddress={handleDeleteAddress}
+                  />
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <AdminPage
+                    products={liveProducts}
+                    orders={orders}
+                    userRole={userRole}
+                    onSwitchRole={handleSwitchRole}
+                    onUpdateStock={handleUpdateStock}
+                    onResetStock={handleResetStock}
+                    onSetOrderStatus={handleSetOrderStatus}
+                  />
+                }
+              />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </main>
@@ -402,8 +577,14 @@ function MonveAppShell() {
           isOpen={isCartOpen}
           items={cartItems}
           appliedCouponCode={appliedCouponCode}
-          onApplyCoupon={setAppliedCouponCode}
-          onClearCoupon={() => setAppliedCouponCode('')}
+          onApplyCoupon={(code) => {
+            setAppliedCouponCode(code);
+            showToast(`Promo ${code} applied.`);
+          }}
+          onClearCoupon={() => {
+            setAppliedCouponCode('');
+            showToast('Promo code removed.', 'info');
+          }}
           onClose={() => setIsCartOpen(false)}
           onUpdateQuantity={(key, delta) =>
             setCartItems((prev) => updateCartQuantity(prev, key, delta))
@@ -413,6 +594,8 @@ function MonveAppShell() {
           }
           onSaveForLater={handleSaveForLater}
         />
+
+        <ToastHost toasts={toasts} onDismiss={dismissToast} />
       </div>
     </MotionConfig>
   );
@@ -420,8 +603,10 @@ function MonveAppShell() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <MonveAppShell />
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <MonveAppShell />
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }

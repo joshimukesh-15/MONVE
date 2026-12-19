@@ -24,7 +24,7 @@ export function Footer() {
 
         <nav
           aria-label="Footer Navigation"
-          className="flex flex-wrap gap-7 text-xs text-[var(--monve-text-subtle)]"
+          className="flex flex-wrap gap-5 text-xs text-[var(--monve-text-subtle)] whitespace-nowrap"
         >
           <Link to="/" className="hover:text-[var(--monve-text)] transition-colors">
             Landing
@@ -46,6 +46,12 @@ export function Footer() {
           </Link>
           <Link to="/orders" className="hover:text-[var(--monve-text)] transition-colors">
             Orders
+          </Link>
+          <Link to="/account" className="hover:text-[var(--monve-text)] transition-colors">
+            Account
+          </Link>
+          <Link to="/admin" className="hover:text-[var(--monve-text)] transition-colors">
+            Admin Ops
           </Link>
         </nav>
 
