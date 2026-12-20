@@ -71,12 +71,9 @@ export function SearchOverlay({ isOpen, onClose, products = [], triggerRef, head
     return () => window.clearTimeout(timer);
   }, [query]);
 
-  // Close on Escape and lock background body scroll while open
+  // Close on Escape (avoid mutating body overflow so scrollbars never shift)
   useEffect(() => {
     if (!isOpen) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const onKeyDown = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -85,7 +82,6 @@ export function SearchOverlay({ isOpen, onClose, products = [], triggerRef, head
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [isOpen, onClose]);
@@ -167,7 +163,7 @@ export function SearchOverlay({ isOpen, onClose, products = [], triggerRef, head
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={onClose}
-            className="absolute inset-0 w-full h-full cursor-default"
+            className="absolute inset-0 w-full h-full cursor-default overflow-hidden overscroll-contain"
             style={{ backgroundColor: 'var(--monve-overlay)' }}
           />
 
@@ -177,7 +173,7 @@ export function SearchOverlay({ isOpen, onClose, products = [], triggerRef, head
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full bg-[var(--monve-surface)] border-b border-[var(--monve-border)] text-[var(--monve-text)] overflow-y-auto"
+            className="relative z-10 w-full bg-[var(--monve-surface)] border-b border-[var(--monve-border)] text-[var(--monve-text)] overflow-y-auto overscroll-contain"
             style={{ maxHeight: `calc(100svh - ${topOffset}px)` }}
           >
             <div className="max-w-[1040px] mx-auto px-4 sm:px-6 md:px-10 py-6 sm:py-8 space-y-6">

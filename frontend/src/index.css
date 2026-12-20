@@ -88,6 +88,16 @@ body {
   color: var(--monve-text);
 }
 
+/* Native dialog scroll containment (progressive enhancement without body overflow hacks) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 /* Synchronized in-place color morph — content stays 100% visible every frame */
 html.monve-theme-morph,
 html.monve-theme-morph body,

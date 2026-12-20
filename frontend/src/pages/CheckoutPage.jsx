@@ -256,67 +256,122 @@ export default function CheckoutPage({
                       onDetected={handleGpsAddressDetected}
                     />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <input
-                        type="text"
-                        placeholder="Label (Home / Office)"
-                        value={newAddress.label}
-                        onChange={(e) => setNewAddress((a) => ({ ...a, label: e.target.value }))}
-                        className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                      />
-                      <input
-                        type="text"
+                      <div className="space-y-1">
+                        <label htmlFor="checkout-addr-label" className="block text-xs font-medium text-[var(--monve-text)]">
+                          Address label
+                        </label>
+                        <input
+                          id="checkout-addr-label"
+                          name="addressLabel"
+                          type="text"
+                          value={newAddress.label}
+                          onChange={(e) => setNewAddress((a) => ({ ...a, label: e.target.value }))}
+                          className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="checkout-addr-name" className="block text-xs font-medium text-[var(--monve-text)]">
+                          Full name
+                        </label>
+                        <input
+                          id="checkout-addr-name"
+                          name="name"
+                          type="text"
+                          autoComplete="name"
+                          required
+                          value={newAddress.fullName}
+                          onChange={(e) => setNewAddress((a) => ({ ...a, fullName: e.target.value }))}
+                          className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="checkout-addr-phone" className="block text-xs font-medium text-[var(--monve-text)]">
+                          Phone number
+                        </label>
+                        <input
+                          id="checkout-addr-phone"
+                          name="tel"
+                          type="tel"
+                          autoComplete="tel"
+                          value={newAddress.phone}
+                          onChange={(e) => setNewAddress((a) => ({ ...a, phone: e.target.value }))}
+                          className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="checkout-addr-email" className="block text-xs font-medium text-[var(--monve-text)]">
+                          Email address
+                        </label>
+                        <input
+                          id="checkout-addr-email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          value={newAddress.email}
+                          onChange={(e) => setNewAddress((a) => ({ ...a, email: e.target.value }))}
+                          className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="checkout-addr-street" className="block text-xs font-medium text-[var(--monve-text)]">
+                        Street address
+                      </label>
+                      <textarea
+                        id="checkout-addr-street"
+                        name="street-address"
+                        rows={2}
+                        autoComplete="street-address"
                         required
-                        placeholder="Full name"
-                        value={newAddress.fullName}
-                        onChange={(e) => setNewAddress((a) => ({ ...a, fullName: e.target.value }))}
-                        className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                      />
-                      <input
-                        type="tel"
-                        placeholder="Phone"
-                        value={newAddress.phone}
-                        onChange={(e) => setNewAddress((a) => ({ ...a, phone: e.target.value }))}
-                        className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                      />
-                      <input
-                        type="email"
-                        placeholder="Email"
-                        value={newAddress.email}
-                        onChange={(e) => setNewAddress((a) => ({ ...a, email: e.target.value }))}
-                        className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                        value={newAddress.address}
+                        onChange={(e) => setNewAddress((a) => ({ ...a, address: e.target.value }))}
+                        className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)] resize-y"
                       />
                     </div>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Street address"
-                      value={newAddress.address}
-                      onChange={(e) => setNewAddress((a) => ({ ...a, address: e.target.value }))}
-                      className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                    />
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <input
-                        type="text"
-                        placeholder="City"
-                        value={newAddress.city}
-                        onChange={(e) => setNewAddress((a) => ({ ...a, city: e.target.value }))}
-                        className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                      />
-                      <input
-                        type="text"
-                        placeholder="State"
-                        value={newAddress.state}
-                        onChange={(e) => setNewAddress((a) => ({ ...a, state: e.target.value }))}
-                        className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                      />
-                      <input
-                        type="text"
-                        required
-                        placeholder="Postal / Pincode"
-                        value={newAddress.postalCode}
-                        onChange={(e) => setNewAddress((a) => ({ ...a, postalCode: e.target.value }))}
-                        className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs tabular-nums text-[var(--monve-text)]"
-                      />
+                      <div className="space-y-1">
+                        <label htmlFor="checkout-addr-city" className="block text-xs font-medium text-[var(--monve-text)]">
+                          City
+                        </label>
+                        <input
+                          id="checkout-addr-city"
+                          name="address-level2"
+                          type="text"
+                          autoComplete="address-level2"
+                          value={newAddress.city}
+                          onChange={(e) => setNewAddress((a) => ({ ...a, city: e.target.value }))}
+                          className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="checkout-addr-state" className="block text-xs font-medium text-[var(--monve-text)]">
+                          State
+                        </label>
+                        <input
+                          id="checkout-addr-state"
+                          name="address-level1"
+                          type="text"
+                          autoComplete="address-level1"
+                          value={newAddress.state}
+                          onChange={(e) => setNewAddress((a) => ({ ...a, state: e.target.value }))}
+                          className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="checkout-addr-postal" className="block text-xs font-medium text-[var(--monve-text)]">
+                          Postal / Pincode
+                        </label>
+                        <input
+                          id="checkout-addr-postal"
+                          name="postal-code"
+                          type="text"
+                          autoComplete="postal-code"
+                          required
+                          value={newAddress.postalCode}
+                          onChange={(e) => setNewAddress((a) => ({ ...a, postalCode: e.target.value }))}
+                          className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs tabular-nums text-[var(--monve-text)]"
+                        />
+                      </div>
                     </div>
                     {addressError && (
                       <p className="text-xs text-[var(--monve-danger)]">{addressError}</p>
@@ -593,16 +648,21 @@ export default function CheckoutPage({
 
             {/* Promo Code Form */}
             <form onSubmit={handleApplyCouponSubmit} className="space-y-2 pt-3 border-t border-[var(--monve-border)]">
-              <div className="flex items-center gap-1.5 text-[11px] tabular-nums text-[var(--monve-text-subtle)]">
+              <label
+                htmlFor="checkout-coupon-input"
+                className="flex items-center gap-1.5 text-[11px] tabular-nums text-[var(--monve-text-subtle)]"
+              >
                 <Tag className="w-3.5 h-3.5 text-[var(--monve-accent)]" aria-hidden="true" />
-                <span>Promo Code (MONVE10, WELCOME50, ARCHIVE15)</span>
-              </div>
+                <span>Promo code (MONVE10, WELCOME50, ARCHIVE15)</span>
+              </label>
               <div className="flex gap-2">
                 <input
+                  id="checkout-coupon-input"
+                  name="couponCode"
                   type="text"
+                  autoComplete="off"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value)}
-                  placeholder="Enter code"
                   className="flex-1 px-3 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
                 />
                 {appliedCouponCode ? (

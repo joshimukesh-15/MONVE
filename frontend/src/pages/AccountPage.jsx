@@ -183,67 +183,122 @@ export default function AccountPage({
                 }
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  placeholder="Label (Home / Studio)"
-                  value={form.label}
-                  onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
-                  className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                />
-                <input
-                  type="text"
+                <div className="space-y-1">
+                  <label htmlFor="account-addr-label" className="block text-xs font-medium text-[var(--monve-text)]">
+                    Address label
+                  </label>
+                  <input
+                    id="account-addr-label"
+                    name="addressLabel"
+                    type="text"
+                    value={form.label}
+                    onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
+                    className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="account-addr-name" className="block text-xs font-medium text-[var(--monve-text)]">
+                    Full name
+                  </label>
+                  <input
+                    id="account-addr-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    value={form.fullName}
+                    onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
+                    className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="account-addr-phone" className="block text-xs font-medium text-[var(--monve-text)]">
+                    Phone number
+                  </label>
+                  <input
+                    id="account-addr-phone"
+                    name="tel"
+                    type="tel"
+                    autoComplete="tel"
+                    value={form.phone}
+                    onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                    className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="account-addr-email" className="block text-xs font-medium text-[var(--monve-text)]">
+                    Email address
+                  </label>
+                  <input
+                    id="account-addr-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                    className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="account-addr-street" className="block text-xs font-medium text-[var(--monve-text)]">
+                  Street address
+                </label>
+                <textarea
+                  id="account-addr-street"
+                  name="street-address"
+                  rows={2}
+                  autoComplete="street-address"
                   required
-                  placeholder="Full name"
-                  value={form.fullName}
-                  onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
-                  className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                />
-                <input
-                  type="tel"
-                  placeholder="Phone"
-                  value={form.phone}
-                  onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                  className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                />
-                <input
-                  type="email"
-                  placeholder="Email"
-                  value={form.email}
-                  onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                  className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                  value={form.address}
+                  onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
+                  className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)] resize-y"
                 />
               </div>
-              <input
-                type="text"
-                required
-                placeholder="Street address"
-                value={form.address}
-                onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
-                className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-              />
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input
-                  type="text"
-                  placeholder="City"
-                  value={form.city}
-                  onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
-                  className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                />
-                <input
-                  type="text"
-                  placeholder="State"
-                  value={form.state}
-                  onChange={(e) => setForm((f) => ({ ...f, state: e.target.value }))}
-                  className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                />
-                <input
-                  type="text"
-                  required
-                  placeholder="Postal / Pincode"
-                  value={form.postalCode}
-                  onChange={(e) => setForm((f) => ({ ...f, postalCode: e.target.value }))}
-                  className="px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs tabular-nums text-[var(--monve-text)]"
-                />
+                <div className="space-y-1">
+                  <label htmlFor="account-addr-city" className="block text-xs font-medium text-[var(--monve-text)]">
+                    City
+                  </label>
+                  <input
+                    id="account-addr-city"
+                    name="address-level2"
+                    type="text"
+                    autoComplete="address-level2"
+                    value={form.city}
+                    onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
+                    className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="account-addr-state" className="block text-xs font-medium text-[var(--monve-text)]">
+                    State
+                  </label>
+                  <input
+                    id="account-addr-state"
+                    name="address-level1"
+                    type="text"
+                    autoComplete="address-level1"
+                    value={form.state}
+                    onChange={(e) => setForm((f) => ({ ...f, state: e.target.value }))}
+                    className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="account-addr-postal" className="block text-xs font-medium text-[var(--monve-text)]">
+                    Postal / Pincode
+                  </label>
+                  <input
+                    id="account-addr-postal"
+                    name="postal-code"
+                    type="text"
+                    autoComplete="postal-code"
+                    required
+                    value={form.postalCode}
+                    onChange={(e) => setForm((f) => ({ ...f, postalCode: e.target.value }))}
+                    className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-xs tabular-nums text-[var(--monve-text)]"
+                  />
+                </div>
               </div>
               <button
                 type="submit"

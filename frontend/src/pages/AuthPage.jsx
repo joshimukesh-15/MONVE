@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { MonveLogo } from '../components/MonveLogo.jsx';
@@ -18,69 +18,31 @@ import {
 const INPUT_CLASS =
   'w-full px-3.5 py-2.5 squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-sm text-[var(--monve-text)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]';
 
-const EMPTY_OTP = ['', '', '', '', '', ''];
-
-function OtpSixBoxInput({ digits, onChange, errorId }) {
-  const inputRefs = useRef([]);
-
-  const handleDigitChange = (idx, rawValue) => {
-    const cleaned = rawValue.replace(/\D/g, '');
-    if (!cleaned) {
-      const next = [...digits];
-      next[idx] = '';
-      onChange(next);
-      return;
-    }
-
-    if (cleaned.length > 1) {
-      const next = [...digits];
-      for (let i = 0; i < 6; i += 1) {
-        next[i] = cleaned[i] || '';
-      }
-      onChange(next);
-      const focusIdx = Math.min(5, cleaned.length - 1);
-      inputRefs.current[focusIdx]?.focus();
-      return;
-    }
-
-    const next = [...digits];
-    next[idx] = cleaned;
-    onChange(next);
-    if (idx < 5) {
-      inputRefs.current[idx + 1]?.focus();
-    }
-  };
-
-  const handleKeyDown = (idx, event) => {
-    if (event.key === 'Backspace' && !digits[idx] && idx > 0) {
-      inputRefs.current[idx - 1]?.focus();
-    }
-  };
-
+function OtpSingleInput({ id, value, onChange, errorId, hintText }) {
+  const hintId = `${id}-hint`;
   return (
-    <div
-      className="grid grid-cols-6 gap-2"
-      role="group"
-      aria-label="6-digit verification code"
-      aria-describedby={errorId}
-    >
-      {digits.map((digit, idx) => (
-        <input
-          key={`otp-${idx}`}
-          ref={(el) => {
-            inputRefs.current[idx] = el;
-          }}
-          data-testid={`otp-box-${idx}`}
-          type="text"
-          inputMode="numeric"
-          maxLength={6}
-          value={digit}
-          aria-label={`Digit ${idx + 1}`}
-          onChange={(e) => handleDigitChange(idx, e.target.value)}
-          onKeyDown={(e) => handleKeyDown(idx, e)}
-          className="w-full h-12 text-center text-base font-medium tabular-nums squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-[var(--monve-text)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
-        />
-      ))}
+    <div className="space-y-2">
+      <label htmlFor={id} className="block text-xs font-medium text-[var(--monve-text)]">
+        Verification code
+      </label>
+      <p id={hintId} className="text-xs text-[var(--monve-text-muted)]">
+        {hintText}
+      </p>
+      <input
+        id={id}
+        name="otp"
+        data-testid="otp-input"
+        type="text"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="\d{6}"
+        maxLength={6}
+        value={value}
+        aria-describedby={errorId ? `${hintId} ${errorId}` : hintId}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
+        required
+        className="w-full h-12 px-4 text-center text-lg font-medium tabular-nums tracking-[0.42em] squircle-sm bg-[var(--monve-surface)] border border-[var(--monve-border)] text-[var(--monve-text)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
+      />
     </div>
   );
 }
@@ -108,8 +70,9 @@ export default function AuthPage({
   // OTP state (shared by login OTP & forgot password)
   const [otpSent, setOtpSent] = useState(false);
   const [generatedOtp, setGeneratedOtp] = useState('');
-  const [otpDigits, setOtpDigits] = useState(EMPTY_OTP);
+  const [otpCode, setOtpCode] = useState('');
   const [resendSeconds, setResendSeconds] = useState(0);
+  const [showResetPassword, setShowResetPassword] = useState(false);
 
   // Signup state
   const [signupForm, setSignupForm] = useState({
@@ -134,11 +97,12 @@ export default function AuthPage({
     setErrors({});
     setFormError('');
     setOtpSent(false);
-    setOtpDigits(EMPTY_OTP);
+    setOtpCode('');
     setGeneratedOtp('');
     setResendSeconds(0);
     setNewPassword('');
     setConfirmNewPassword('');
+    setShowResetPassword(false);
   }, [mode, loginMethod]);
 
   // Resend timer countdown
@@ -195,7 +159,7 @@ export default function AuthPage({
         const res = await monveApi.auth.requestOtp(identifier);
         setErrors({});
         setGeneratedOtp(res.devOtp || '');
-        setOtpDigits(EMPTY_OTP);
+        setOtpCode('');
         setOtpSent(true);
         setResendSeconds(30);
         if (res.devOtp) {
@@ -216,7 +180,7 @@ export default function AuthPage({
     setErrors({});
     const code = generateDemoOtp();
     setGeneratedOtp(code);
-    setOtpDigits(EMPTY_OTP);
+    setOtpCode('');
     setOtpSent(true);
     setResendSeconds(30);
     onNotify?.(`Demo code generated: ${code}`, 'info');
@@ -225,7 +189,7 @@ export default function AuthPage({
   const handleVerifyOtpLogin = async (event) => {
     event.preventDefault();
     setFormError('');
-    const entered = otpDigits.join('');
+    const entered = otpCode.trim();
     if (entered.length !== 6) {
       setErrors({ otp: 'Enter all 6 digits of the code.' });
       return;
@@ -291,7 +255,7 @@ export default function AuthPage({
   const handleResetPasswordSubmit = async (event) => {
     event.preventDefault();
     setFormError('');
-    const entered = otpDigits.join('');
+    const entered = otpCode.trim();
     const nextErrors = {};
     if (entered.length !== 6) {
       nextErrors.otp = 'Enter all 6 digits of the code.';
@@ -318,6 +282,10 @@ export default function AuthPage({
         onNotify?.('Password updated. Sign in with your new password.');
         navigate('/login', { replace: true });
       } catch (err) {
+        if (err.code === 'INVALID_OTP' || err.code === 'OTP_EXPIRED' || err.code === 'OTP_LOCKED') {
+          setErrors((prev) => ({ ...prev, otp: err.message || 'Incorrect verification code.' }));
+          return;
+        }
         setFormError(err.message || 'Unable to reset password.');
       }
       return;
@@ -585,40 +553,41 @@ export default function AuthPage({
           {mode === 'login' && loginMethod === 'otp' && otpSent && (
             <form onSubmit={handleVerifyOtpLogin} noValidate className="space-y-5">
               <div className="space-y-1 text-sm">
-                <p className="text-[var(--monve-text-muted)]">
-                  Enter the 6-digit code sent to{' '}
-                  <span className="text-[var(--monve-text)] font-medium">
-                    {maskIdentifier(identifier)}
-                  </span>
-                  .
-                </p>
                 <button
                   type="button"
-                  onClick={() => setOtpSent(false)}
+                  onClick={() => {
+                    setOtpSent(false);
+                    setOtpCode('');
+                    setErrors({});
+                  }}
                   className="text-xs text-[var(--monve-text-muted)] underline underline-offset-4 hover:text-[var(--monve-text)] cursor-pointer"
                 >
                   Change email or mobile
                 </button>
               </div>
 
-              <p
-                data-testid="demo-otp-code"
-                className="text-xs text-[var(--monve-accent)] tabular-nums"
-              >
-                Demo OTP: {generatedOtp}
-              </p>
+              {generatedOtp && (
+                <p
+                  data-testid="demo-otp-code"
+                  className="text-xs text-[var(--monve-accent)] tabular-nums"
+                >
+                  Demo OTP: {generatedOtp}
+                </p>
+              )}
 
               <div className="space-y-2">
-                <OtpSixBoxInput
-                  digits={otpDigits}
+                <OtpSingleInput
+                  id="login-otp-input"
+                  value={otpCode}
                   onChange={(next) => {
-                    setOtpDigits(next);
-                    if (errors.otp) setErrors({});
+                    setOtpCode(next);
+                    if (errors.otp) setErrors((prev) => ({ ...prev, otp: '' }));
                   }}
-                  errorId="otp-login-error"
+                  hintText={`Enter the 6-digit code sent to ${maskIdentifier(identifier)}.`}
+                  errorId={errors.otp ? 'otp-login-error' : undefined}
                 />
                 {errors.otp && (
-                  <p id="otp-login-error" className="text-xs text-[var(--monve-danger)]">
+                  <p id="otp-login-error" role="alert" className="text-xs text-[var(--monve-danger)]">
                     {errors.otp}
                   </p>
                 )}
@@ -826,38 +795,89 @@ export default function AuthPage({
 
           {mode === 'forgot' && otpSent && (
             <form onSubmit={handleResetPasswordSubmit} noValidate className="space-y-4">
-              <p className="text-sm text-[var(--monve-text-muted)]">
-                Code sent to <span className="text-[var(--monve-text)]">{maskIdentifier(identifier)}</span>.
-              </p>
-              <p className="text-xs text-[var(--monve-accent)] tabular-nums">
-                Demo OTP: {generatedOtp}
-              </p>
-
-              <OtpSixBoxInput
-                digits={otpDigits}
-                onChange={(next) => {
-                  setOtpDigits(next);
-                  if (errors.otp) setErrors((prev) => ({ ...prev, otp: '' }));
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false);
+                  setOtpCode('');
+                  setErrors({});
                 }}
-                errorId="forgot-otp-error"
-              />
-              {errors.otp && (
-                <p id="forgot-otp-error" className="text-xs text-[var(--monve-danger)]">
-                  {errors.otp}
+                className="text-xs text-[var(--monve-text-muted)] underline underline-offset-4 hover:text-[var(--monve-text)] cursor-pointer"
+              >
+                Change email or mobile
+              </button>
+
+              {generatedOtp && (
+                <p
+                  data-testid="demo-otp-code"
+                  className="text-xs text-[var(--monve-accent)] tabular-nums"
+                >
+                  Demo OTP: {generatedOtp}
                 </p>
               )}
+
+              <div className="space-y-2">
+                <OtpSingleInput
+                  id="forgot-otp-input"
+                  value={otpCode}
+                  onChange={(next) => {
+                    setOtpCode(next);
+                    if (errors.otp) setErrors((prev) => ({ ...prev, otp: '' }));
+                  }}
+                  hintText={`Enter the 6-digit code sent to ${maskIdentifier(identifier)}.`}
+                  errorId={errors.otp ? 'forgot-otp-error' : undefined}
+                />
+                {errors.otp && (
+                  <p id="forgot-otp-error" role="alert" className="text-xs text-[var(--monve-danger)]">
+                    {errors.otp}
+                  </p>
+                )}
+              </div>
+
+              <div className="text-xs text-[var(--monve-text-muted)]">
+                {resendSeconds > 0 ? (
+                  <span className="tabular-nums">Resend code in {resendSeconds}s</span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSendOtp}
+                    className="text-[var(--monve-text)] underline underline-offset-4 cursor-pointer"
+                  >
+                    Resend OTP
+                  </button>
+                )}
+              </div>
 
               <div className="space-y-1.5">
                 <label htmlFor="reset-new-password" className="block text-xs font-medium text-[var(--monve-text)]">
                   New password
                 </label>
-                <input
-                  id="reset-new-password"
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className={INPUT_CLASS}
-                />
+                <div className="relative">
+                  <input
+                    id="reset-new-password"
+                    name="new-password"
+                    type={showResetPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={newPassword}
+                    onChange={(e) => {
+                      setNewPassword(e.target.value);
+                      if (errors.newPassword) setErrors((prev) => ({ ...prev, newPassword: '' }));
+                    }}
+                    className={`${INPUT_CLASS} pr-11`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowResetPassword((prev) => !prev)}
+                    aria-label={showResetPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] cursor-pointer"
+                  >
+                    {showResetPassword ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
                 {errors.newPassword && (
                   <p className="text-xs text-[var(--monve-danger)]">{errors.newPassword}</p>
                 )}
@@ -869,9 +889,16 @@ export default function AuthPage({
                 </label>
                 <input
                   id="reset-confirm-password"
-                  type="password"
+                  name="confirm-new-password"
+                  type={showResetPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
                   value={confirmNewPassword}
-                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  onChange={(e) => {
+                    setConfirmNewPassword(e.target.value);
+                    if (errors.confirmNewPassword) {
+                      setErrors((prev) => ({ ...prev, confirmNewPassword: '' }));
+                    }
+                  }}
                   className={INPUT_CLASS}
                 />
                 {errors.confirmNewPassword && (
