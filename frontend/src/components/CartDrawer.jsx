@@ -329,25 +329,25 @@ export function CartDrawer({
                   animate={{ opacity: 1, y: 0 }}
                   exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
                   transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-                  className="h-full flex flex-col justify-center space-y-5 py-12"
+                  className="h-full flex flex-col items-center justify-center text-center space-y-4 py-10"
                 >
                   <EmptyBagMotion />
                   <h3 className="font-serif-display text-3xl font-medium text-[var(--monve-text)]">
                     Your bag is empty
                   </h3>
-                  <p className="text-sm text-[var(--monve-text-muted)] max-w-[30ch] leading-relaxed">
+                  <p className="text-sm text-[var(--monve-text-muted)] max-w-[28ch] leading-relaxed">
                     Add footwear, apparel, audio or gaming hardware from the shop.
                   </p>
-                  <div className="pt-1">
+                  <div className="pt-2">
                     <Link
                       to="/shop"
                       onClick={handleClose}
-                      className="inline-flex items-center px-6 py-3 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
+                      className="inline-flex items-center px-7 py-3 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
                     >
                       Continue shopping
                     </Link>
                   </div>
-                  <div className="pt-2 flex flex-wrap items-center gap-5 text-sm text-[var(--monve-text-muted)]">
+                  <div className="pt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-[var(--monve-text-muted)]">
                     <Link
                       to="/shop/shoes"
                       onClick={handleClose}
@@ -736,23 +736,14 @@ export function CartDrawer({
                 </div>
 
                 {step === 'bag' ? (
-                  <div className="space-y-2.5">
-                    <button
-                      type="button"
-                      data-testid="proceed-checkout-btn"
-                      onClick={() => setStep('details')}
-                      className="w-full py-3.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
-                    >
-                      Continue to checkout
-                    </button>
-                    <Link
-                      to="/checkout"
-                      onClick={handleClose}
-                      className="block text-center text-xs text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
-                    >
-                      Open full checkout page
-                    </Link>
-                  </div>
+                  <Link
+                    to="/checkout"
+                    data-testid="proceed-checkout-btn"
+                    onClick={handleClose}
+                    className="w-full inline-flex items-center justify-center py-3.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
+                  >
+                    Continue to checkout
+                  </Link>
                 ) : (
                   <button
                     type="submit"

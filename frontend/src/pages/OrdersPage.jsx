@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  CheckCircle2,
   Package,
   Printer,
   RotateCcw,
@@ -9,6 +8,7 @@ import {
 } from 'lucide-react';
 import { formatCurrency } from '../utils/cart.js';
 import { ORDER_STATUS_STEPS } from '../utils/commerce.js';
+import { DeliveryTracker } from '../components/DeliveryTracker.jsx';
 import { ResilientImage } from '../components/ResilientImage.jsx';
 
 export default function OrdersPage({
@@ -174,52 +174,8 @@ export default function OrdersPage({
                   </div>
                 </div>
 
-                {/* Tracking Timeline */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold">Shipment Status</span>
-                    <span className="tabular-nums font-semibold text-[var(--monve-accent)]">
-                      {selectedOrder.status}
-                    </span>
-                  </div>
-
-                  {selectedOrder.status === 'Cancelled' ||
-                  selectedOrder.status === 'Return Requested' ? (
-                    <div className="p-4 squircle-card bg-[var(--monve-bg)] border border-[var(--monve-border-strong)] text-xs space-y-1">
-                      <p className="font-semibold text-[var(--monve-text)]">
-                        {selectedOrder.status}
-                      </p>
-                      <p className="text-[var(--monve-text-muted)]">
-                        Reason: {selectedOrder.cancelReason || selectedOrder.returnReason}
-                      </p>
-                    </div>
-                  ) : (
-                    <ol className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      {ORDER_STATUS_STEPS.map((stepName, idx) => {
-                        const currentIdx = ORDER_STATUS_STEPS.indexOf(selectedOrder.status);
-                        const completed = idx <= currentIdx;
-                        return (
-                          <li
-                            key={stepName}
-                            className={`p-3.5 squircle-card border text-xs flex items-center gap-2 ${
-                              completed
-                                ? 'bg-[var(--monve-bg)] border-[var(--monve-accent)] text-[var(--monve-text)]'
-                                : 'bg-[var(--monve-bg)]/40 border-[var(--monve-border)] text-[var(--monve-text-subtle)]'
-                            }`}
-                          >
-                            <CheckCircle2
-                              className={`w-4 h-4 shrink-0 ${
-                                completed ? 'text-[var(--monve-accent)]' : 'opacity-30'
-                              }`}
-                              aria-hidden="true"
-                            />
-                            <span className="font-medium">{stepName}</span>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                  )}
-                </div>
+                {/* Interactive Delivery Tracker */}
+                <DeliveryTracker order={selectedOrder} />
 
                 {/* Line Items */}
                 <ul className="divide-y divide-[var(--monve-border)] border-y border-[var(--monve-border)]">
@@ -297,14 +253,24 @@ export default function OrdersPage({
                 {(selectedOrder.status === 'Placed' ||
                   selectedOrder.status === 'Packed' ||
                   selectedOrder.status === 'Delivered') && (
-                  <div className="no-print pt-4 border-t border-[var(--monve-border)] flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-                    <input
-                      type="text"
-                      value={actionReason}
-                      onChange={(e) => setActionReason(e.target.value)}
-                      placeholder="Optional reason for cancel / return..."
-                      className="flex-1 px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                    />
+                  <div className="no-print pt-4 border-t border-[var(--monve-border)] flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+                    <div className="flex-1 space-y-1">
+                      <label
+                        htmlFor="order-action-reason"
+                        className="block text-xs text-[var(--monve-text-muted)]"
+                      >
+                        {selectedOrder.status === 'Delivered'
+                          ? 'Return reason (optional)'
+                          : 'Cancellation reason (optional)'}
+                      </label>
+                      <input
+                        id="order-action-reason"
+                        type="text"
+                        value={actionReason}
+                        onChange={(e) => setActionReason(e.target.value)}
+                        className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                      />
+                    </div>
                     {selectedOrder.status === 'Delivered' ? (
                       <button
                         type="button"

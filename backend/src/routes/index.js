@@ -91,7 +91,10 @@ export function createRouter({
       if (config.nodeEnv !== 'test') {
         console.error('[MONVE API Error]', err);
       }
-      sendJson(res, 500, { error: 'Internal server error', code: 'INTERNAL_ERROR' });
+      sendJson(res, 500, {
+        error: 'The server ran into an unexpected problem. Please try again shortly.',
+        code: 'INTERNAL_ERROR',
+      });
     }
   };
 }

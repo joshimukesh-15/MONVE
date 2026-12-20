@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Check,
@@ -12,6 +12,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { GpsAddressButton } from '../components/GpsAddressButton.jsx';
+import { UpiDemoQr, UpiPaymentPanel } from '../components/UpiPaymentPanel.jsx';
 import { formatCurrency } from '../utils/cart.js';
 import {
   applyCoupon,
@@ -19,13 +20,18 @@ import {
   createOrderRecord,
   estimateDeliveryByPincode,
 } from '../utils/commerce.js';
+import {
+  describeUpiSelection,
+  formatCountdown,
+  isValidUpiId,
+} from '../utils/upi.js';
 import { ResilientImage } from '../components/ResilientImage.jsx';
 
 const PAYMENT_METHODS = [
   {
     id: 'UPI',
     label: 'UPI',
-    hint: 'Pay using Google Pay, PhonePe, Paytm or any UPI ID (demo mode)',
+    hint: 'Google Pay, PhonePe, Paytm, BHIM, UPI ID or QR scan (demo mode)',
     icon: Smartphone,
   },
   {
@@ -35,8 +41,6 @@ const PAYMENT_METHODS = [
     icon: Truck,
   },
 ];
-
-const UPI_ID_PATTERN = /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/;
 
 const EMPTY_ADDRESS = {
   label: 'Home',
@@ -68,11 +72,25 @@ export default function CheckoutPage({
   const [newAddress, setNewAddress] = useState(EMPTY_ADDRESS);
   const [addressError, setAddressError] = useState('');
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS[0].id);
+  const [upiMode, setUpiMode] = useState('apps'); // 'apps' | 'id' | 'qr'
+  const [selectedUpiAppId, setSelectedUpiAppId] = useState('gpay');
   const [upiId, setUpiId] = useState('');
+  const [upiVerified, setUpiVerified] = useState(false);
+  const [upiAwaitingApproval, setUpiAwaitingApproval] = useState(false);
+  const [upiApprovalSeconds, setUpiApprovalSeconds] = useState(300);
   const [paymentError, setPaymentError] = useState('');
   const [couponInput, setCouponInput] = useState(appliedCouponCode || '');
   const [couponFeedback, setCouponFeedback] = useState('');
   const submittingRef = useRef(false);
+
+  // Countdown while simulating UPI collect/approval request
+  useEffect(() => {
+    if (!upiAwaitingApproval || upiApprovalSeconds <= 0) return undefined;
+    const timer = window.setTimeout(() => {
+      setUpiApprovalSeconds((prev) => Math.max(0, prev - 1));
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [upiAwaitingApproval, upiApprovalSeconds]);
 
   const totals = calculateDiscountedTotals(cartItems, appliedCouponCode);
   const selectedAddress =
@@ -144,10 +162,21 @@ export default function CheckoutPage({
     setAddressError('');
   };
 
+  const paymentLabel =
+    paymentMethod === 'UPI'
+      ? describeUpiSelection({
+          upiMode,
+          selectedAppId: selectedUpiAppId,
+          upiId,
+        })
+      : paymentMethod;
+
   const handleContinueToReview = () => {
-    if (paymentMethod === 'UPI' && upiId.trim() && !UPI_ID_PATTERN.test(upiId.trim())) {
-      setPaymentError('Enter a valid UPI ID such as name@okaxis, or leave it blank.');
-      return;
+    if (paymentMethod === 'UPI' && upiMode === 'id') {
+      if (!isValidUpiId(upiId)) {
+        setPaymentError('Enter a valid UPI ID such as name@okaxis, or switch to UPI apps / Scan QR.');
+        return;
+      }
     }
     if (
       paymentMethod === 'Cash on Delivery' &&
@@ -158,20 +187,17 @@ export default function CheckoutPage({
       return;
     }
     setPaymentError('');
+    setUpiAwaitingApproval(false);
     setStep(3);
   };
 
-  const handleConfirmOrder = async () => {
+  const finalizeOrder = async () => {
     if (!selectedAddress || submittingRef.current) return;
     submittingRef.current = true;
-    const methodLabel =
-      paymentMethod === 'UPI' && upiId.trim()
-        ? `UPI (${upiId.trim()})`
-        : paymentMethod;
     const order = createOrderRecord({
       items: cartItems,
       address: selectedAddress,
-      paymentMethod: methodLabel,
+      paymentMethod: paymentLabel,
       totals,
     });
     try {
@@ -180,10 +206,22 @@ export default function CheckoutPage({
         navigate(`/orders/${placed.id}`);
       } else {
         submittingRef.current = false;
+        setUpiAwaitingApproval(false);
       }
     } catch {
       submittingRef.current = false;
+      setUpiAwaitingApproval(false);
     }
+  };
+
+  const handleConfirmOrder = async () => {
+    if (!selectedAddress || submittingRef.current) return;
+    if (paymentMethod === 'UPI' && !upiAwaitingApproval) {
+      setUpiApprovalSeconds(300);
+      setUpiAwaitingApproval(true);
+      return;
+    }
+    await finalizeOrder();
   };
 
   return (
@@ -506,26 +544,18 @@ export default function CheckoutPage({
                 </div>
 
                 {paymentMethod === 'UPI' && (
-                  <div className="space-y-1.5 pt-1">
-                    <label
-                      htmlFor="checkout-upi-id"
-                      className="block text-xs font-medium text-[var(--monve-text)]"
-                    >
-                      UPI ID (optional in demo mode)
-                    </label>
-                    <input
-                      id="checkout-upi-id"
-                      data-testid="checkout-upi-input"
-                      type="text"
-                      placeholder="name@okaxis"
-                      value={upiId}
-                      onChange={(e) => {
-                        setUpiId(e.target.value);
-                        if (paymentError) setPaymentError('');
-                      }}
-                      className="w-full px-3.5 py-2.5 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-sm text-[var(--monve-text)]"
-                    />
-                  </div>
+                  <UpiPaymentPanel
+                    upiMode={upiMode}
+                    onChangeUpiMode={setUpiMode}
+                    selectedAppId={selectedUpiAppId}
+                    onSelectAppId={setSelectedUpiAppId}
+                    upiId={upiId}
+                    onChangeUpiId={setUpiId}
+                    upiVerified={upiVerified}
+                    onChangeUpiVerified={setUpiVerified}
+                    totalAmount={totals.total}
+                    onClearError={() => setPaymentError('')}
+                  />
                 )}
 
                 {paymentError && (
@@ -583,11 +613,7 @@ export default function CheckoutPage({
                     <p className="text-xs text-[var(--monve-accent)]">
                       Payment method
                     </p>
-                    <p className="font-semibold">
-                      {paymentMethod === 'UPI' && upiId.trim()
-                        ? `UPI (${upiId.trim()})`
-                        : paymentMethod}
-                    </p>
+                    <p className="font-semibold">{paymentLabel}</p>
                     <p className="text-[var(--monve-text-muted)]">
                       {paymentMethod === 'Cash on Delivery'
                         ? 'Pay with cash or UPI upon delivery.'
@@ -596,23 +622,80 @@ export default function CheckoutPage({
                   </div>
                 </div>
 
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setStep(2)}
-                    className="px-5 py-3.5 squircle-btn bg-[var(--monve-btn-sec-bg)] border border-[var(--monve-border)] text-sm font-semibold cursor-pointer"
+                {upiAwaitingApproval && paymentMethod === 'UPI' ? (
+                  <div
+                    data-testid="upi-approval-panel"
+                    className="p-5 squircle-card bg-[var(--monve-bg)] border border-[var(--monve-text)] space-y-4"
                   >
-                    Back
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="place-order-btn"
-                    onClick={handleConfirmOrder}
-                    className="flex-1 py-3.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer"
-                  >
-                    Place Order — {formatCurrency(totals.total)}
-                  </button>
-                </div>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="space-y-0.5">
+                        <h3 className="text-sm font-semibold text-[var(--monve-text)]">
+                          Waiting for UPI approval
+                        </h3>
+                        <p className="text-xs text-[var(--monve-text-muted)]">
+                          Complete {formatCurrency(totals.total)} via {paymentLabel}
+                        </p>
+                      </div>
+                      <span
+                        data-testid="upi-approval-timer"
+                        className="text-xs tabular-nums font-medium text-[var(--monve-text)]"
+                      >
+                        {upiApprovalSeconds > 0
+                          ? `Expires in ${formatCountdown(upiApprovalSeconds)}`
+                          : 'Session expired'}
+                      </span>
+                    </div>
+
+                    {upiMode === 'qr' && (
+                      <div className="flex justify-center py-2">
+                        <UpiDemoQr amount={totals.total} refCode="MONVE-APPROVE" size={168} />
+                      </div>
+                    )}
+
+                    <p className="text-xs text-[var(--monve-text-subtle)]">
+                      Demo simulation: click approve below to mimic confirming the request in your UPI app. No real money is debited.
+                    </p>
+
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setUpiAwaitingApproval(false)}
+                        className="px-5 py-3 squircle-btn bg-[var(--monve-btn-sec-bg)] border border-[var(--monve-border)] text-xs font-semibold cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="upi-approve-demo-btn"
+                        disabled={upiApprovalSeconds <= 0}
+                        onClick={finalizeOrder}
+                        className="flex-1 py-3 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        Approve payment (demo)
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="px-5 py-3.5 squircle-btn bg-[var(--monve-btn-sec-bg)] border border-[var(--monve-border)] text-sm font-semibold cursor-pointer"
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="place-order-btn"
+                      onClick={handleConfirmOrder}
+                      className="flex-1 py-3.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer"
+                    >
+                      {paymentMethod === 'UPI'
+                        ? `Pay ${formatCurrency(totals.total)} with UPI`
+                        : `Place Order — ${formatCurrency(totals.total)}`}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

@@ -1,8 +1,10 @@
+import { getHttpErrorMessage } from './errors.js';
+
 const API_BASE = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 export class ApiHttpError extends Error {
   constructor(status, code, message, details = null) {
-    super(message || 'Request failed');
+    super(getHttpErrorMessage(status, message));
     this.name = 'ApiHttpError';
     this.status = status;
     this.code = code || 'HTTP_ERROR';
@@ -11,7 +13,9 @@ export class ApiHttpError extends Error {
 }
 
 export class ApiNetworkError extends Error {
-  constructor(message = 'Unable to reach MONVE API server') {
+  constructor(
+    message = 'Unable to connect to the server right now. Check your connection and try again.'
+  ) {
     super(message);
     this.name = 'ApiNetworkError';
   }
@@ -37,8 +41,10 @@ export async function apiRequest(path, { method = 'GET', body, headers = {}, sig
       body: body !== undefined ? JSON.stringify(body) : undefined,
       signal,
     });
-  } catch (err) {
-    throw new ApiNetworkError(err?.message || 'Network request failed');
+  } catch {
+    throw new ApiNetworkError(
+      'Unable to connect to the server right now. Check your connection or confirm the server is running, then try again.'
+    );
   }
 
   const contentType = response.headers.get('content-type') || '';
@@ -50,7 +56,7 @@ export async function apiRequest(path, { method = 'GET', body, headers = {}, sig
     throw new ApiHttpError(
       response.status,
       data.code || 'HTTP_ERROR',
-      data.error || `Request failed with status ${response.status}`,
+      getHttpErrorMessage(response.status, data.error),
       data.details || null
     );
   }
