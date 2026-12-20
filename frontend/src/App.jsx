@@ -876,6 +876,7 @@ function MonveAppShell() {
           cartCount={totals.itemCount}
           wishlistCount={wishlistIds.length}
           session={session}
+          products={liveProducts}
           onOpenCart={handleOpenCart}
           onSignOut={handleSignOut}
         />
@@ -937,6 +938,7 @@ function MonveAppShell() {
                       wishlistIds={wishlistIds}
                       recentlyViewedProducts={recentlyViewedProducts}
                       customReviewsByProduct={customReviewsByProduct}
+                      session={session}
                       onToggleWishlist={handleToggleWishlist}
                       onAddToCart={handleModalAdd}
                       onRecordView={handleRecordView}

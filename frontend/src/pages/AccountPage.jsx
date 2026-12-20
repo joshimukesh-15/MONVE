@@ -10,6 +10,7 @@ import {
   Trash2,
   User,
 } from 'lucide-react';
+import { GpsAddressButton } from '../components/GpsAddressButton.jsx';
 
 const EMPTY_FORM = {
   label: 'Home',
@@ -169,6 +170,18 @@ export default function AccountPage({
               onSubmit={handleSubmit}
               className="p-5 squircle-card bg-[var(--monve-bg)] border border-[var(--monve-border-strong)] space-y-3"
             >
+              <GpsAddressButton
+                testId="account-gps-btn"
+                onDetected={(detected) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    address: detected.address || prev.address,
+                    city: detected.city || prev.city,
+                    state: detected.state || prev.state,
+                    postalCode: detected.postalCode || prev.postalCode,
+                  }))
+                }
+              />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
                   type="text"

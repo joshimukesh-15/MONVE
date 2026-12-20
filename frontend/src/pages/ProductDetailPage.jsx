@@ -30,6 +30,14 @@ import { ResilientImage } from '../components/ResilientImage.jsx';
 
 const STOCK_ALERT_STORAGE_KEY = 'monve_stock_alerts_v1';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const RATING_LABELS = {
+  1: 'Poor',
+  2: 'Fair',
+  3: 'Solid',
+  4: 'Very good',
+  5: 'Exceptional',
+};
+const FIT_OPTIONS = ['Runs small', 'True to size', 'Runs large'];
 
 function loadStockAlerts() {
   try {
@@ -53,6 +61,7 @@ export default function ProductDetailPage({
   wishlistIds,
   recentlyViewedProducts,
   customReviewsByProduct,
+  session,
   onToggleWishlist,
   onAddToCart,
   onRecordView,
@@ -72,8 +81,11 @@ export default function ProductDetailPage({
   const [pincode, setPincode] = useState('');
   const [deliveryInfo, setDeliveryInfo] = useState(null);
   const [reviewFormOpen, setReviewFormOpen] = useState(false);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [starFilter, setStarFilter] = useState(null);
+  const [reviewError, setReviewError] = useState('');
   const [reviewDraft, setReviewDraft] = useState({
-    author: '',
+    author: session?.fullName || '',
     rating: 5,
     title: '',
     body: '',
@@ -90,6 +102,8 @@ export default function ProductDetailPage({
     setIsZoomed(false);
     setPanOffset({ x: 0, y: 0 });
     setAddedFeedback(false);
+    setStarFilter(null);
+    setReviewError('');
     if (product.sizes) {
       const firstInStock =
         product.sizes.find((sz) => getAvailableStock(product, sz) > 0) ||
@@ -150,6 +164,10 @@ export default function ProductDetailPage({
 
   const productCustomReviews = customReviewsByProduct[product.id] || [];
   const ratingStats = computeRatingBreakdown(product.reviews, productCustomReviews);
+  const filteredReviews = starFilter
+    ? ratingStats.all.filter((rev) => Math.round(rev.rating) === starFilter)
+    : ratingStats.all;
+  const displayedRating = hoverRating || Number(reviewDraft.rating) || 5;
 
   const completeLookProducts = (product.completeLookIds || [])
     .map((id) => products.find((p) => p.id === id))
@@ -173,7 +191,15 @@ export default function ProductDetailPage({
 
   const handleReviewSubmit = (event) => {
     event.preventDefault();
-    if (!reviewDraft.author.trim() || !reviewDraft.body.trim()) return;
+    if (!reviewDraft.author.trim()) {
+      setReviewError('Enter your name before submitting.');
+      return;
+    }
+    if (!reviewDraft.body.trim()) {
+      setReviewError('Write a short note about this piece.');
+      return;
+    }
+    setReviewError('');
     onAddReview(product.id, {
       id: `user-rev-${Date.now()}`,
       author: reviewDraft.author.trim(),
@@ -185,12 +211,14 @@ export default function ProductDetailPage({
       body: reviewDraft.body.trim(),
     });
     setReviewDraft({
-      author: '',
+      author: session?.fullName || '',
       rating: 5,
       title: '',
       body: '',
       fit: 'True to size',
     });
+    setHoverRating(0);
+    setStarFilter(null);
     setReviewFormOpen(false);
   };
 
@@ -629,7 +657,7 @@ export default function ProductDetailPage({
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Rating Breakdown Bars */}
+            {/* Rating Breakdown Bars + Quick Rate Bar */}
             <div className="lg:col-span-4 p-6 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] space-y-5 h-fit">
               <div className="flex items-baseline gap-3">
                 <span className="tabular-nums text-5xl font-semibold text-[var(--monve-text)]">
@@ -650,26 +678,75 @@ export default function ProductDetailPage({
                     ))}
                   </div>
                   <p className="text-xs text-[var(--monve-text-subtle)]">
-                    Based on {ratingStats.total} verified reviews
+                    Based on {ratingStats.total} {ratingStats.total === 1 ? 'review' : 'reviews'}
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-2.5">
-                {[5, 4, 3, 2, 1].map((star) => (
-                  <div key={star} className="flex items-center gap-3 text-xs tabular-nums">
-                    <span className="w-7 text-[var(--monve-text-muted)]">{star}★</span>
-                    <div className="flex-1 h-2 bg-[var(--monve-media-bg)] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[var(--monve-accent)] transition-[width] duration-300"
-                        style={{ width: `${ratingStats.percentages[star]}%` }}
+              <div className="space-y-1.5">
+                {[5, 4, 3, 2, 1].map((star) => {
+                  const isFiltered = starFilter === star;
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      data-testid={`review-filter-${star}`}
+                      aria-pressed={isFiltered}
+                      onClick={() => setStarFilter((prev) => (prev === star ? null : star))}
+                      className={`w-full flex items-center gap-3 px-2 py-1.5 -mx-2 squircle-sm text-xs tabular-nums transition-colors cursor-pointer ${
+                        isFiltered
+                          ? 'bg-[var(--monve-bg)] text-[var(--monve-text)]'
+                          : 'hover:bg-[var(--monve-bg)]/60 text-[var(--monve-text-muted)]'
+                      }`}
+                    >
+                      <span className="w-7 text-left">{star}★</span>
+                      <div className="flex-1 h-2 bg-[var(--monve-media-bg)] rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[var(--monve-accent)] transition-[width] duration-300"
+                          style={{ width: `${ratingStats.percentages[star]}%` }}
+                        />
+                      </div>
+                      <span className="w-8 text-right text-[var(--monve-text-subtle)]">
+                        {ratingStats.counts[star]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Quick Star Rating Bar */}
+              <div className="pt-4 border-t border-[var(--monve-border)] space-y-2">
+                <p className="text-xs text-[var(--monve-text-muted)]">
+                  Rate this piece
+                </p>
+                <div className="flex items-center gap-1" role="group" aria-label="Quick rate product">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={`quick-rate-${star}`}
+                      type="button"
+                      data-testid={`quick-rate-star-${star}`}
+                      aria-label={`Rate ${star} out of 5 stars`}
+                      onClick={() => {
+                        setReviewDraft((d) => ({
+                          ...d,
+                          rating: star,
+                          author: d.author || session?.fullName || '',
+                        }));
+                        setReviewFormOpen(true);
+                      }}
+                      className="p-1 text-[var(--monve-border-strong)] hover:text-[var(--monve-accent)] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
+                    >
+                      <Star
+                        className={`w-5 h-5 ${
+                          star <= Number(reviewDraft.rating) && reviewFormOpen
+                            ? 'fill-[var(--monve-accent)] text-[var(--monve-accent)]'
+                            : 'hover:fill-[var(--monve-accent)]'
+                        }`}
+                        aria-hidden="true"
                       />
-                    </div>
-                    <span className="w-9 text-right text-[var(--monve-text-subtle)]">
-                      {ratingStats.counts[star]}
-                    </span>
-                  </div>
-                ))}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -678,121 +755,238 @@ export default function ProductDetailPage({
               {reviewFormOpen && (
                 <form
                   onSubmit={handleReviewSubmit}
+                  noValidate
+                  data-testid="review-composer-form"
                   className="p-6 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-accent)] space-y-4"
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <input
-                      type="text"
-                      required
-                      value={reviewDraft.author}
-                      onChange={(e) =>
-                        setReviewDraft((d) => ({ ...d, author: e.target.value }))
-                      }
-                      placeholder="Your name"
-                      className="px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                    />
-                    <select
-                      value={reviewDraft.rating}
-                      onChange={(e) =>
-                        setReviewDraft((d) => ({ ...d, rating: e.target.value }))
-                      }
-                      className="px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                    >
-                      <option value={5}>5 Stars — Exceptional</option>
-                      <option value={4}>4 Stars — Very Good</option>
-                      <option value={3}>3 Stars — Solid</option>
-                      <option value={2}>2 Stars — Fair</option>
-                      <option value={1}>1 Star — Poor</option>
-                    </select>
-                    <input
-                      type="text"
-                      value={reviewDraft.fit}
-                      onChange={(e) =>
-                        setReviewDraft((d) => ({ ...d, fit: e.target.value }))
-                      }
-                      placeholder="Fit (e.g. True to size)"
-                      className="px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                  {/* Interactive Star Rating Bar */}
+                  <div className="space-y-2">
+                    <span className="block text-xs font-medium text-[var(--monve-text)]">
+                      Your rating
+                    </span>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div
+                        className="inline-flex items-center gap-1"
+                        role="radiogroup"
+                        aria-label="Select star rating"
+                        onMouseLeave={() => setHoverRating(0)}
+                      >
+                        {[1, 2, 3, 4, 5].map((star) => {
+                          const active = star <= displayedRating;
+                          return (
+                            <button
+                              key={`composer-star-${star}`}
+                              type="button"
+                              role="radio"
+                              data-testid={`review-star-${star}`}
+                              aria-checked={Number(reviewDraft.rating) === star}
+                              aria-label={`${star} ${star === 1 ? 'star' : 'stars'}, ${RATING_LABELS[star]}`}
+                              onMouseEnter={() => setHoverRating(star)}
+                              onClick={() =>
+                                setReviewDraft((d) => ({ ...d, rating: star }))
+                              }
+                              className="p-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--monve-accent)]"
+                            >
+                              <Star
+                                className={`w-6 h-6 transition-colors ${
+                                  active
+                                    ? 'fill-[var(--monve-accent)] text-[var(--monve-accent)]'
+                                    : 'text-[var(--monve-border-strong)]'
+                                }`}
+                                aria-hidden="true"
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <span
+                        data-testid="review-rating-label"
+                        className="text-xs font-medium text-[var(--monve-text-muted)]"
+                      >
+                        {displayedRating} out of 5, {RATING_LABELS[displayedRating]}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <label htmlFor="review-author" className="block text-xs font-medium text-[var(--monve-text)]">
+                        Your name
+                      </label>
+                      <input
+                        id="review-author"
+                        data-testid="review-author-input"
+                        type="text"
+                        value={reviewDraft.author}
+                        onChange={(e) => {
+                          setReviewDraft((d) => ({ ...d, author: e.target.value }));
+                          if (reviewError) setReviewError('');
+                        }}
+                        className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="review-title" className="block text-xs font-medium text-[var(--monve-text)]">
+                        Headline
+                      </label>
+                      <input
+                        id="review-title"
+                        data-testid="review-title-input"
+                        type="text"
+                        value={reviewDraft.title}
+                        onChange={(e) =>
+                          setReviewDraft((d) => ({ ...d, title: e.target.value }))
+                        }
+                        className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <span className="block text-xs font-medium text-[var(--monve-text)]">
+                      Fit and sizing
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {FIT_OPTIONS.map((option) => {
+                        const selected = reviewDraft.fit === option;
+                        return (
+                          <button
+                            key={option}
+                            type="button"
+                            onClick={() =>
+                              setReviewDraft((d) => ({ ...d, fit: option }))
+                            }
+                            aria-pressed={selected}
+                            className={`px-3 py-1.5 squircle-btn text-xs border transition-colors cursor-pointer ${
+                              selected
+                                ? 'bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] border-transparent'
+                                : 'bg-[var(--monve-bg)] text-[var(--monve-text-muted)] border-[var(--monve-border)] hover:border-[var(--monve-border-strong)]'
+                            }`}
+                          >
+                            {option}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="review-body" className="block text-xs font-medium text-[var(--monve-text)]">
+                      Your review
+                    </label>
+                    <textarea
+                      id="review-body"
+                      data-testid="review-body-input"
+                      rows={3}
+                      value={reviewDraft.body}
+                      onChange={(e) => {
+                        setReviewDraft((d) => ({ ...d, body: e.target.value }));
+                        if (reviewError) setReviewError('');
+                      }}
+                      className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
                     />
                   </div>
-                  <input
-                    type="text"
-                    value={reviewDraft.title}
-                    onChange={(e) =>
-                      setReviewDraft((d) => ({ ...d, title: e.target.value }))
-                    }
-                    placeholder="Headline"
-                    className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                  />
-                  <textarea
-                    required
-                    rows={3}
-                    value={reviewDraft.body}
-                    onChange={(e) =>
-                      setReviewDraft((d) => ({ ...d, body: e.target.value }))
-                    }
-                    placeholder="Share build quality, sizing, or comfort notes..."
-                    className="w-full px-3.5 py-2 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-xs text-[var(--monve-text)]"
-                  />
-                  <button
-                    type="submit"
-                    className="px-5 py-2.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold cursor-pointer"
-                  >
-                    Submit Review
-                  </button>
+
+                  {reviewError && (
+                    <p role="alert" className="text-xs text-[var(--monve-danger)]">
+                      {reviewError}
+                    </p>
+                  )}
+
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="submit"
+                      data-testid="review-submit-btn"
+                      className="px-5 py-2.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-xs font-semibold cursor-pointer"
+                    >
+                      Submit review
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setReviewFormOpen(false);
+                        setReviewError('');
+                      }}
+                      className="text-xs text-[var(--monve-text-muted)] hover:text-[var(--monve-text)] cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </form>
               )}
 
-              {ratingStats.all.map((rev) => (
-                <article
-                  key={rev.id}
-                  className="p-6 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] space-y-2.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-[var(--monve-text)]">
-                        {rev.author}
+              {starFilter !== null && (
+                <div className="flex items-center justify-between text-xs text-[var(--monve-text-muted)] pb-1">
+                  <span>
+                    Showing {starFilter}-star reviews ({filteredReviews.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setStarFilter(null)}
+                    className="text-[var(--monve-text)] underline underline-offset-4 cursor-pointer"
+                  >
+                    Show all reviews
+                  </button>
+                </div>
+              )}
+
+              {filteredReviews.length === 0 ? (
+                <div className="p-6 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] text-sm text-[var(--monve-text-muted)]">
+                  No {starFilter}-star reviews yet.
+                </div>
+              ) : (
+                filteredReviews.map((rev) => (
+                  <article
+                    key={rev.id}
+                    className="p-6 squircle-card bg-[var(--monve-surface)] border border-[var(--monve-border)] space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-[var(--monve-text)]">
+                          {rev.author}
+                        </span>
+                        {rev.verified && (
+                          <span className="inline-flex items-center gap-1 text-[10px] tabular-nums text-[var(--monve-accent)]">
+                            <Check className="w-3 h-3" aria-hidden="true" />
+                            Verified Purchase
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[11px] tabular-nums text-[var(--monve-text-subtle)]">
+                        {rev.date}
                       </span>
-                      {rev.verified && (
-                        <span className="inline-flex items-center gap-1 text-[10px] tabular-nums text-[var(--monve-accent)]">
-                          <Check className="w-3 h-3" aria-hidden="true" />
-                          Verified Purchase
+                    </div>
+
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-0.5">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <Star
+                            key={n}
+                            className={`w-3 h-3 ${
+                              n <= rev.rating
+                                ? 'fill-[var(--monve-accent)] text-[var(--monve-accent)]'
+                                : 'text-[var(--monve-border-strong)]'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        ))}
+                      </div>
+                      {rev.fit && (
+                        <span className="text-[11px] tabular-nums text-[var(--monve-text-muted)]">
+                          Fit: {rev.fit}
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] tabular-nums text-[var(--monve-text-subtle)]">
-                      {rev.date}
-                    </span>
-                  </div>
 
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-0.5">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Star
-                          key={n}
-                          className={`w-3 h-3 ${
-                            n <= rev.rating
-                              ? 'fill-[var(--monve-accent)] text-[var(--monve-accent)]'
-                              : 'text-[var(--monve-border-strong)]'
-                          }`}
-                          aria-hidden="true"
-                        />
-                      ))}
-                    </div>
-                    {rev.fit && (
-                      <span className="text-[11px] tabular-nums text-[var(--monve-text-muted)]">
-                        Fit: {rev.fit}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="text-sm font-semibold text-[var(--monve-text)]">
-                    {rev.title}
-                  </h3>
-                  <p className="text-xs text-[var(--monve-text-muted)] leading-relaxed">
-                    {rev.body}
-                  </p>
-                </article>
-              ))}
+                    <h3 className="text-sm font-semibold text-[var(--monve-text)]">
+                      {rev.title}
+                    </h3>
+                    <p className="text-xs text-[var(--monve-text-muted)] leading-relaxed">
+                      {rev.body}
+                    </p>
+                  </article>
+                ))
+              )}
             </div>
           </div>
         </section>

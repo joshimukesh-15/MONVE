@@ -3,8 +3,8 @@ import { CATALOG_PRODUCTS } from '../data/catalog.js';
 import { DepthRunwayStage } from './DepthRunwayStage.jsx';
 import { EditorialWipeShowcase } from './EditorialWipeShowcase.jsx';
 import { HeadlineMarquee } from './HeadlineMarquee.jsx';
-import { IntroCurtain } from './IntroCurtain.jsx';
 import { LandingFaqSection } from './LandingFaqSection.jsx';
+import { ParallaxTextMaskHero } from './ParallaxTextMaskHero.jsx';
 import { ResilientImage } from './ResilientImage.jsx';
 
 export function LandingPage({ onEnterShop, onInspectProduct }) {
@@ -72,9 +72,14 @@ export function LandingPage({ onEnterShop, onInspectProduct }) {
 
   return (
     <div>
-      <IntroCurtain />
-      {/* Hero */}
-      <section className="bg-[var(--monve-bg)] text-[var(--monve-text)] pt-16 pb-20 lg:pt-24 lg:pb-28 transition-colors duration-200">
+      {/* Pinned GSAP ScrollTrigger + Native SVG Text-Mask Hero */}
+      <ParallaxTextMaskHero />
+
+      {/* About / House Intro + 3D Depth Runway */}
+      <section
+        id="about"
+        className="bg-[var(--monve-bg)] text-[var(--monve-text)] pt-20 pb-20 lg:pt-28 lg:pb-28 transition-colors duration-200"
+      >
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 flex flex-col items-center gap-14 lg:gap-16">
           {/* Centered to align on one vertical axis with the full-width runway stage below */}
           <div className="flex flex-col items-center text-center gap-6 max-w-3xl">

@@ -9,6 +9,7 @@ import {
   createOrderRecord,
 } from '../utils/commerce.js';
 import { EmptyBagMotion, OrderSuccessBadge, RollingNumber } from './ActionMotion.jsx';
+import { GpsAddressButton } from './GpsAddressButton.jsx';
 import { ResilientImage } from './ResilientImage.jsx';
 
 // TODO: confirm real free-shipping threshold; set to 0 to hide the progress line.
@@ -42,6 +43,7 @@ export function CartDrawer({
   const prefersReducedMotion = useReducedMotion();
   const [step, setStep] = useState('bag'); // 'bag' | 'details' | 'success'
   const [form, setForm] = useState(EMPTY_FORM);
+  const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [errors, setErrors] = useState({});
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [couponInput, setCouponInput] = useState(appliedCouponCode || '');
@@ -163,7 +165,7 @@ export function CartDrawer({
         address: form.address.trim(),
         postalCode: form.postalCode.trim(),
       },
-      paymentMethod: 'Card (Test Mode)',
+      paymentMethod,
       totals,
     });
 
@@ -540,12 +542,28 @@ export function CartDrawer({
                   </div>
 
                   <div className="space-y-1.5">
-                    <label
-                      htmlFor="drawer-address"
-                      className="block text-xs font-medium text-[var(--monve-text)]"
-                    >
-                      Street address
-                    </label>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor="drawer-address"
+                        className="block text-xs font-medium text-[var(--monve-text)]"
+                      >
+                        Street address
+                      </label>
+                    </div>
+                    <GpsAddressButton
+                      testId="drawer-gps-btn"
+                      onDetected={(detected) => {
+                        const streetLine = [detected.address, detected.city, detected.state]
+                          .filter(Boolean)
+                          .join(', ');
+                        setForm((prev) => ({
+                          ...prev,
+                          address: streetLine || prev.address,
+                          postalCode: detected.postalCode || prev.postalCode,
+                        }));
+                        setErrors((prev) => ({ ...prev, address: '', postalCode: '' }));
+                      }}
+                    />
                     <input
                       id="drawer-address"
                       type="text"
@@ -579,6 +597,33 @@ export function CartDrawer({
                         {errors.postalCode}
                       </p>
                     )}
+                  </div>
+
+                  <div className="space-y-2 pt-1">
+                    <span className="block text-xs font-medium text-[var(--monve-text)]">
+                      Payment method
+                    </span>
+                    <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Payment method">
+                      {['UPI', 'Cash on Delivery'].map((method) => {
+                        const active = paymentMethod === method;
+                        return (
+                          <button
+                            key={method}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => setPaymentMethod(method)}
+                            className={`px-3 py-2.5 squircle-btn text-xs font-medium border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] border-transparent'
+                                : 'bg-[var(--monve-bg)] text-[var(--monve-text)] border-[var(--monve-border)] hover:border-[var(--monve-border-strong)]'
+                            }`}
+                          >
+                            {method}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </motion.form>
               )}

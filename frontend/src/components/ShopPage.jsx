@@ -17,6 +17,12 @@ import {
   getAvailableStock,
   getStockLabel,
 } from '../utils/commerce.js';
+import {
+  loadRecentSearches,
+  pushRecentSearch,
+  saveRecentSearches,
+  searchProducts,
+} from '../utils/search.js';
 import { CompareBar, CompareModal } from './CompareDrawer.jsx';
 import { WishlistHeartButton } from './ActionMotion.jsx';
 import { RecentlyViewedStrip } from './RecentlyViewedStrip.jsx';
@@ -48,7 +54,6 @@ const SORT_OPTIONS = [
 const SHOE_SIZES = ['40', '41', '42', '43', '44'];
 const APPAREL_SIZES = ['S', 'M', 'L', 'XL'];
 const PRICE_MAX_CAP = 800;
-const RECENT_SEARCH_KEY = 'monve_recent_searches_v1';
 const DENSITY_STORAGE_KEY = 'monve_shop_density_v1';
 
 function loadInitialDensity() {
@@ -59,16 +64,6 @@ function loadInitialDensity() {
     // Ignore storage errors
   }
   return 'compact';
-}
-
-function loadRecentSearches() {
-  try {
-    const raw = window.localStorage.getItem(RECENT_SEARCH_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
-  } catch {
-    return [];
-  }
 }
 
 export function ShopPage({
@@ -112,19 +107,35 @@ export function ShopPage({
 
   const searchContainerRef = useRef(null);
   const sortContainerRef = useRef(null);
+  const lastSyncedQueryRef = useRef(searchParams.get('q') || '');
+
+  // Keep input in sync when navigating to /shop?q=... externally (e.g. from Navbar search)
+  useEffect(() => {
+    const urlQuery = searchParams.get('q') || '';
+    if (urlQuery !== lastSyncedQueryRef.current) {
+      lastSyncedQueryRef.current = urlQuery;
+      setSearchInput(urlQuery);
+      setDebouncedQuery(urlQuery);
+    }
+  }, [searchParams]);
 
   // Sync active filters to URL (omitting defaults so /shop stays clean)
   useEffect(() => {
+    const cleanQ = debouncedQuery.trim();
     const next = new URLSearchParams();
-    if (debouncedQuery.trim()) next.set('q', debouncedQuery.trim());
+    if (cleanQ) next.set('q', cleanQ);
     if (selectedSizes.length > 0) next.set('size', selectedSizes.join(','));
     if (maxPrice < PRICE_MAX_CAP) next.set('max', String(maxPrice));
     if (inStockOnly) next.set('stock', '1');
     if (sortBy !== 'featured') next.set('sort', sortBy);
+    lastSyncedQueryRef.current = cleanQ;
     if (next.toString() !== searchParams.toString()) {
       setSearchParams(next, { replace: true });
     }
-  }, [debouncedQuery, selectedSizes, maxPrice, inStockOnly, sortBy, searchParams, setSearchParams]);
+    // Intentionally omit searchParams so external ?q= updates aren't overwritten
+    // before the sync effect updates debouncedQuery.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedQuery, selectedSizes, maxPrice, inStockOnly, sortBy, setSearchParams]);
 
   useEffect(() => {
     try {
@@ -143,14 +154,7 @@ export function ShopPage({
   }, [searchInput]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(
-        RECENT_SEARCH_KEY,
-        JSON.stringify(recentSearches)
-      );
-    } catch {
-      // Ignore restricted storage
-    }
+    saveRecentSearches(recentSearches);
   }, [recentSearches]);
 
   useEffect(() => {
@@ -183,14 +187,7 @@ export function ShopPage({
   }, []);
 
   const recordSearch = (term) => {
-    const clean = term.trim();
-    if (!clean) return;
-    setRecentSearches((prev) =>
-      [clean, ...prev.filter((t) => t.toLowerCase() !== clean.toLowerCase())].slice(
-        0,
-        5
-      )
-    );
+    setRecentSearches((prev) => pushRecentSearch(prev, term, 5));
   };
 
   const handleSearchSubmit = (event) => {
@@ -251,15 +248,10 @@ export function ShopPage({
     [products, activeCategory, debouncedQuery, selectedSizes, maxPrice, inStockOnly, sortBy]
   );
 
-  const searchSuggestions = useMemo(() => {
-    const q = searchInput.trim().toLowerCase();
-    if (!q) return [];
-    return products.filter((product) =>
-      `${product.name} ${product.subtitle} ${product.category} ${product.tag || ''}`
-        .toLowerCase()
-        .includes(q)
-    ).slice(0, 5);
-  }, [products, searchInput]);
+  const searchSuggestions = useMemo(
+    () => searchProducts(products, searchInput, 5).matches,
+    [products, searchInput]
+  );
 
   const activeFilterChips = [];
   if (debouncedQuery.trim()) {

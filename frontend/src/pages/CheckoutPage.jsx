@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Check,
-  CreditCard,
   Lock,
   MapPin,
   Plus,
@@ -12,6 +11,7 @@ import {
   Trash2,
   Truck,
 } from 'lucide-react';
+import { GpsAddressButton } from '../components/GpsAddressButton.jsx';
 import { formatCurrency } from '../utils/cart.js';
 import {
   applyCoupon,
@@ -23,24 +23,20 @@ import { ResilientImage } from '../components/ResilientImage.jsx';
 
 const PAYMENT_METHODS = [
   {
-    id: 'Card (Test Mode)',
-    label: 'Credit / Debit Card',
-    hint: 'Stripe-ready test mode checkout — no real charge',
-    icon: CreditCard,
-  },
-  {
-    id: 'UPI / Razorpay (Demo)',
-    label: 'UPI / Razorpay',
-    hint: 'Instant demo confirmation (simulated gateway)',
+    id: 'UPI',
+    label: 'UPI',
+    hint: 'Pay using Google Pay, PhonePe, Paytm or any UPI ID (demo mode)',
     icon: Smartphone,
   },
   {
     id: 'Cash on Delivery',
     label: 'Cash on Delivery',
-    hint: 'Pay via cash or UPI at doorstep',
+    hint: 'Pay with cash or UPI when your order arrives at your doorstep',
     icon: Truck,
   },
 ];
+
+const UPI_ID_PATTERN = /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/;
 
 const EMPTY_ADDRESS = {
   label: 'Home',
@@ -72,6 +68,8 @@ export default function CheckoutPage({
   const [newAddress, setNewAddress] = useState(EMPTY_ADDRESS);
   const [addressError, setAddressError] = useState('');
   const [paymentMethod, setPaymentMethod] = useState(PAYMENT_METHODS[0].id);
+  const [upiId, setUpiId] = useState('');
+  const [paymentError, setPaymentError] = useState('');
   const [couponInput, setCouponInput] = useState(appliedCouponCode || '');
   const [couponFeedback, setCouponFeedback] = useState('');
   const submittingRef = useRef(false);
@@ -135,13 +133,45 @@ export default function CheckoutPage({
     setCouponFeedback(`Applied ${res.coupon.code} — ${res.coupon.description}`);
   };
 
+  const handleGpsAddressDetected = (detected) => {
+    setNewAddress((prev) => ({
+      ...prev,
+      address: detected.address || prev.address,
+      city: detected.city || prev.city,
+      state: detected.state || prev.state,
+      postalCode: detected.postalCode || prev.postalCode,
+    }));
+    setAddressError('');
+  };
+
+  const handleContinueToReview = () => {
+    if (paymentMethod === 'UPI' && upiId.trim() && !UPI_ID_PATTERN.test(upiId.trim())) {
+      setPaymentError('Enter a valid UPI ID such as name@okaxis, or leave it blank.');
+      return;
+    }
+    if (
+      paymentMethod === 'Cash on Delivery' &&
+      selectedDeliveryEta?.valid &&
+      !selectedDeliveryEta.codEligible
+    ) {
+      setPaymentError('Cash on Delivery is unavailable for this postal code. Select UPI instead.');
+      return;
+    }
+    setPaymentError('');
+    setStep(3);
+  };
+
   const handleConfirmOrder = async () => {
     if (!selectedAddress || submittingRef.current) return;
     submittingRef.current = true;
+    const methodLabel =
+      paymentMethod === 'UPI' && upiId.trim()
+        ? `UPI (${upiId.trim()})`
+        : paymentMethod;
     const order = createOrderRecord({
       items: cartItems,
       address: selectedAddress,
-      paymentMethod,
+      paymentMethod: methodLabel,
       totals,
     });
     try {
@@ -221,6 +251,10 @@ export default function CheckoutPage({
                     onSubmit={handleSaveNewAddress}
                     className="p-5 squircle-card bg-[var(--monve-bg)] border border-[var(--monve-border-strong)] space-y-3"
                   >
+                    <GpsAddressButton
+                      testId="checkout-gps-btn"
+                      onDetected={handleGpsAddressDetected}
+                    />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <input
                         type="text"
@@ -379,11 +413,19 @@ export default function CheckoutPage({
                   {PAYMENT_METHODS.map((pm) => {
                     const Icon = pm.icon;
                     const active = paymentMethod === pm.id;
+                    const codBlocked =
+                      pm.id === 'Cash on Delivery' &&
+                      selectedDeliveryEta?.valid &&
+                      !selectedDeliveryEta.codEligible;
                     return (
                       <button
                         key={pm.id}
                         type="button"
-                        onClick={() => setPaymentMethod(pm.id)}
+                        data-testid={`payment-option-${pm.id === 'UPI' ? 'upi' : 'cod'}`}
+                        onClick={() => {
+                          setPaymentMethod(pm.id);
+                          setPaymentError('');
+                        }}
                         className={`w-full p-4 squircle-card border text-left flex items-center gap-4 cursor-pointer transition-colors ${
                           active
                             ? 'bg-[var(--monve-bg)] border-[var(--monve-accent)]'
@@ -398,13 +440,44 @@ export default function CheckoutPage({
                             {pm.label}
                           </p>
                           <p className="text-xs text-[var(--monve-text-muted)]">
-                            {pm.hint}
+                            {codBlocked
+                              ? 'Unavailable for this postal code — choose UPI instead'
+                              : pm.hint}
                           </p>
                         </div>
                       </button>
                     );
                   })}
                 </div>
+
+                {paymentMethod === 'UPI' && (
+                  <div className="space-y-1.5 pt-1">
+                    <label
+                      htmlFor="checkout-upi-id"
+                      className="block text-xs font-medium text-[var(--monve-text)]"
+                    >
+                      UPI ID (optional in demo mode)
+                    </label>
+                    <input
+                      id="checkout-upi-id"
+                      data-testid="checkout-upi-input"
+                      type="text"
+                      placeholder="name@okaxis"
+                      value={upiId}
+                      onChange={(e) => {
+                        setUpiId(e.target.value);
+                        if (paymentError) setPaymentError('');
+                      }}
+                      className="w-full px-3.5 py-2.5 squircle-sm bg-[var(--monve-bg)] border border-[var(--monve-border)] text-sm text-[var(--monve-text)]"
+                    />
+                  </div>
+                )}
+
+                {paymentError && (
+                  <p role="alert" className="text-xs text-[var(--monve-danger)]">
+                    {paymentError}
+                  </p>
+                )}
 
                 <div className="flex gap-3">
                   <button
@@ -416,7 +489,8 @@ export default function CheckoutPage({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setStep(3)}
+                    data-testid="checkout-review-btn"
+                    onClick={handleContinueToReview}
                     className="flex-1 py-3.5 squircle-btn bg-[var(--monve-btn-bg)] text-[var(--monve-btn-text)] text-sm font-semibold hover:bg-[var(--monve-btn-hover)] transition-colors cursor-pointer"
                   >
                     Review Order
@@ -454,13 +528,15 @@ export default function CheckoutPage({
                     <p className="text-xs text-[var(--monve-accent)]">
                       Payment method
                     </p>
-                    <p className="font-semibold">{paymentMethod}</p>
+                    <p className="font-semibold">
+                      {paymentMethod === 'UPI' && upiId.trim()
+                        ? `UPI (${upiId.trim()})`
+                        : paymentMethod}
+                    </p>
                     <p className="text-[var(--monve-text-muted)]">
-                      {paymentMethod === 'Cash on Delivery' &&
-                      selectedDeliveryEta?.valid &&
-                      !selectedDeliveryEta.codEligible
-                        ? 'Prepaid express required for this postal code.'
-                        : 'Client-side demo with idempotency lock'}
+                      {paymentMethod === 'Cash on Delivery'
+                        ? 'Pay with cash or UPI upon delivery.'
+                        : 'Demo UPI confirmation with idempotency lock.'}
                     </p>
                   </div>
                 </div>

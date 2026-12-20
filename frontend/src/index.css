@@ -37,6 +37,8 @@
   --monve-stage-card-bg: #0f0f0f;
   --monve-stage-shadow: 0 34px 72px -18px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.16);
   --monve-stage-shadow-depth: 0 22px 48px -18px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --monve-hero-panel: #000000;
+  --monve-hero-veil: linear-gradient(to bottom, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.28));
   color-scheme: dark;
 }
 
@@ -69,6 +71,8 @@
   --monve-stage-card-bg: #ffffff;
   --monve-stage-shadow: 0 32px 68px -20px rgba(10, 10, 10, 0.18), 0 0 0 1px rgba(10, 10, 10, 0.09);
   --monve-stage-shadow-depth: 0 20px 44px -18px rgba(10, 10, 10, 0.11), 0 0 0 1px rgba(10, 10, 10, 0.07);
+  --monve-hero-panel: #f7f6f3;
+  --monve-hero-veil: linear-gradient(to bottom, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.14));
   color-scheme: light;
 }
 
@@ -107,6 +111,7 @@ html.monve-theme-morph select,
 html.monve-theme-morph textarea,
 html.monve-theme-morph span,
 html.monve-theme-morph svg,
+html.monve-theme-morph rect,
 html.monve-theme-morph path {
   transition-property: background-color, color, border-color, fill, stroke !important;
   transition-duration: 420ms !important;
@@ -369,6 +374,35 @@ html.monve-theme-morph path {
 @media (prefers-reduced-motion: reduce) {
   .monve-intro-curtain {
     display: none;
+  }
+}
+
+/* Lenis smooth-scroll coordination + subtle hero scroll hint motion */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+@keyframes monveScrollHintBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+.monve-scroll-hint-bob {
+  animation: monveScrollHintBob 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monve-scroll-hint-bob {
+    animation: none;
   }
 }
 

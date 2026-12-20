@@ -22,7 +22,7 @@ export function createCheckoutService({ store, cache, config }) {
       const normalizedKey = String(idempotencyKey || body.idempotencyKey || '').trim();
       const rawItems = Array.isArray(body.items) ? body.items : [];
       const address = body.address || {};
-      const paymentMethod = String(body.paymentMethod || 'Card (Test Mode)').trim();
+      const paymentMethod = String(body.paymentMethod || 'UPI').trim();
       const couponCode = String(body.couponCode || '').trim();
 
       if (rawItems.length === 0) {

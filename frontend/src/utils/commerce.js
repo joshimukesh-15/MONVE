@@ -1,4 +1,5 @@
 import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE } from './cart.js';
+import { matchesProductSearch } from './search.js';
 
 export const COUPONS = [
   {
@@ -236,11 +237,8 @@ export function filterAndSortProducts(
     if (category !== 'all' && product.category !== category) {
       return false;
     }
-    if (normalizedQuery) {
-      const haystack = `${product.name} ${product.subtitle} ${product.description} ${product.category} ${product.tag || ''} ${product.colorLabel || ''}`.toLowerCase();
-      if (!haystack.includes(normalizedQuery)) {
-        return false;
-      }
+    if (normalizedQuery && !matchesProductSearch(product, normalizedQuery)) {
+      return false;
     }
     if (product.price < minPrice || product.price > maxPrice) {
       return false;
